@@ -32,20 +32,20 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 
-/* « Ligne de crête », the charter of the project (docs/charter.md), drawn from the logo: ink, cream, glacier and the balise. */
+/* « Atelier », the charter of the project (docs/charter.md) and of src/ui/theme.css: cool blue-grey neutrals, graphite, one blue accent. */
 :root {
-  --paper: #f5f2ea;
-  --card: #eae4d6;
-  --band: #ece6d8;
-  --ink: #1c2a33;
-  --ink-soft: #4e5c65;
-  --line: #d6cdbb;
-  --accent: #b8361a;
-  --accent-ink: #b8361a;
-  --glacier: #a9ccd9;
-  --glacier-ink: #2f5d70;
-  --moss: #3f6b4a;
-  --contour: rgb(28 42 51 / 0.07);
+  --paper: #f5f6f8;
+  --card: #eaedf1;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #14171c;
+  --ink-soft: #465061;
+  --line: #dde2e9;
+  --accent: #2557d6;
+  --accent-ink: #2557d6;
+  --glacier: #aebfdd;
+  --glacier-ink: #28489a;
+  --moss: #1d7a52;
+  --contour: rgb(20 23 28 / 0.07);
   --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -59,34 +59,34 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #141d23;
-    --card: #1e2a32;
-    --band: #1a252c;
-    --ink: #ece6d8;
-    --ink-soft: #a6b1b8;
-    --line: #34434d;
-    --accent: #ff5a36;
-    --accent-ink: #ff5a36;
-    --glacier: #6f9fb2;
-    --glacier-ink: #8fc0d3;
-    --moss: #7fb08b;
-    --contour: rgb(236 230 216 / 0.05);
+    --paper: #0f1217;
+    --card: #181c23;
+    --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+    --ink: #eef1f6;
+    --ink-soft: #9ba6b8;
+    --line: #242a33;
+    --accent: #7aa5ff;
+    --accent-ink: #7aa5ff;
+    --glacier: #9db8ee;
+    --glacier-ink: #9db8ee;
+    --moss: #72d6a4;
+    --contour: rgb(238 241 246 / 0.05);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #141d23;
-  --card: #1e2a32;
-  --band: #1a252c;
-  --ink: #ece6d8;
-  --ink-soft: #a6b1b8;
-  --line: #34434d;
-  --accent: #ff5a36;
-  --accent-ink: #ff5a36;
-  --glacier: #6f9fb2;
-  --glacier-ink: #8fc0d3;
-  --moss: #7fb08b;
-  --contour: rgb(236 230 216 / 0.05);
+  --paper: #0f1217;
+  --card: #181c23;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #eef1f6;
+  --ink-soft: #9ba6b8;
+  --line: #242a33;
+  --accent: #7aa5ff;
+  --accent-ink: #7aa5ff;
+  --glacier: #9db8ee;
+  --glacier-ink: #9db8ee;
+  --moss: #72d6a4;
+  --contour: rgb(238 241 246 / 0.05);
   color-scheme: dark;
 }
 
@@ -483,7 +483,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <!-- ================================================================== 6 -->
 <section id="look">
   <div class="sec-head"><span class="num">06</span><h2>Choisir l’apparence</h2></div>
-  <p>Neuf onglets, dans l’ordre où l’on fait un film : un onglet, une question. Chacun regroupe ses réglages en courtes sections repliables. Les deux ou trois réglages qui comptent restent ouverts ; chacun des autres tient sur une seule ligne avec son nom et sa valeur actuelle, comme « Exposition · 0 IL › » : cliquez ou touchez la ligne (ou appuyez sur <kbd>Entrée</kbd>) pour afficher son curseur ou ses boutons juste en dessous, et recommencez pour les masquer. Un double-clic (un double toucher sur un écran tactile) sur un curseur remet sa valeur par défaut. Une valeur en gras diffère de la valeur par défaut. Chaque fonction s’active ou se désactive avec un interrupteur ; ce qui est sélectionné apparaît dans le rouge du balisage des sentiers. La colonne montre les onglets en cinq familles, sur ordinateur comme sur téléphone : « Trace », « Scène » (Carte, Météo, Lumière), « Caméra » (Survol, Objectif), « Habillage » et « Projet » (Projet, Réglages). Un groupe rouvre son dernier onglet affiché, et un sélecteur en haut du panneau passe d’un onglet du groupe à l’autre. Une section repliée montre sous son titre ce qui y est réglé, comme « Unie · 4 px · Plein » pour la ligne de la trace ; sur ordinateur, un onglet s’ouvre sur sa première section seulement, et l’application retient les sections que vous ouvrez ou repliez.</p>
+  <p>Neuf onglets, dans l’ordre où l’on fait un film : un onglet, une question. Chacun regroupe ses réglages en courtes sections repliables. Les deux ou trois réglages qui comptent restent ouverts ; chacun des autres tient sur une seule ligne avec son nom et sa valeur actuelle, comme « Exposition · 0 IL › » : cliquez ou touchez la ligne (ou appuyez sur <kbd>Entrée</kbd>) pour afficher son curseur ou ses boutons juste en dessous, et recommencez pour les masquer. Un double-clic (un double toucher sur un écran tactile) sur un curseur remet sa valeur par défaut. Une valeur en gras diffère de la valeur par défaut. Chaque fonction s’active ou se désactive avec un interrupteur ; ce qui est sélectionné apparaît en bleu. La colonne montre les onglets en cinq familles, sur ordinateur comme sur téléphone : « Trace », « Scène » (Carte, Météo, Lumière), « Caméra » (Survol, Objectif), « Habillage » et « Projet » (Projet, Réglages). Un groupe rouvre son dernier onglet affiché, et un sélecteur en haut du panneau passe d’un onglet du groupe à l’autre. Une section repliée montre sous son titre ce qui y est réglé, comme « Unie · 4 px · Plein » pour la ligne de la trace ; sur ordinateur, un onglet s’ouvre sur sa première section seulement, et l’application retient les sections que vous ouvrez ou repliez.</p>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>Onglet</th><th>Ce que vous y réglez</th></tr></thead>
@@ -573,7 +573,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <p class="note">« Arrêts automatiques » (« Options du film » de la timeline) place quelques arrêts (pas plus de quatre par minute de survol) aux cols franchis, aux sommets proches de la trace et aux records parmi les repères affichés (Carte › « Repères et points d’intérêt » : types, densité, distance), les plus marquants d’abord ; deux repères proches font un seul arrêt. « Aussi aux lieux traversés », juste en dessous, ajoute les villages, refuges, lacs, cascades et points de vue au bord de la trace ; les cols et sommets passent d’abord. « Souvenir 3 min » le coche, les autres gabarits non. « Baisser toutes les musiques sous les vidéos » se trouve dans les mêmes « Options du film ». Les activer remplace les arrêts que vous avez créés à la main (un message dit combien ; <kbd>Ctrl+Z</kbd> les fait revenir). Votre première modification d’un arrêt les fige. Renommer un point d’intérêt renomme aussi son arrêt, sauf si vous avez donné à l’arrêt un nom à lui.</p>
   <p>Un arrêt dont la caméra est « Panorama 360° » fait un tour complet autour de son point et nomme les sommets en vue : ceux que la trace liste déjà, et les sommets nommés à moins de 25 km trouvés dans OpenStreetMap (les plus hauts d’abord, avec leur altitude). Prévoyez 10 secondes ou plus. Le réglage « Inclinaison » de chaque arrêt, quel que soit son type (de −40° à +40°, 0 par défaut) abaisse la caméra vers l’horizon (négatif) ou la relève (positif) pendant le tour, pour voir à coup sûr les sommets ; il entre et sort en douceur avec le tour.</p>
   <ul>
-    <li><strong>Pistes et blocs</strong> : chaque bloc est un clip qui remplit sa piste, avec un bord coloré à gauche selon son type (orange pour un arrêt, vert pour un texte ou un titre, bleu pâle pour une photo, ambre pour une portion de vitesse). Un nom trop long s’estompe en fin de clip. Une piste sans rien dessus devient une ligne fine, avec son nom et son « + », et reprend sa hauteur avec son premier bloc. Un arrêt s’affiche une seule fois, sur la barre de survol de « Plans ». En « Débutant », qui n’a pas de piste « Plans », les arrêts ont leur propre piste « Arrêts ».</li>
+    <li><strong>Pistes et blocs</strong> : chaque bloc est un clip qui remplit sa piste, avec un bord coloré à gauche selon son type (bleu pour un arrêt, vert pour un texte ou un titre, bleu-gris clair pour une photo, ambre pour une portion de vitesse). Un nom trop long s’estompe en fin de clip. Une piste sans rien dessus devient une ligne fine, avec son nom et son « + », et reprend sa hauteur avec son premier bloc. Un arrêt s’affiche une seule fois, sur la barre de survol de « Plans ». En « Débutant », qui n’a pas de piste « Plans », les arrêts ont leur propre piste « Arrêts ».</li>
     <li>Faites glisser un bloc pour le déplacer, faites glisser ses bords pour l’étirer. La timeline est magnétique : les bords et les centres des autres blocs, les images clés, les jonctions, la tête de lecture et les graduations de la règle attirent le bloc que vous faites glisser, et une ligne à travers les pistes indique avec quoi il est aligné. Le bouton aimant de la barre désactive ce magnétisme ; maintenez <kbd>Alt</kbd> pendant le glissement pour l’inverser. <kbd>Suppr</kbd> supprime le bloc sélectionné.</li>
     <li>Le curseur de zoom et « Ajuster » règlent la largeur de la timeline ; <kbd>Ctrl</kbd> + molette zoome.</li>
     <li><strong>Zone de travail (boucle)</strong> : <kbd>I</kbd> et <kbd>O</kbd> placent un point d’entrée et un point de sortie à la tête de lecture ; une bande les montre sur la règle et l’aperçu tourne en boucle entre les deux pendant que vous travaillez sur ce passage. Faites glisser l’une ou l’autre extrémité de la bande pour la déplacer ; le bouton boucle de la barre (ou <kbd>Maj+X</kbd>) l’efface. Elle n’est pas enregistrée dans le projet et ne change pas l’export, qui rend le film entier.</li>

@@ -26,20 +26,20 @@
   src: url('../public/fonts/ibm-plex-sans-variable-latin-ext.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
-/* « Ligne de crête », the charter of the project (docs/charter.md), drawn from the logo: ink, cream, glacier and the balise. */
+/* « Atelier », the charter of the project (docs/charter.md) and of src/ui/theme.css: cool blue-grey neutrals, graphite, one blue accent. */
 :root {
-  --paper: #f5f2ea;
-  --card: #eae4d6;
-  --band: #ece6d8;
-  --ink: #1c2a33;
-  --ink-soft: #4e5c65;
-  --line: #d6cdbb;
-  --accent: #b8361a;
-  --accent-ink: #b8361a;
-  --glacier: #a9ccd9;
-  --glacier-ink: #2f5d70;
-  --moss: #3f6b4a;
-  --contour: rgb(28 42 51 / 0.07);
+  --paper: #f5f6f8;
+  --card: #eaedf1;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #14171c;
+  --ink-soft: #465061;
+  --line: #dde2e9;
+  --accent: #2557d6;
+  --accent-ink: #2557d6;
+  --glacier: #aebfdd;
+  --glacier-ink: #28489a;
+  --moss: #1d7a52;
+  --contour: rgb(20 23 28 / 0.07);
   --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -53,34 +53,34 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #141d23;
-    --card: #1e2a32;
-    --band: #1a252c;
-    --ink: #ece6d8;
-    --ink-soft: #a6b1b8;
-    --line: #34434d;
-    --accent: #ff5a36;
-    --accent-ink: #ff5a36;
-    --glacier: #6f9fb2;
-    --glacier-ink: #8fc0d3;
-    --moss: #7fb08b;
-    --contour: rgb(236 230 216 / 0.05);
+    --paper: #0f1217;
+    --card: #181c23;
+    --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+    --ink: #eef1f6;
+    --ink-soft: #9ba6b8;
+    --line: #242a33;
+    --accent: #7aa5ff;
+    --accent-ink: #7aa5ff;
+    --glacier: #9db8ee;
+    --glacier-ink: #9db8ee;
+    --moss: #72d6a4;
+    --contour: rgb(238 241 246 / 0.05);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #141d23;
-  --card: #1e2a32;
-  --band: #1a252c;
-  --ink: #ece6d8;
-  --ink-soft: #a6b1b8;
-  --line: #34434d;
-  --accent: #ff5a36;
-  --accent-ink: #ff5a36;
-  --glacier: #6f9fb2;
-  --glacier-ink: #8fc0d3;
-  --moss: #7fb08b;
-  --contour: rgb(236 230 216 / 0.05);
+  --paper: #0f1217;
+  --card: #181c23;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #eef1f6;
+  --ink-soft: #9ba6b8;
+  --line: #242a33;
+  --accent: #7aa5ff;
+  --accent-ink: #7aa5ff;
+  --glacier: #9db8ee;
+  --glacier-ink: #9db8ee;
+  --moss: #72d6a4;
+  --contour: rgb(238 241 246 / 0.05);
   color-scheme: dark;
 }
 
@@ -1126,7 +1126,7 @@ npm run tauri:build   # desktop app and its installers, in src-tauri/target/rele
     <li><strong>Files and storage</strong> always go through <code>getPlatform()</code>, never directly through the browser or Tauri.</li>
     <li><strong>Data sources</strong>: open and keyless only. A new source goes into <code>src/terrain/sources.ts</code>, <code>docs/sources.md</code> and the security policy in <code>src-tauri/tauri.conf.json</code>.</li>
     <li><strong>Two targets</strong>: the website and the desktop app must both keep working; no Node.js at run time.</li>
-    <li><strong>Look</strong>: the « Ligne de crête » charter (<code>docs/charter.md</code>, values in <code>src/ui/theme.css</code>), Tailwind utilities for styling, HeroUI components behind <code>src/ui/primitives/</code> (never imported from a screen), bundled fonts (IBM Plex for the interface, Barlow Semi Condensed and Fraunces for the films), Lucide icons.</li>
+    <li><strong>Look</strong>: the « Atelier » charter (<code>docs/charter.md</code>, values in <code>src/ui/theme.css</code>), Tailwind utilities for styling, HeroUI components behind <code>src/ui/primitives/</code> (never imported from a screen), bundled fonts (IBM Plex for the interface, Barlow Semi Condensed and Fraunces for the films), Lucide icons.</li>
     <li><strong>Before each commit</strong>: types, lint and tests green; one commit per feature. Each test file sits next to its module.</li>
   </ul>
   <p class="note">On the development machines, Node is not on the default path: under WSL, run <code>source ~/.nvm/nvm.sh &amp;&amp; nvm use 24</code> first; on Windows, see the path given in the README.</p>

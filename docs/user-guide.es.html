@@ -32,20 +32,20 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 
-/* « Ligne de crête », the charter of the project (docs/charter.md), drawn from the logo: ink, cream, glacier and the balise. */
+/* « Atelier », the charter of the project (docs/charter.md) and of src/ui/theme.css: cool blue-grey neutrals, graphite, one blue accent. */
 :root {
-  --paper: #f5f2ea;
-  --card: #eae4d6;
-  --band: #ece6d8;
-  --ink: #1c2a33;
-  --ink-soft: #4e5c65;
-  --line: #d6cdbb;
-  --accent: #b8361a;
-  --accent-ink: #b8361a;
-  --glacier: #a9ccd9;
-  --glacier-ink: #2f5d70;
-  --moss: #3f6b4a;
-  --contour: rgb(28 42 51 / 0.07);
+  --paper: #f5f6f8;
+  --card: #eaedf1;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #14171c;
+  --ink-soft: #465061;
+  --line: #dde2e9;
+  --accent: #2557d6;
+  --accent-ink: #2557d6;
+  --glacier: #aebfdd;
+  --glacier-ink: #28489a;
+  --moss: #1d7a52;
+  --contour: rgb(20 23 28 / 0.07);
   --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -59,34 +59,34 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #141d23;
-    --card: #1e2a32;
-    --band: #1a252c;
-    --ink: #ece6d8;
-    --ink-soft: #a6b1b8;
-    --line: #34434d;
-    --accent: #ff5a36;
-    --accent-ink: #ff5a36;
-    --glacier: #6f9fb2;
-    --glacier-ink: #8fc0d3;
-    --moss: #7fb08b;
-    --contour: rgb(236 230 216 / 0.05);
+    --paper: #0f1217;
+    --card: #181c23;
+    --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+    --ink: #eef1f6;
+    --ink-soft: #9ba6b8;
+    --line: #242a33;
+    --accent: #7aa5ff;
+    --accent-ink: #7aa5ff;
+    --glacier: #9db8ee;
+    --glacier-ink: #9db8ee;
+    --moss: #72d6a4;
+    --contour: rgb(238 241 246 / 0.05);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #141d23;
-  --card: #1e2a32;
-  --band: #1a252c;
-  --ink: #ece6d8;
-  --ink-soft: #a6b1b8;
-  --line: #34434d;
-  --accent: #ff5a36;
-  --accent-ink: #ff5a36;
-  --glacier: #6f9fb2;
-  --glacier-ink: #8fc0d3;
-  --moss: #7fb08b;
-  --contour: rgb(236 230 216 / 0.05);
+  --paper: #0f1217;
+  --card: #181c23;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #eef1f6;
+  --ink-soft: #9ba6b8;
+  --line: #242a33;
+  --accent: #7aa5ff;
+  --accent-ink: #7aa5ff;
+  --glacier: #9db8ee;
+  --glacier-ink: #9db8ee;
+  --moss: #72d6a4;
+  --contour: rgb(238 241 246 / 0.05);
   color-scheme: dark;
 }
 
@@ -483,7 +483,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <!-- ================================================================== 6 -->
 <section id="look">
   <div class="sec-head"><span class="num">06</span><h2>Elegir el aspecto</h2></div>
-  <p>Nueve pestañas, en el orden en que se hace una película: una pestaña, una pregunta. Cada una agrupa sus ajustes en secciones cortas plegables. Los dos o tres ajustes que importan quedan abiertos; cada uno de los demás es una sola fila con su nombre y su valor actual, como «Exposición · 0 EV ›»: haz clic o toca la fila (o pulsa <kbd>Intro</kbd>) para mostrar su control deslizante o sus botones justo debajo, y otra vez para ocultarlos. Un doble clic (un doble toque en una pantalla táctil) en un control deslizante recupera su valor predeterminado. Un valor en negrita difiere del valor por defecto. Cada función se activa o se desactiva con un interruptor; lo seleccionado se muestra en el rojo de las marcas de sendero. La barra muestra las pestañas en cinco grupos, en el ordenador como en el teléfono: «Track», «Escena» (Mapa, Meteo, Luz), «Cámara» (Vuelo, Objetivo), «Gráficos» y «Proyecto» (Proyecto, Ajustes). Un grupo abre la última de sus pestañas mostrada, y un selector arriba del panel pasa de una de sus pestañas a otra. Una sección plegada muestra bajo su título lo que hay ajustado en ella, como «Uniforme · 4 px · Continuo» para la línea del track; en el ordenador una pestaña se abre solo con su primera sección, y la aplicación recuerda las secciones que abres o pliegas.</p>
+  <p>Nueve pestañas, en el orden en que se hace una película: una pestaña, una pregunta. Cada una agrupa sus ajustes en secciones cortas plegables. Los dos o tres ajustes que importan quedan abiertos; cada uno de los demás es una sola fila con su nombre y su valor actual, como «Exposición · 0 EV ›»: haz clic o toca la fila (o pulsa <kbd>Intro</kbd>) para mostrar su control deslizante o sus botones justo debajo, y otra vez para ocultarlos. Un doble clic (un doble toque en una pantalla táctil) en un control deslizante recupera su valor predeterminado. Un valor en negrita difiere del valor por defecto. Cada función se activa o se desactiva con un interruptor; lo seleccionado se muestra en azul. La barra muestra las pestañas en cinco grupos, en el ordenador como en el teléfono: «Track», «Escena» (Mapa, Meteo, Luz), «Cámara» (Vuelo, Objetivo), «Gráficos» y «Proyecto» (Proyecto, Ajustes). Un grupo abre la última de sus pestañas mostrada, y un selector arriba del panel pasa de una de sus pestañas a otra. Una sección plegada muestra bajo su título lo que hay ajustado en ella, como «Uniforme · 4 px · Continuo» para la línea del track; en el ordenador una pestaña se abre solo con su primera sección, y la aplicación recuerda las secciones que abres o pliegas.</p>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>Pestaña</th><th>Lo que ajustas ahí</th></tr></thead>
@@ -573,7 +573,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <p class="note">«Paradas automáticas» («Opciones» de la línea de tiempo) pone algunas paradas (no más de cuatro por minuto de sobrevuelo) en los collados atravesados, las cumbres cercanas al track y los récords entre las referencias mostradas (Mapa › «Referencias y puntos de interés»: tipos, densidad, distancia), las más destacadas primero; dos cercanas forman una sola parada. «También en los lugares atravesados», justo debajo, añade los pueblos, refugios, lagos, cascadas y miradores junto al track; los puertos y las cumbres van primero. «Recuerdo 3 min» la marca, las otras plantillas no. «Bajar todas las músicas durante los vídeos» está en las mismas «Opciones». Activarlas sustituye las paradas que hiciste a mano (un mensaje indica cuántas; <kbd>Ctrl+Z</kbd> las recupera). Tu primer cambio en una parada las congela. Renombrar un punto de interés renombra también su parada, salvo que le hayas dado a la parada una etiqueta propia.</p>
   <p>Una parada con la cámara «Panorama 360°» da una vuelta completa alrededor de su punto y nombra las cimas a la vista: las que el track ya enumera y las cimas con nombre a menos de 25 km encontradas en OpenStreetMap (las más altas primero, con su altitud). Prevea 10 segundos o más. El ajuste «Inclinación» de cada parada, sea cual sea su tipo (de −40° a +40°, 0 por defecto) baja la cámara hacia el horizonte (negativo) o la sube (positivo) durante la vuelta, para ver las cumbres con seguridad; entra y sale suavemente con la vuelta.</p>
   <ul>
-    <li><strong>Pistas y bloques</strong>: cada bloque es un clip que llena su pista, con un borde de color a la izquierda según su tipo (naranja para una parada, verde para un texto o un título, azul claro para una foto, ámbar para un tramo de velocidad). Un nombre largo se difumina al final del clip. Una pista sin nada se reduce a una fila fina, con su nombre y su «+», y recupera su altura con su primer bloque. Una parada se muestra una sola vez, en la barra de vuelo de «Planos». En «Débutant», que no tiene pista «Planos», las paradas tienen su propia pista «Paradas».</li>
+    <li><strong>Pistas y bloques</strong>: cada bloque es un clip que llena su pista, con un borde de color a la izquierda según su tipo (azul para una parada, verde para un texto o un título, azul grisáceo claro para una foto, ámbar para un tramo de velocidad). Un nombre largo se difumina al final del clip. Una pista sin nada se reduce a una fila fina, con su nombre y su «+», y recupera su altura con su primer bloque. Una parada se muestra una sola vez, en la barra de vuelo de «Planos». En «Débutant», que no tiene pista «Planos», las paradas tienen su propia pista «Paradas».</li>
     <li>Arrastra un bloque para moverlo, y sus bordes para estirarlo. La línea de tiempo es magnética: los bordes y los centros de los demás bloques, las claves, las uniones, el cabezal de reproducción y las marcas de la regla atraen el bloque que arrastras, y una línea que atraviesa las pistas indica con qué está alineado. El botón del imán de la barra lo desactiva; mantén <kbd>Alt</kbd> mientras arrastras para invertirlo. <kbd>Supr</kbd> elimina el bloque seleccionado.</li>
     <li>El control deslizante de zoom y «Ajustar» fijan el ancho de la línea de tiempo; <kbd>Ctrl</kbd> + rueda hace zoom.</li>
     <li><strong>Zona de trabajo (bucle)</strong>: <kbd>I</kbd> y <kbd>O</kbd> fijan un punto de entrada y un punto de salida en el cabezal de reproducción; una banda los muestra en la regla y la vista previa se repite en bucle entre ellos mientras editas ese tramo. Arrastra cualquiera de los extremos de la banda para moverla; el botón del bucle de la barra (o <kbd>Mayús+X</kbd>) la quita. No se guarda en el proyecto ni cambia la exportación, que renderiza toda la película.</li>
