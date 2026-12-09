@@ -22,7 +22,7 @@ import { flightDistanceM } from '../flyover/camera'
 import { captureKey, registerKeyCapture } from '../flyover/cameraKeys'
 import { clampWorkArea, loopTime } from '../film/workArea'
 import { lookAtView, situationFramingOf, situationTarget, viewMovesWithTime } from '../flyover/filmCamera'
-import { smoothedTrackPath } from '../flyover/smooth'
+import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { registerFramingCapture, useRegionStore } from '../osm/region'
 import { getSettingsHistory } from '../project/history'
 import { useAppStore } from '../state/store'
@@ -83,7 +83,7 @@ export function FlyoverRig() {
   const track = useFilmTrack()
   const tracks = useAppStore((s) => s.tracks)
   const race = useAppStore((s) => s.settings.race)
-  const smoothingM = useAppStore((s) => s.settings.trackStyle.smoothingM)
+  const smoothingM = useAppStore(appliedSmoothingM)
   const { engine, frame } = useTerrainContext()
   const controls = useThree((s) => s.controls) as unknown as DefaultControls | null
 

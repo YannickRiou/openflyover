@@ -1,3 +1,4 @@
+import { appliedSmoothingM } from '../flyover/smooth'
 import { useMemo } from 'react'
 import { buildRace, raceTrackOf } from '../flyover/race'
 import type { Race } from '../flyover/race'
@@ -10,7 +11,7 @@ import { useAppStore } from '../state/store'
 export function useRace(): Race | null {
   const tracks = useAppStore((s) => s.tracks)
   const sync = useAppStore((s) => s.settings.race.sync)
-  const smoothingM = useAppStore((s) => s.settings.trackStyle.smoothingM)
+  const smoothingM = useAppStore(appliedSmoothingM)
   return useMemo(
     () => (tracks.length >= 2 ? buildRace(tracks.map((t) => raceTrackOf(t, smoothingM)), sync) : null),
     [tracks, sync, smoothingM],
