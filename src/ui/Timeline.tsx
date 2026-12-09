@@ -156,8 +156,8 @@ const RAISED = '[--clip-bg:var(--color-chrome-raised)]'
 /** The frame of a stop made by itself, or of a slower portion: dashed, the edge on the left stays plain. */
 const DASHED = 'border-y border-r border-dashed [border-left-style:solid]'
 const BLOCK_KINDS = {
-  /** shots: glacier; « aucune » is a stub that can still be selected */
-  shot: 'cursor-pointer text-white [--clip-bg:var(--color-glacier)]',
+  /** each kind is tinted in its own colour, so a lane reads at a glance. Shots: the light accent; « aucune » is a stub that can still be selected */
+  shot: 'cursor-pointer text-white [--clip-bg:var(--color-accent-light)]',
   shotNone: 'min-w-2.5! cursor-pointer border border-dashed border-glacier text-white [--clip-bg:transparent]',
   /** stops: the light accent; generated ones are dashed until they are edited */
   stop: `cursor-grab border-l-[3px] border-l-accent-light text-white ${RAISED}`,
@@ -165,16 +165,16 @@ const BLOCK_KINDS = {
   /** nights: the moss of a night junction; no grip (the track places them, « Jours et nuits » sets how long) */
   night: 'cursor-pointer gap-1 border border-glacier text-white [--clip-bg:var(--color-moss)]',
   /** speed portions: amber edge, dashed for a slower portion */
-  speed: `cursor-grab border-l-[3px] border-l-amber-light text-white ${RAISED}`,
-  slow: `cursor-grab border-l-[3px] border-amber-light text-white ${RAISED} ${DASHED}`,
+  speed: 'cursor-grab border-l-[3px] border-l-amber-light text-white [--clip-bg:var(--color-amber-light)]',
+  slow: `cursor-grab border-l-[3px] border-amber-light text-white [--clip-bg:var(--color-amber-light)] ${DASHED}`,
   /** texts: moss */
-  text: `cursor-grab border-l-[3px] border-l-moss-light text-white ${RAISED}`,
+  text: 'cursor-grab border-l-[3px] border-l-moss-light text-white [--clip-bg:var(--color-moss-light)]',
   /** photos: glacier edge, thumbnail at its start */
-  media: `cursor-grab gap-1 border-l-[3px] border-l-glacier text-white ${RAISED}`,
+  media: 'cursor-grab gap-1 border-l-[3px] border-l-glacier text-white [--clip-bg:var(--color-glacier)]',
   /** music: moss edge, the waveform in glacier behind the icon and the file name */
-  music: `cursor-grab gap-1 border-l-[3px] border-l-moss-light text-white ${RAISED}`,
+  music: 'cursor-grab gap-1 border-l-[3px] border-l-moss-light text-white [--clip-bg:var(--color-moss-light)]',
   /** opening title and closing card: the moss of a text (its inner edge stretches it, its body drags its shot's edge) */
-  card: `cursor-pointer gap-1 border-l-[3px] border-l-moss-light text-white ${RAISED}`,
+  card: 'cursor-pointer gap-1 border-l-[3px] border-l-moss-light text-white [--clip-bg:var(--color-moss-light)]',
   /** « Étapes »: a band per stage; one lifted to be reordered follows the pointer over the others */
   stage: `cursor-grab text-white ${RAISED} data-[lifted]:cursor-grabbing data-[lifted]:[--clip-bg:var(--color-ink-soft)]`,
 }
