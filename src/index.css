@@ -16,8 +16,8 @@ body {
   font-family: var(--font-body, 'IBM Plex Sans', system-ui, sans-serif);
   font-size: 14px;
   line-height: 1.45;
-  color: var(--color-ink, #1c2a33);
-  background: var(--color-paper, #f5f2ea);
+  color: var(--color-ink, #14171c);
+  background: var(--color-paper, #f5f6f8);
   -webkit-font-smoothing: antialiased;
   /* an application, not a page: a drag never highlights the interface */
   -webkit-user-select: none;

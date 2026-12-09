@@ -53,21 +53,21 @@ describe('accent colour', () => {
         expect(contrastRatio(scale.strong, '#ffffff')).toBeGreaterThanOrEqual(contrastRatio(scale.accent, '#ffffff'))
         expect(contrastRatio(scale.light, chrome)).toBeGreaterThanOrEqual(4.5)
         if (dark) {
-          expect(contrastRatio(scale.light, '#151c22')).toBeGreaterThanOrEqual(4.5)
-          expect(contrastRatio(scale.light, '#1f2a32')).toBeGreaterThanOrEqual(4.5)
+          expect(contrastRatio(scale.light, '#0f1217')).toBeGreaterThanOrEqual(4.5)
+          expect(contrastRatio(scale.light, '#181c23')).toBeGreaterThanOrEqual(4.5)
           expect(contrastRatio(scale.light, scale.tint)).toBeGreaterThanOrEqual(4.5)
           // the dark tint is the panel colour with a touch of accent
-          expect(contrastRatio('#ece8dd', scale.tint)).toBeGreaterThanOrEqual(4.5)
+          expect(contrastRatio('#eef1f6', scale.tint)).toBeGreaterThanOrEqual(4.5)
         } else {
           // text 1 of the light theme on the tint
-          expect(contrastRatio('#1b2832', scale.tint)).toBeGreaterThanOrEqual(4.5)
+          expect(contrastRatio('#14171c', scale.tint)).toBeGreaterThanOrEqual(4.5)
         }
       }
     }
   })
 
   it('reproduces the designed dark tint for the default accent', () => {
-    expect(deriveAccent(DEFAULT_APPEARANCE.accent, true, DEFAULT_APPEARANCE.chrome).tint).toBe('#392220')
+    expect(deriveAccent(DEFAULT_APPEARANCE.accent, true, DEFAULT_APPEARANCE.chrome).tint).toBe('#142141')
   })
 })
 
@@ -76,7 +76,7 @@ describe('bar colour', () => {
     for (const { color } of CHROME_PRESETS) expect(clampChrome(color)).toBe(color)
     expect(CHROME_PRESETS[0].color).toBe(DEFAULT_APPEARANCE.chrome)
     for (const color of ['#808080', '#ffffff', '#ffee00', '#3366ff']) {
-      expect(contrastRatio(clampChrome(color), '#a9ccd9')).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(clampChrome(color), '#aebfdd')).toBeGreaterThanOrEqual(4.5)
       expect(contrastRatio(clampChrome(color), '#ffffff')).toBeGreaterThanOrEqual(4.5)
     }
   })
@@ -101,6 +101,10 @@ describe('parseAppearance', () => {
       chrome: '#20384a',
     })
     expect(parseAppearance({ theme: 'dark' })).toEqual({ ...DEFAULT_APPEARANCE, theme: 'dark' })
+  })
+
+  it('reads the old defaults (rust accent, ink bar), never chosen, as the new ones', () => {
+    expect(parseAppearance({ theme: 'light', accent: '#b8361a', chrome: '#1c2a33' })).toEqual(DEFAULT_APPEARANCE)
   })
 })
 
@@ -128,7 +132,7 @@ describe('applyAppearance', () => {
     applyAppearance(root, DEFAULT_APPEARANCE, false)
     expect(root.dataset.theme).toBe('light')
     expect(root.getAttribute('style') ?? '').toBe('')
-    expect(themeColor()).toBe('#1c2a33')
+    expect(themeColor()).toBe('#14171c')
   })
 
   it('sets the accent scale and the bar colours of a custom choice, then removes them on the default', () => {
@@ -141,7 +145,7 @@ describe('applyAppearance', () => {
     expect(themeColor()).toBe('#20384a')
     applyAppearance(root, DEFAULT_APPEARANCE, false)
     expect(root.getAttribute('style') ?? '').toBe('')
-    expect(themeColor()).toBe('#1c2a33')
+    expect(themeColor()).toBe('#14171c')
   })
 
   it('clamps a free colour that would not hold white text', () => {

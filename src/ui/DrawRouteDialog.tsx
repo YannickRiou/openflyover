@@ -36,7 +36,7 @@ const MAP_HEIGHT_PX = 380
 const DEFAULT_MAP_WIDTH_PX = 640
 const ZOOM_STEP = 2
 const MISSING_TILE = '#8A8F94'
-const ROUTE_COLOR = '#B8361A'
+const ROUTE_COLOR = '#2557D6'
 /** Where the map opens when the project has no track yet: France. */
 const FRANCE: LonLatBounds = { west: -5.5, south: 41.2, east: 9.8, north: 51.2 }
 
@@ -258,7 +258,7 @@ function DrawMap({ fit, waypoints, legs, onAdd }: { fit: LonLatBounds; waypoints
       const { x, y } = plan.project(p.lon, p.lat)
       ctx.beginPath()
       ctx.arc(x, y, i === 0 ? 7 : 5, 0, Math.PI * 2)
-      ctx.fillStyle = i === 0 ? '#3A6446' : '#FFFFFF'
+      ctx.fillStyle = i === 0 ? '#1D7A52' : '#FFFFFF'
       ctx.fill()
       ctx.lineWidth = 3
       ctx.strokeStyle = i === 0 ? '#FFFFFF' : ROUTE_COLOR

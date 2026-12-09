@@ -466,30 +466,35 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
 9. **UI** (`ui/`): see "Interface" (shell, tabs, top bar, export drawer, status bar). Labels in
    French or English (see "Internationalisation"). Design system: `src/ui/theme.css`.
 
-## "Ligne de crête" design system (CSS variables, `src/ui/theme.css`; the charter: `docs/charter.md`)
+## "Atelier" design system (CSS variables, `src/ui/theme.css`; `docs/charter.md` still describes the logo and the first charter, « Ligne de crête »)
 
-Built from the logo: its ink ground, its cream ridge, its glacier route and the point of its summit, the « balise ». The
-neutrals are tinted, never grey (cream, blue-black ink), so the shell reads as a map sheet and not as a generic dark app;
-one accent, the balise, carries every primary action and selected state (`#B8361A` on the cream, `#FF5A36` on the ink), with its
-full scale (hover, tint, on-ink); glacier and moss, drawn from the subject, are used sparingly for meaning only.
+Cool blue-grey neutrals with no warm cast, graphite bars, white raised cards and one crisp blue accent (`#2557d6` on the
+panels, `#7AA5FF` on the graphite and in the dark theme), with its full scale (hover, tint, on-dark); glacier and moss are used
+sparingly for meaning only. Radii 8 and 14 px, soft shadows, Manrope headings. The open tab of the rail is a pill of the
+accent; the blocks of the timeline are frosted glass (translucent fill, fine white hairline, radius 6 px, alternating lane
+bands). The names of the tokens (`paper`, `card`, `ink`, `glacier`, `moss`) come from the first charter and are kept.
+The dark theme remaps the roles (panel `#0F1217`, card `#181C23`, control `#0A0C10`, bars `#0A0C10`).
 Contrast measured on the computed colours: text ≥ 4.5:1 on every pair, controls ≥ 3:1.
 
 | Role | Variable | Value | Contrast |
 |---|---|---|---|
-| Panel background (the ridge of the logo) | `--color-paper` | `#F5F2EA` | ink 13.5:1 |
-| Cards, segmented wells | `--color-card` | `#ECE7DA` | ink 12.2:1 |
-| Text, shell (the ground of the logo) | `--color-ink` | `#1C2A33` | |
-| Menus, toasts, tooltips on the shell | `--color-ink-raised` | `#263540` | white 12.6:1 |
-| Secondary text | `--color-ink-soft` | `#4E5C65` | paper 6.2:1, card 5.6:1 |
-| Separators | `--color-line` | `#DDD6C6` | decorative |
-| Field and control borders | `--color-line-strong` | `#8E8777` | white 3.0:1, paper 3.2:1 |
-| Primary action, selection (the balise, dark) | `--color-accent` / `--color-accent-strong` (hover) | `#B8361A` / `#962C15` | white on it 5.9:1 / 7.9:1 |
-| Selected tile, chip, current project | `--color-accent-tint` | `#F7DDD3` | ink 11.6:1 |
-| Accent on ink (focus, playhead, stops: the balise of the logo) | `--color-accent-light` | `#FF5A36` | ink 4.7:1 |
-| Secondary text on ink | `--color-glacier` | `#A9CCD9` | ink 8.8:1 |
-| Information badge on paper | `--color-glacier-deep` | `#2F5D70` | paper 6.5:1 |
-| Start, success | `--color-moss` / `--color-moss-light` | `#3A6446` / `#8FC79B` | paper 6.1:1 / ink 7.7:1 |
-| Attention (unsaved, tiles in error) | `--color-amber` / `--color-amber-light` | `#7A5200` / `#F0C35E` | paper 6.2:1 / ink 9.1:1 |
+| Panel background | `--color-paper` | `#F5F6F8` | ink 16.6:1 |
+| Cards, segmented wells | `--color-card` | `#EAEDF1` | ink 15.3:1 |
+| Text, shell | `--color-ink` | `#14171C` | |
+| Menus, toasts, tooltips on the shell | `--color-ink-raised` | `#232932` | white 14.6:1 |
+| Secondary text | `--color-ink-soft` | `#465061` | paper 7.5:1, card 6.9:1 |
+| Separators | `--color-line` | `#DDE2E9` | decorative |
+| Field and control borders | `--color-line-strong` | `#8590A1` | white 3.2:1, paper 3.0:1 |
+| Primary action, selection | `--color-accent` / `--color-accent-strong` (hover) | `#2557D6` / `#1A43B0` | white on it 6.2:1 / 8.5:1 |
+| Selected tile, chip, current project | `--color-accent-tint` | `#DCE7FD` | ink 14.4:1 |
+| Accent on the shell (focus, playhead, open tab) | `--color-accent-light` | `#7AA5FF` | ink 7.4:1 |
+| Secondary text on the shell | `--color-glacier` | `#AEBFDD` | ink 9.7:1 |
+| Information badge on paper | `--color-glacier-deep` | `#28489A` | paper 7.8:1 |
+| Start, success | `--color-moss` / `--color-moss-light` | `#1D7A52` / `#72D6A4` | paper 4.9:1 / ink 10.2:1 |
+| Attention (unsaved, tiles in error) | `--color-amber` / `--color-amber-light` | `#86580A` / `#F4C75A` | paper 5.7:1 / ink 11.3:1 |
+
+Colours chosen in « Réglages » keep working; the defaults of before « Atelier » (accent `#B8361A`, bar `#1C2A33`), stored by
+whoever never chose, are read as the new defaults (`parseAppearance`).
 
 Semantic roles over the palette (component CSS uses these): `--surface-chrome`, `--surface-chrome-raised`,
 `--surface-panel`, `--surface-card`, `--surface-control`, `--text-1`, `--text-2`, `--text-on-dark`,
@@ -4548,8 +4553,8 @@ development, only in a secure context).
 iOS publishes no per-tab WebGL memory budget; Safari kills and reloads a page that holds too many textures (WebKit
 bug 300782, October 2025): the device budget below is conservative, to be measured on real phones.
 
-- **Manifest** (`public/manifest.webmanifest`): « OpenFlyover », `display: standalone`, theme `#1c2a33` (top bar ink),
-  background `#f5f2ea` (cream), icons rendered from `src-tauri/icons/source/` (`icon.svg`, `icon-maskable.svg`) by
+- **Manifest** (`public/manifest.webmanifest`): « OpenFlyover », `display: standalone`, theme `#14171c` (top bar graphite),
+  background `#f5f6f8` (panel), icons rendered from `src-tauri/icons/source/` (`icon.svg`, `icon-maskable.svg`) by
   `npm run icons` (`scripts/icons.mjs`: headless Chromium, then PNG with a palette of 256 colours and a Floyd–Steinberg
   dither, a third of the truecolor size since the service worker precaches them; the desktop PNG in truecolor RGBA, the only
   form `tauri::generate_context!` accepts; the .icns and .ico by `tauri icon` unless `--no-desktop-bundle`) (`icons/`: 192 and 512 px, a 512 px maskable one with a full-bleed

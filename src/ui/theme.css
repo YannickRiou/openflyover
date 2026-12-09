@@ -17,26 +17,26 @@
   --shadow-*: initial;
 
   /*
-   * The charter « Ligne de crête », from the logo: its ink ground, its cream ridge, its glacier route and the point of its
-   * summit, the « balise » (`--color-accent-light` on the ink, `--color-accent` on the cream); moss and amber for the states.
+   * The charter « Atelier »: cool blue-grey neutrals (no warm cast), graphite bars, one crisp blue accent
+   * (`--color-accent-light` on the graphite, `--color-accent` on the panels); moss and amber for the states.
    */
-  --color-paper: #f5f2ea;
-  --color-card: #ece7da;
-  --color-ink: #1c2a33;
-  --color-ink-raised: #263540;
-  --color-ink-soft: #4e5c65;
-  --color-line: #ddd6c6;
-  --color-line-strong: #8e8777;
-  --color-accent: #b8361a;
-  --color-accent-strong: #962c15;
-  --color-accent-tint: #f7ddd3;
-  --color-accent-light: #ff5a36;
-  --color-glacier: #a9ccd9;
-  --color-glacier-deep: #2f5d70;
-  --color-moss: #3a6446;
-  --color-moss-light: #8fc79b;
-  --color-amber: #7a5200;
-  --color-amber-light: #f0c35e;
+  --color-paper: #f5f6f8;
+  --color-card: #eaedf1;
+  --color-ink: #14171c;
+  --color-ink-raised: #232932;
+  --color-ink-soft: #465061;
+  --color-line: #dde2e9;
+  --color-line-strong: #8590a1;
+  --color-accent: #2557d6;
+  --color-accent-strong: #1a43b0;
+  --color-accent-tint: #dce7fd;
+  --color-accent-light: #7aa5ff;
+  --color-glacier: #aebfdd;
+  --color-glacier-deep: #28489a;
+  --color-moss: #1d7a52;
+  --color-moss-light: #72d6a4;
+  --color-amber: #86580a;
+  --color-amber-light: #f4c75a;
   --color-white: #ffffff;
   /* named for HeroUI's Switch stylesheet (`text-black` on its thumb); no skin of the app shows it */
   --color-black: #000000;
@@ -65,11 +65,11 @@
   --spacing-control: var(--control-h);
   --spacing-control-lg: var(--control-h-lg);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
 
-  --shadow-card: 0 1px 2px rgb(27 40 50 / 0.08);
-  --shadow-pop: 0 2px 6px rgb(27 40 50 / 0.12), 0 12px 32px rgb(27 40 50 / 0.18);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.07);
+  --shadow-pop: 0 4px 10px rgb(16 24 40 / 0.1), 0 16px 40px rgb(16 24 40 / 0.18);
 }
 
 /*
@@ -115,9 +115,9 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme static {
-  --color-accent: #b8361a;
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --color-accent: #2557d6;
+  --radius-sm: 8px;
+  --radius-md: 14px;
 }
 
 /*
@@ -212,7 +212,7 @@
   --status-ok: var(--color-moss);
   --status-ok-on-dark: var(--color-moss-light);
   /* fixed reds: an error stays red whatever the accent colour chosen in « Réglages » */
-  --status-error: #962c15;
+  --status-error: #b42318;
   --status-error-on-dark: #ff9b73;
 
   /* shell layout, in rem: it follows the size of the screen with the root */
@@ -226,7 +226,7 @@
   --control-h: 2rem;
   --control-h-lg: 2.5rem;
   /* rim of a colour swatch, visible on the panel */
-  --swatch-border: rgb(28 42 51 / 0.35);
+  --swatch-border: rgb(16 20 26 / 0.3);
 
   --focus-ring: 2px solid var(--accent);
   /* on the ink chrome: 7.3:1 against --color-ink */
@@ -304,7 +304,7 @@
   --separator: var(--line);
   --focus: var(--accent);
   --link: var(--text-1);
-  --backdrop: rgb(28 42 51 / 0.6);
+  --backdrop: rgb(10 14 22 / 0.55);
   --surface-shadow: var(--shadow-card);
   --overlay-shadow: var(--shadow-pop);
   --field-shadow: none;
@@ -317,28 +317,29 @@
 
 /*
  * Dark theme (`data-theme="dark"` on <html>, set by `applyAppearance`): remaps the roles of the panels; the bar, the rail
- * and the status bar are dark in both themes. Contrast: text 1 on panel / card / control 14.1 / 12.0 / 15.0, text 2 on
- * them 8.0 / 6.8 / 8.6, accent on tint 7.2, field borders 3.3 to 4.2 (all computed on the values below).
+ * and the status bar are dark in both themes. Contrast: see the table of colours in ARCHITECTURE.md (all computed on the values below).
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --surface-panel: #151c22;
-  --surface-card: #1f2a32;
-  --surface-control: #0f151a;
-  --text-1: #ece8dd;
-  --text-2: #a7b3ba;
-  --text-info: #8fc3d6;
-  --line: #2e3a43;
-  --line-strong: #6c7a84;
+  --surface-panel: #0f1217;
+  --surface-card: #181c23;
+  --surface-control: #0a0c10;
+  --surface-chrome: #0a0c10;
+  --surface-chrome-raised: #1c222b;
+  --text-1: #eef1f6;
+  --text-2: #9ba6b8;
+  --text-info: #9db8ee;
+  --line: #242a33;
+  --line-strong: #5d6a7d;
   /* the accent on a panel is its light variant; the tint is the accent in the panel colour (derived for another accent) */
-  --color-accent-tint: #392220;
+  --color-accent-tint: #142141;
   --accent: var(--color-accent-light);
-  --accent-hover: var(--color-accent-light);
+  --accent-hover: #a6c2ff;
   --status-attention: var(--color-amber-light);
   --status-ok: var(--color-moss-light);
   --status-error: #ff9b73;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-pop: 0 2px 6px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 4px 10px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.6);
   --swatch-border: rgb(255 255 255 / 0.4);
   /* ink text on the light accent and status colours of the dark theme */
   --accent-foreground: var(--color-ink);
