@@ -69,7 +69,8 @@ export const DEFAULT_TRACK_STYLE: TrackStyle = {
   cometIntensity: 0.8,
   smoothingM: 0,
   flightCurtain: true,
-  flightCurtainM: TRACK_CURTAIN_RANGE.max,
+  // a band under the flight: down to the ground, the turns of a thermal stack into a wall
+  flightCurtainM: 150,
   flightShadow: true,
 }
 

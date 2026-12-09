@@ -442,8 +442,8 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
      flight (`track.flights`) `max(terrain, pt.ele − offsetM) * exaggeration + 3` (`trackHeightM`, `src/flyover/flights.ts`,
      the one rule of the line, the marker, the camera aim, the ghost racers and the track picking). A flight also gets a
      curtain (translucent strip from the line down to the terrain, stopping on a pass of the flight under it, `passUnder`:
-     the turns of a thermal read as stacked bands; « Longueur du rideau » `trackStyle.flightCurtainM`, 20–1000 m, its
-     maximum down to the ground, re-drapes) and a ground shadow (ribbon widened in screen space),
+     the turns of a thermal read as stacked bands; « Longueur du rideau » `trackStyle.flightCurtainM`, 20–1000 m, 150 m by default, its
+     maximum down to the ground, re-drapes; `CURTAIN_TOP_ALPHA` 0.2 at the line) and a ground shadow (ribbon widened in screen space),
      `FlightPiece`s built per flight in `trackLineSet.ts` (materials in `trackLineStyle.ts`, cut at the marker per pixel),
      and its line width follows the depth (`flightWidthFactor`, ×0.6 to ×1.6, eased by `flightEase`). Re-draped on
      `engine.onChange` (150 ms debounce, 600 ms at most while the drawn tiles keep changing).
@@ -1509,8 +1509,11 @@ The interface and the texts drawn into the films and posters exist in **French**
   opaque pass (`transparent: false`, renderOrder 1) after the terrain and before the line (renderOrder 2), which
   covers it: the line keeps its colour. Depth-tested like the line. Colour: `glowColor` ('#rrggbb'), '' = the track
   colour or its per-vertex colours; divided by the exposure like the line (`applyExposure`).
-- **Smoothing** (`smoothingM`, 0–300 m, 0 = off by default; `src/flyover/smooth.ts`, pure): tent-weighted moving average
-  of the positions over `smoothingM` metres of recorded distance, per segment, end points kept, other fields kept.
+- **Smoothing** (`smoothingM`, 0–300 m, 0 = « Auto », the default; `src/flyover/smooth.ts`, pure): the film applies
+  `appliedSmoothingM`: the chosen distance, or in « Auto » the distance the film flies in `AUTO_SMOOTHING_S` (0.45 s,
+  `autoSmoothingM`: track length / flight duration, by steps of 10 m, at most 300 m), so a fast film rounds the bends the
+  marker could only shake through and a slow one keeps the recorded line. Tent-weighted moving average
+  of the positions over that many metres of recorded distance, per segment, end points kept, other fields kept.
   `TrackLines` densifies the smoothed points (rebuild when the value changes); `FlyoverRig` and the export camera use
   `smoothedTrackPath`, so the marker and the chase camera follow the smoothed line without the GPS jitter, and so do
   the ghost racers (`raceTrackOf(track, smoothingM)`, cached for the last value). Both keep the **recorded distances**

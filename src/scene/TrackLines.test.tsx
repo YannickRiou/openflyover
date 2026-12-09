@@ -661,7 +661,8 @@ describe('flights: curtain, ground shadow, width weights', () => {
     expect(fall(k)).toBeCloseTo(20, 3)
     expect(curtainLengthM(TRACK_CURTAIN_RANGE.max)).toBe(Infinity)
     expect(curtainLengthM(200)).toBe(200)
-    expect(DEFAULT_TRACK_STYLE.flightCurtainM).toBe(TRACK_CURTAIN_RANGE.max)
+    // a new film draws a short band under the flight, not a wall down to the ground
+    expect(DEFAULT_TRACK_STYLE.flightCurtainM).toBe(150)
     disposeTrackLineSet(set)
   })
 

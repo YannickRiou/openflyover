@@ -81,7 +81,7 @@ export default {
   'track.legendShown': 'Afficher la légende',
   'track.legendShownTip': 'La légende donne la mesure de la couleur de la trace et du ruban, avec ses bornes. Elle reste dans le film même quand l’habillage est éteint.',
   'track.smoothing': 'Lissage de la trace',
-  'track.smoothingTip': 'Trace en zigzag ou caméra qui tremble ? Le lissage moyenne les positions GPS sur cette distance : la trace et la caméra suivent une ligne calme.',
+  'track.smoothingTip': 'Trace en zigzag ou caméra qui tremble ? Le lissage moyenne les positions GPS sur cette distance : la trace et la caméra suivent une ligne calme. « Auto » choisit cette distance selon la vitesse du film : plus il va vite, plus la trace est lissée.',
   'track.width': 'Épaisseur de la trace',
   'track.dash': 'Trait',
   'section.title': 'Marqueur',

@@ -83,7 +83,7 @@ const messages: Messages['marker'] = {
   'track.legendShown': 'Legende anzeigen',
   'track.legendShownTip': 'Die Legende nennt den Messwert hinter der Farbe der Spur und des Datenbands, mit seinen Grenzen. Sie bleibt im Film, auch wenn die Einblendungen aus sind.',
   'track.smoothing': 'Glättung des Tracks',
-  'track.smoothingTip': 'Zickzack-Track oder wackelnde Kamera? Die Glättung mittelt die GPS-Positionen über diese Distanz: Track und Kamera folgen einer ruhigen Linie.',
+  'track.smoothingTip': 'Zickzack-Track oder wackelnde Kamera? Die Glättung mittelt die GPS-Positionen über diese Distanz: Track und Kamera folgen einer ruhigen Linie. „Auto“ wählt diese Distanz nach dem Tempo des Films: je schneller, desto glatter der Track.',
   'track.width': 'Linienstärke des Tracks',
   'track.dash': 'Linienart',
   'section.title': 'Marker',

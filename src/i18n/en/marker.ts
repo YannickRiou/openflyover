@@ -83,7 +83,7 @@ const messages: Messages['marker'] = {
   'track.legendShown': 'Show the legend',
   'track.legendShownTip': 'The legend names the measure behind the colour of the track and of the ribbon, with its bounds. It stays in the film even with the overlay off.',
   'track.smoothing': 'Track smoothing',
-  'track.smoothingTip': 'Zigzagging track or shaky camera? Smoothing averages the GPS positions over this distance: the track and the camera follow a calm line.',
+  'track.smoothingTip': 'Zigzagging track or shaky camera? Smoothing averages the GPS positions over this distance: the track and the camera follow a calm line. "Auto" picks this distance from the speed of the film: the faster it goes, the smoother the track.',
   'track.width': 'Track width',
   'track.dash': 'Line style',
   'section.title': 'Marker',
