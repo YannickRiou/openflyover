@@ -21,6 +21,16 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '9.0',
+    items: [
+      { icon: 'sparkles', get title() { return t('news.v90.look.title') }, get text() { return t('news.v90.look.text') } },
+      { icon: 'layers', get title() { return t('news.v90.glass.title') }, get text() { return t('news.v90.glass.text') } },
+      { icon: 'spline', get title() { return t('news.v90.smooth.title') }, get text() { return t('news.v90.smooth.text') } },
+      { icon: 'plane', get title() { return t('news.v90.flight.title') }, get text() { return t('news.v90.flight.text') } },
+      { icon: 'clapperboard', get title() { return t('news.v90.start.title') }, get text() { return t('news.v90.start.text') } },
+    ],
+  },
+  {
     version: '8.2',
     items: [
       { icon: 'video', get title() { return t('news.v82.camera.title') }, get text() { return t('news.v82.camera.text') } },

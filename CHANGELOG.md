@@ -3,8 +3,9 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 9.0.0 (December 2026)
 
+- **« Nouveautés 9.0 »**: the new interface « Atelier », frosted glass cards in the film, the smooth track, flights drawn better, a cleaner start of the film.
 - **The language names are no longer cut in two**: in « Réglages », the five languages stood on one row too narrow for them (« Franç-ais », « Deutsc-h »); they now wrap onto a second row, each name whole.
 - **Security updates of the desktop app**: `serde_json` 1.0.157 and `url` 2.5.9 (with `form_urlencoded` 1.2.3) close four advisories reported by `cargo audit` (RUSTSEC-2026-0592, -0649, -0650, -0659), which failed on every pull request.
 - **Glass cards in the film**: the panels and cards drawn over the film (title and closing cards, counters, profile, mini-map, weather, texts, photo cards) are frosted glass in the styles Broadcast, App and Neon: the film is blurred behind them (`frost`, 1.2 % of the short side of the frame), under a fill more translucent than before (66 %, 72 % and 70 % instead of 78 %, 94 % and 84 %), a light edge catching the light, a wide soft shadow and rounder corners; Logbook and Sporttafel get the edge, the shadow and the corners, their sheet and band stay as dense. The preview and the export show the same glass: an export blurs its own frame under each panel (halved copies of that small area, `blurBehind`), the preview lets the page blur the 3D view behind it. Measured: 2.5 ms more per frame in 1080p. The text stays readable over snow as over a dark forest (4.5:1 at the clearest point of the glass). « Fond des encarts » and « Opacité du fond » still apply.

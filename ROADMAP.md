@@ -10,6 +10,7 @@ it serves and how it will be checked. The [changelog](CHANGELOG.md) says what ea
 - **8.0.1**: a ridge hides the marker no longer than before 8.0; the « Nouveautés » are in plainer French.
 - **8.1** (November 2026): the export holds on long films and bad networks: tiles that stall give up and are tried again, a
   graphics card reset is recovered, « Annuler » always works, a failed export can resume from the kept frames.
+- **9.0.0**: a new interface, « Atelier » (cool greys, graphite bars, blue accent); frosted glass cards in the film, the film blurred behind them; the track smoothed automatically with the speed of the film; flights that no longer sink into the relief, with a light curtain; live widgets wait for the opening title; the activity question is a dropdown.
 - **8.2.0**: the camera glides over the relief: the camera and its aim follow the ground smoothed over 4 s of film, and the camera climbs only where the marker would stay hidden 1.5 s or more.
 - **8.1.4**: dependencies of the app updated; the end-to-end scenarios follow the French typography of the interface.
 - **8.1.3**: a film flown fast and low no longer crawls at export: the imagery detail follows the screen, the look-ahead never stops, one request queue per server.
