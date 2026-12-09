@@ -1748,7 +1748,7 @@ describe('styles with a structure', () => {
 
     it('glues a full-height cream sheet to the left edge, about a quarter of the width, under everything else', () => {
       const { rects, order } = render(journal(), 0.5)
-      expect(rects[0]).toMatchObject({ x: 0, y: 0, h: SIZE.height, fill: 'rgba(244, 237, 218, 0.97)', alpha: 1 })
+      expect(rects[0]).toMatchObject({ x: 0, y: 0, h: SIZE.height, fill: 'rgba(244, 237, 218, 0.9)', alpha: 1 })
       expect(rects[0].w).toBeCloseTo(SHEET, 6)
       expect(order[0]).toMatch(/^rect /)
       // the sheet is drawn even when nothing else is on
@@ -1829,7 +1829,7 @@ describe('styles with a structure', () => {
 
     it('draws a translucent dark band across the bottom fifth of the frame, under an accent line', () => {
       const { rects } = render(tableau(), 0.5)
-      expect(rects[0]).toMatchObject({ x: 0, y: BAND_Y, w: SIZE.width, h: 0.2 * SIZE.height, fill: 'rgba(12, 18, 23, 0.84)' })
+      expect(rects[0]).toMatchObject({ x: 0, y: BAND_Y, w: SIZE.width, h: 0.2 * SIZE.height, fill: 'rgba(12, 18, 23, 0.82)' })
       expect(rects[1]).toMatchObject({ x: 0, y: BAND_Y, w: SIZE.width, fill: '#E8501A' })
       expect(render({ ...tableau(), enabled: false }, 0.5).rects).toEqual([])
     })
@@ -1892,7 +1892,7 @@ describe('styles with a structure', () => {
     })
 
     it('fills the map circle once: no rectangle of the panel inside it', () => {
-      const band = 'rgba(12, 18, 23, 0.84)'
+      const band = 'rgba(12, 18, 23, 0.82)'
       const count = (settings: OverlaySettings) => render(settings, 0.5).fills.filter((f) => f === band).length
       expect(count(tableau()) - count(tableau({ minimap: off(TITLED.minimap) }))).toBe(1)
     })

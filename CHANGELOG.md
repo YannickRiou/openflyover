@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **Glass cards in the film**: the panels and cards drawn over the film (title and closing cards, counters, profile, mini-map, weather, texts, photo cards) look like frosted glass in the styles Broadcast, App, Neon, Logbook and Sporttafel: a fill a little clearer at the top and denser at the bottom, a light edge catching the light, a wide soft shadow and rounder corners. App and Logbook are more translucent (86 % and 90 % instead of 94 % and 97 %), the others keep their density so the text stays readable over snow as over a dark forest. « Fond des encarts » and « Opacité du fond » still apply. The picture behind is not blurred: it would not be the same in the preview and in the export.
+
 ## 8.2.0 (November 2026)
 
 - **« Nouveautés 8.2 »**: the camera glides over the relief.

@@ -26,7 +26,7 @@ import { OPEN_METEO_SHORT, recordedAtProgress } from './data'
 import type { BilanCumul, LeaderboardRow, OverlayFrame, OverlayTrack } from './data'
 import type { CardExtras, CardFigure, CardWindow, CounterId, CreditsPosition, EndCardSettings, LaidOutWidget, LogoSettings, TitleCardSettings, OverlayAnchor, OverlayFontId, OverlayOverrides, OverlaySettings, PlacedWidget, StyledWidget, WidgetOffset } from './settings'
 import { CARD_FADE_OUT, CARD_FIGURES, COUNTER_IDS, BILAN_CARD_FIGURES, DEFAULT_TEXT_BACKING, END_CARD_FIGURES, EDGE_MARGIN, SAFE_MARGIN, fitWindow, inStyleSlot, placedSettings, widgetOverrides } from './settings'
-import { OVERLAY_FONT_FAMILIES, resolveOverlayTheme, softTextOf } from './themes'
+import { GLASS_SHEEN, GLASS_SPREAD, OVERLAY_FONT_FAMILIES, parseColor, resolveOverlayTheme, softTextOf } from './themes'
 import type { OverlayTheme } from './themes'
 import { styleStructure } from './structures'
 import type { Rect, Structure } from './structures'
@@ -764,6 +764,42 @@ function roundedRect(ctx: OverlayContext2D, x: number, y: number, w: number, h: 
 }
 
 /**
+ * Glass fill of the current path, spanning y..y+h: the colour of `fill` a little clearer at the top and denser at the bottom
+ * (the mean stays the one chosen, so the text keeps its contrast), under a faint white sheen along the top third.
+ */
+function glassFill(ctx: OverlayContext2D, fill: string, y: number, h: number): void {
+  const c = parseColor(fill)
+  if (!c) {
+    ctx.fillStyle = fill
+    ctx.fill()
+    return
+  }
+  const at = (a: number) => `rgba(${c.r}, ${c.g}, ${c.b}, ${Math.min(1, Math.max(0, a))})`
+  const body = ctx.createLinearGradient(0, y, 0, y + h)
+  body.addColorStop(0, at(c.a - GLASS_SPREAD))
+  body.addColorStop(1, at(c.a + GLASS_SPREAD))
+  ctx.fillStyle = body
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+  const sheen = ctx.createLinearGradient(0, y, 0, y + h)
+  sheen.addColorStop(0, `rgba(255, 255, 255, ${GLASS_SHEEN})`)
+  sheen.addColorStop(0.4, 'rgba(255, 255, 255, 0)')
+  ctx.fillStyle = sheen
+  ctx.fill()
+}
+
+/** Light hairline round a glass panel: bright on its top edge, fading down the sides (the glass catching the light). */
+function glassEdge(ctx: OverlayContext2D, y: number, h: number, u: number, px: number): void {
+  const g = ctx.createLinearGradient(0, y, 0, y + h)
+  g.addColorStop(0, 'rgba(255, 255, 255, 0.9)')
+  g.addColorStop(0.3, 'rgba(255, 255, 255, 0.28)')
+  g.addColorStop(1, 'rgba(255, 255, 255, 0.1)')
+  ctx.strokeStyle = g
+  ctx.lineWidth = Math.max(0.18 * u, 1 / px)
+  ctx.stroke()
+}
+
+/**
  * Background of a widget: the style's panel (with an accent bar on the `align` side when the style has one),
  * or, for the styles without panel, a discreet blurred rounded rectangle that keeps light text readable on snow
  * (none when the user chose the shadow or the outline of the text instead, see `fillText`).
@@ -793,14 +829,17 @@ function drawPanel(p: Painter, x: number, y: number, w: number, h: number, align
     ctx.shadowBlur = panel.shadow.blur * u * p.px
     ctx.shadowOffsetY = panel.shadow.offsetY * u * p.px
   }
-  ctx.fillStyle = panel.fill
-  ctx.fill()
+  if (panel.glass) glassFill(ctx, panel.fill, y, h)
+  else {
+    ctx.fillStyle = panel.fill
+    ctx.fill()
+  }
   ctx.shadowColor = 'transparent'
   if (panel.stroke) {
     ctx.strokeStyle = panel.stroke
     ctx.lineWidth = Math.max(0.1 * u, 1 / p.px)
     ctx.stroke()
-  }
+  } else if (panel.glass) glassEdge(ctx, y, h, u, p.px)
   if (theme.accentBar > 0) {
     ctx.clip()
     ctx.fillStyle = theme.accent
@@ -2013,14 +2052,17 @@ function photoCardWidget(p: Painter, item: FilmMedia, image: OverlayImage, opaci
         ctx.shadowBlur = frame.shadow.blur * u * p.px
         ctx.shadowOffsetY = frame.shadow.offsetY * u * p.px
       }
-      ctx.fillStyle = frame.mat
-      ctx.fill()
+      if (frame.glass) glassFill(ctx, frame.mat, y, height)
+      else {
+        ctx.fillStyle = frame.mat
+        ctx.fill()
+      }
       ctx.shadowColor = 'transparent'
       if (frame.stroke) {
         ctx.strokeStyle = frame.stroke
         ctx.lineWidth = Math.max(0.1 * u, 1 / p.px)
         ctx.stroke()
-      }
+      } else if (frame.glass) glassEdge(ctx, y, height, u, p.px)
       if (theme.accentBar > 0) {
         ctx.clip()
         ctx.fillStyle = theme.accent
