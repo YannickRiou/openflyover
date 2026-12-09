@@ -3,8 +3,9 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 8.2.1 (December 2026)
 
+- **Dependencies of the app updated**, security fixes included: the list is in the commits since 8.2.0.
 - **Security updates of the desktop app**: `serde_json` 1.0.157 and `url` 2.5.9 (with `form_urlencoded` 1.2.3) close four advisories reported by `cargo audit` (RUSTSEC-2026-0592, -0649, -0650, -0659), which failed on every pull request.
 - **Glass cards in the film**: the panels and cards drawn over the film (title and closing cards, counters, profile, mini-map, weather, texts, photo cards) are frosted glass in the styles Broadcast, App and Neon: the film is blurred behind them (`frost`, 1.2 % of the short side of the frame), under a fill more translucent than before (66 %, 72 % and 70 % instead of 78 %, 94 % and 84 %), a light edge catching the light, a wide soft shadow and rounder corners; Logbook and Sporttafel get the edge, the shadow and the corners, their sheet and band stay as dense. The preview and the export show the same glass: an export blurs its own frame under each panel (halved copies of that small area, `blurBehind`), the preview lets the page blur the 3D view behind it. Measured: 2.5 ms more per frame in 1080p. The text stays readable over snow as over a dark forest (4.5:1 at the clearest point of the glass). « Fond des encarts » and « Opacité du fond » still apply.
 - **A new look, « Atelier »**: the cream and rust of the interface give way to cool blue-grey, graphite bars, white cards and a blue accent, in the light and the dark theme. The open tab of the rail is a blue pill, the blocks of the timeline are frosted glass. Colours chosen in « Réglages » are kept; only those who never changed them get the new blue and graphite. The films themselves are unchanged.

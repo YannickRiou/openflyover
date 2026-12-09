@@ -13,7 +13,7 @@ No GPL, LGPL, AGPL, SSPL, unknown or missing license is required by the componen
 
 Offered under a copyleft alternative too; the permissive option applies: r-efi 5.3.0 (MIT OR Apache-2.0 OR LGPL-2.1-or-later), r-efi 6.0.0 (MIT OR Apache-2.0 OR LGPL-2.1-or-later).
 
-File-level copyleft (MPL-2.0): usable as is, the source of a modified file must be published. npm: mediabunny. Rust: cssparser 0.37.0 (MPL-2.0), cssparser-macros 0.7.1 (MPL-2.0), dtoa-short 0.3.5 (MPL-2.0), option-ext 0.2.0 (MPL-2.0), selectors 0.38.0 (MPL-2.0).
+File-level copyleft (MPL-2.0): usable as is, the source of a modified file must be published. npm: mediabunny. Rust: cssparser 0.38.0 (MPL-2.0), cssparser-macros 0.7.1 (MPL-2.0), dtoa-short 0.3.5 (MPL-2.0), option-ext 0.2.0 (MPL-2.0), selectors 0.41.0 (MPL-2.0).
 
 ## Bundled assets
 
@@ -498,8 +498,8 @@ Production dependencies of `package.json` and their transitive dependencies (som
 - @adobe/react-spectrum-workflow 2.3.5: Apache-2.0
 - @babel/runtime 7.29.7: MIT
 - @dimforge/rapier3d-compat 0.12.0: Apache-2.0
-- @heroui/react 3.2.7: Apache-2.0
-- @heroui/styles 3.2.7: Apache-2.0
+- @heroui/react 3.2.8: Apache-2.0
+- @heroui/styles 3.2.8: Apache-2.0
 - @internationalized/date 3.12.4: Apache-2.0
 - @internationalized/number 3.6.9: Apache-2.0
 - @internationalized/string 3.2.10: Apache-2.0
@@ -533,9 +533,9 @@ Production dependencies of `package.json` and their transitive dependencies (som
 - @takram/three-atmosphere 0.19.1: MIT (no license file in the package; standard text below; author Shota Matsuda; https://github.com/takram-design-engineering/three-geospatial)
 - @takram/three-clouds 0.7.6: MIT (no license file in the package; standard text below; author Shota Matsuda; https://github.com/takram-design-engineering/three-geospatial)
 - @takram/three-geospatial 0.9.1: MIT (no license file in the package; standard text below; author Shota Matsuda; https://github.com/takram-design-engineering/three-geospatial)
-- @tauri-apps/api 2.12.4: Apache-2.0 OR MIT
-- @tauri-apps/plugin-dialog 2.8.4: MIT OR Apache-2.0
-- @tauri-apps/plugin-fs 2.7.1: MIT OR Apache-2.0
+- @tauri-apps/api 2.13.0: Apache-2.0 OR MIT
+- @tauri-apps/plugin-dialog 2.9.0: MIT OR Apache-2.0
+- @tauri-apps/plugin-fs 2.8.0: MIT OR Apache-2.0
 - @tauri-apps/plugin-process 2.4.0: MIT OR Apache-2.0
 - @tauri-apps/plugin-updater 2.14.1: MIT OR Apache-2.0
 - @tweenjs/tween.js 23.1.3: MIT
@@ -543,7 +543,7 @@ Production dependencies of `package.json` and their transitive dependencies (som
 - @types/dom-webcodecs 0.1.13: MIT
 - @types/draco3d 1.4.10: MIT
 - @types/offscreencanvas 2019.7.3: MIT
-- @types/react 19.3.0: MIT
+- @types/react 19.3.3: MIT
 - @types/react-dom 19.3.0: MIT
 - @types/react-reconciler 0.28.9: MIT
 - @types/stats.js 0.17.4: MIT
@@ -560,7 +560,7 @@ Production dependencies of `package.json` and their transitive dependencies (som
 - client-only 0.0.1: MIT (no license file in the package; standard text below)
 - clsx 2.1.1: MIT
 - cross-env 7.0.3: MIT
-- cross-spawn 7.0.6: MIT
+- cross-spawn 7.1.2: MIT
 - csstype 3.2.3: MIT
 - detect-gpu 5.0.70: MIT
 - dom-helpers 5.2.1: MIT
@@ -578,7 +578,7 @@ Production dependencies of `package.json` and their transitive dependencies (som
 - loose-envify 1.4.0: MIT
 - loose-envify/node_modules/js-tokens 4.0.0: MIT
 - maath 0.10.8: MIT (no license file in the package; standard text below)
-- mediabunny 1.65.2: MPL-2.0
+- mediabunny 1.66.5: MPL-2.0
 - meshline 3.3.1: MIT
 - meshoptimizer 1.1.1: MIT
 - n8ao 2.0.1: ISC
@@ -606,7 +606,7 @@ Production dependencies of `package.json` and their transitive dependencies (som
 - stats.js 0.17.0: MIT
 - suspend-react 0.1.3: MIT
 - tagged-tag 1.0.0: MIT
-- tailwind-variants 3.3.1: MIT
+- tailwind-variants 4.0.2: MIT
 - tailwindcss 4.3.5: MIT
 - three 0.187.0: MIT
 - three-mesh-bvh 0.8.3: MIT
@@ -837,7 +837,7 @@ Apache License
    limitations under the License.
 ```
 
-#### @types/dom-mediacapture-transform 0.1.12, @types/dom-webcodecs 0.1.13, @types/draco3d 1.4.10, @types/offscreencanvas 2019.7.3, @types/react 19.3.0, @types/react-dom 19.3.0, @types/react-reconciler 0.28.9, @types/stats.js 0.17.4, @types/three 0.187.0, @types/webxr 0.5.24
+#### @types/dom-mediacapture-transform 0.1.12, @types/dom-webcodecs 0.1.13, @types/draco3d 1.4.10, @types/offscreencanvas 2019.7.3, @types/react 19.3.3, @types/react-dom 19.3.0, @types/react-reconciler 0.28.9, @types/stats.js 0.17.4, @types/three 0.187.0, @types/webxr 0.5.24
 
 ```text
 MIT License
@@ -889,7 +889,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-#### @tauri-apps/plugin-dialog 2.8.4, @tauri-apps/plugin-fs 2.7.1, @tauri-apps/plugin-process 2.4.0, @tauri-apps/plugin-updater 2.14.1
+#### @tauri-apps/plugin-dialog 2.9.0, @tauri-apps/plugin-fs 2.8.0, @tauri-apps/plugin-process 2.4.0, @tauri-apps/plugin-updater 2.14.1
 
 ```text
 SPDXVersion: SPDX-2.1
@@ -1173,7 +1173,7 @@ Apache License
    limitations under the License.
 ```
 
-#### @heroui/react 3.2.7, @heroui/styles 3.2.7
+#### @heroui/react 3.2.8, @heroui/styles 3.2.8
 
 ```text
 Apache License
@@ -2005,7 +2005,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-#### @tauri-apps/api 2.12.4
+#### @tauri-apps/api 2.13.0
 
 ```text
 --- LICENSE-APACHE-2.0 ---
@@ -2208,28 +2208,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
---- LICENSE.spdx ---
-SPDXVersion: SPDX-2.1
-DataLicense: CC0-1.0
-PackageName: tauri
-DataFormat: SPDXRef-1
-PackageSupplier: Organization: The Tauri Programme in the Commons Conservancy
-PackageHomePage: https://tauri.app
-PackageLicenseDeclared: Apache-2.0
-PackageLicenseDeclared: MIT
-PackageCopyrightText: 2019-2025, The Tauri Programme in the Commons Conservancy
-PackageSummary: <text>Tauri is a rust project that enables developers to make secure
-and small desktop applications using a web frontend.
-                </text>
-PackageComment: <text>The package includes the following libraries; see
-Relationship information.
-                </text>
-Created: 2019-05-20T09:00:00Z
-PackageDownloadLocation: git://github.com/tauri-apps/tauri
-PackageDownloadLocation: git+https://github.com/tauri-apps/tauri.git
-PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
-Creator: Person: Daniel Thompson-Yvetot
 ```
 
 #### @tweenjs/tween.js 23.1.3
@@ -2403,7 +2381,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-#### cross-spawn 7.0.6
+#### cross-spawn 7.1.2
 
 ```text
 The MIT License (MIT)
@@ -2770,7 +2748,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-#### mediabunny 1.65.2
+#### mediabunny 1.66.5
 
 ```text
 Mozilla Public License Version 2.0
@@ -3873,12 +3851,12 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-#### tailwind-variants 3.3.1
+#### tailwind-variants 4.0.2
 
 ```text
 MIT License
 
-Copyright (c) 2020 Tailwid Variants
+Copyright (c) 2020 Tailwind Variants
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -4340,7 +4318,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Rust crates (503)
+## Rust crates (493)
 
 Every registry crate of `src-tauri/Cargo.lock`, including those used only on one operating system or at build time. License as declared on crates.io; the copyright notice of each crate is in its source, <https://crates.io/crates/NAME/VERSION>.
 
@@ -4360,18 +4338,17 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - async-signal 0.2.14: Apache-2.0 OR MIT
 - async-task 4.7.1: Apache-2.0 OR MIT
 - async-trait 0.1.92: MIT OR Apache-2.0
-- atk 0.18.2: MIT
-- atk-sys 0.18.2: MIT
+- atk 0.19.0: MIT
+- atk-sys 0.19.0: MIT
 - atomic-waker 1.1.2: Apache-2.0 OR MIT
 - autocfg 1.5.1: Apache-2.0 OR MIT
 - base64 0.21.7: MIT OR Apache-2.0
-- base64 0.22.1: MIT OR Apache-2.0
 - base64 0.23.1: MIT OR Apache-2.0
-- bit-set 0.8.0: Apache-2.0 OR MIT
-- bit-vec 0.8.0: Apache-2.0 OR MIT
+- bit-set 0.11.1: Apache-2.0 OR MIT
+- bit-vec 0.10.2: Apache-2.0 OR MIT
 - bitflags 1.3.2: MIT/Apache-2.0
 - bitflags 2.13.2: MIT OR Apache-2.0
-- block-buffer 0.10.4: MIT OR Apache-2.0
+- block-buffer 0.12.1: MIT OR Apache-2.0
 - block2 0.6.2: MIT
 - blocking 1.7.0: Apache-2.0 OR MIT
 - brotli 9.0.0: BSD-3-Clause AND MIT
@@ -4381,33 +4358,34 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - bytemuck 1.25.2: Zlib OR Apache-2.0 OR MIT
 - byteorder 1.5.0: Unlicense OR MIT
 - bytes 1.12.1: MIT
-- cairo-rs 0.18.5: MIT
-- cairo-sys-rs 0.18.2: MIT
+- cairo-rs 0.22.11: MIT
+- cairo-sys-rs 0.22.9: MIT
 - camino 1.2.6: MIT OR Apache-2.0
-- cargo-platform 0.1.9: MIT OR Apache-2.0
-- cargo_metadata 0.19.2: MIT
+- cargo-platform 0.3.3: MIT OR Apache-2.0
+- cargo_metadata 0.23.1: MIT
 - cargo_toml 1.0.1: Apache-2.0 OR MIT
 - cc 1.6.0: MIT OR Apache-2.0
 - cesu8 1.1.0: Apache-2.0/MIT
 - cfb 0.14.0: MIT
-- cfg-expr 0.15.8: MIT OR Apache-2.0
+- cfg-expr 0.20.11: MIT OR Apache-2.0
 - cfg-if 1.0.5: MIT OR Apache-2.0
 - cfg_aliases 0.2.2: MIT
 - chrono 0.4.45: MIT OR Apache-2.0
 - combine 4.6.8: MIT
 - concurrent-queue 2.5.0: Apache-2.0 OR MIT
-- cookie 0.18.2: MIT OR Apache-2.0
+- const-oid 0.10.3: Apache-2.0 OR MIT
+- cookie 0.18.3: MIT OR Apache-2.0
 - core-foundation 0.9.4: MIT OR Apache-2.0
 - core-foundation 0.10.1: MIT OR Apache-2.0
 - core-foundation-sys 0.8.7: MIT OR Apache-2.0
 - core-graphics 0.25.0: MIT OR Apache-2.0
 - core-graphics-types 0.2.0: MIT OR Apache-2.0
-- cpufeatures 0.2.17: MIT OR Apache-2.0
+- cpufeatures 0.3.1: MIT OR Apache-2.0
 - crc32fast 1.5.2: MIT OR Apache-2.0
 - crossbeam-channel 0.5.17: MIT OR Apache-2.0
 - crossbeam-utils 0.8.23: MIT OR Apache-2.0
-- crypto-common 0.1.7: MIT OR Apache-2.0
-- cssparser 0.37.0: MPL-2.0
+- crypto-common 0.2.2: MIT OR Apache-2.0
+- cssparser 0.38.0: MPL-2.0
 - cssparser-macros 0.7.1: MPL-2.0
 - ctor 1.0.13: Apache-2.0 OR MIT
 - darling 0.24.1: MIT
@@ -4420,14 +4398,14 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - deranged 0.5.8: MIT OR Apache-2.0
 - derive_more 2.1.1: MIT
 - derive_more-impl 2.1.1: MIT
-- digest 0.10.7: MIT OR Apache-2.0
+- digest 0.11.3: MIT OR Apache-2.0
 - dirs 7.0.0: MIT OR Apache-2.0
 - dirs-sys 0.5.0: MIT OR Apache-2.0
 - dispatch2 0.3.1: Zlib OR Apache-2.0 OR MIT
 - displaydoc 0.2.7: MIT OR Apache-2.0
 - dlopen2 0.8.2: MIT
 - dlopen2_derive 0.4.3: MIT
-- dom_query 0.28.0: MIT
+- dom_query 0.30.0: MIT
 - dpi 0.1.2: Apache-2.0 AND MIT
 - dtoa 1.0.11: MIT OR Apache-2.0
 - dtoa-short 0.3.5: MPL-2.0
@@ -4454,7 +4432,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - foreign-types 0.5.0: MIT/Apache-2.0
 - foreign-types-macros 0.2.4: MIT/Apache-2.0
 - foreign-types-shared 0.3.1: MIT/Apache-2.0
-- form_urlencoded 1.2.2: MIT OR Apache-2.0
+- form_urlencoded 1.2.3: MIT OR Apache-2.0
 - futures-channel 0.3.34: MIT OR Apache-2.0
 - futures-core 0.3.34: MIT OR Apache-2.0
 - futures-executor 0.3.34: MIT OR Apache-2.0
@@ -4464,38 +4442,37 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - futures-sink 0.3.34: MIT OR Apache-2.0
 - futures-task 0.3.34: MIT OR Apache-2.0
 - futures-util 0.3.34: MIT OR Apache-2.0
-- gdk 0.18.2: MIT
-- gdk-pixbuf 0.18.5: MIT
-- gdk-pixbuf-sys 0.18.0: MIT
-- gdk-sys 0.18.2: MIT
-- gdkwayland-sys 0.18.2: MIT
-- gdkx11 0.18.2: MIT
-- gdkx11-sys 0.18.2: MIT
-- generic-array 0.14.7: MIT
+- gdk 0.19.0: MIT
+- gdk-pixbuf 0.22.11: MIT
+- gdk-pixbuf-sys 0.22.9: MIT
+- gdk-sys 0.19.0: MIT
+- gdkwayland-sys 0.19.0: MIT
+- gdkx11 0.19.0: MIT
+- gdkx11-sys 0.19.0: MIT
 - getrandom 0.2.17: MIT OR Apache-2.0
 - getrandom 0.3.4: MIT OR Apache-2.0
 - getrandom 0.4.3: MIT OR Apache-2.0
-- gio 0.18.4: MIT
-- gio-sys 0.18.1: MIT
-- glib 0.18.5: MIT
-- glib-macros 0.18.5: MIT
-- glib-sys 0.18.1: MIT
+- gio 0.22.11: MIT
+- gio-sys 0.22.11: MIT
+- glib 0.22.11: MIT
+- glib-macros 0.22.11: MIT
+- glib-sys 0.22.11: MIT
 - glob 0.3.4: MIT OR Apache-2.0
-- gobject-sys 0.18.0: MIT
-- gtk 0.18.2: MIT
-- gtk-sys 0.18.2: MIT
-- gtk3-macros 0.18.2: MIT
+- gobject-sys 0.22.9: MIT
+- gtk 0.19.0: MIT
+- gtk-sys 0.19.0: MIT
+- gtk3-macros 0.19.0: MIT
 - hashbrown 0.12.3: MIT OR Apache-2.0
 - hashbrown 0.17.1: MIT OR Apache-2.0
-- heck 0.4.1: MIT OR Apache-2.0
 - heck 0.5.0: MIT OR Apache-2.0
 - hermit-abi 0.5.3: MIT OR Apache-2.0
 - hex 0.4.3: MIT OR Apache-2.0
-- html5ever 0.39.0: MIT OR Apache-2.0
+- html5ever 0.40.1: MIT OR Apache-2.0
 - http 1.5.0: MIT OR Apache-2.0
 - http-body 1.1.0: MIT
 - http-body-util 0.1.5: MIT
 - httparse 1.10.1: MIT OR Apache-2.0
+- hybrid-array 0.4.15: MIT OR Apache-2.0
 - hyper 1.12.0: MIT
 - hyper-rustls 0.27.10: Apache-2.0 OR ISC OR MIT
 - hyper-util 0.1.21: MIT
@@ -4519,8 +4496,8 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - is-docker 0.2.0: MIT
 - is-wsl 0.4.0: MIT
 - itoa 1.0.18: MIT OR Apache-2.0
-- javascriptcore-rs 1.1.2: MIT
-- javascriptcore-rs-sys 1.1.1: MIT
+- javascriptcore-rs 2.1.0: MIT
+- javascriptcore-rs-sys 2.1.0: MIT
 - jiff 0.2.38: Unlicense OR MIT
 - jiff-core 0.1.1: Unlicense OR MIT
 - jiff-static 0.2.38: Unlicense OR MIT
@@ -4533,20 +4510,20 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - jni-sys 0.4.1: MIT OR Apache-2.0
 - jni-sys-macros 0.4.1: MIT OR Apache-2.0
 - js-sys 0.3.106: MIT OR Apache-2.0
-- json-patch 4.2.0: MIT/Apache-2.0
-- jsonptr 0.7.1: MIT OR Apache-2.0
+- json-patch 5.0.0: MIT/Apache-2.0
+- jsonptr 0.8.2: MIT OR Apache-2.0
 - keyboard-types 0.8.3: MIT OR Apache-2.0
-- libappindicator 0.9.0: Apache-2.0 OR MIT
-- libappindicator-sys 0.9.0: Apache-2.0 OR MIT
-- libc 0.2.190: MIT OR Apache-2.0
+- libappindicator 0.10.0: Apache-2.0 OR MIT
+- libappindicator-sys 0.10.0: Apache-2.0 OR MIT
+- libc 0.2.191: MIT OR Apache-2.0
 - libdbus-sys 0.2.7: Apache-2.0/MIT
-- libloading 0.7.4: ISC
+- libloading 0.9.1: ISC
 - libredox 0.1.25: MIT
 - linux-raw-sys 0.12.1: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 - litemap 0.8.3: Unicode-3.0
 - lock_api 0.4.14: MIT OR Apache-2.0
 - log 0.4.34: MIT OR Apache-2.0
-- markup5ever 0.39.0: MIT OR Apache-2.0
+- markup5ever 0.40.0: MIT OR Apache-2.0
 - memchr 2.8.3: Unlicense OR MIT
 - memoffset 0.9.1: MIT
 - mime 0.3.17: MIT OR Apache-2.0
@@ -4554,7 +4531,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - miniz_oxide 0.8.9: MIT OR Zlib OR Apache-2.0
 - miniz_oxide 0.9.1: MIT OR Zlib OR Apache-2.0
 - mio 1.2.4: MIT
-- muda 0.20.0: Apache-2.0 OR MIT
+- muda 0.22.1: Apache-2.0 OR MIT
 - ndk 0.9.0: MIT OR Apache-2.0
 - ndk-context 0.1.1: MIT OR Apache-2.0
 - ndk-sys 0.6.0+11769913: MIT OR Apache-2.0
@@ -4582,6 +4559,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - objc2-osa-kit 0.3.2: Zlib OR Apache-2.0 OR MIT
 - objc2-quartz-core 0.3.2: Zlib OR Apache-2.0 OR MIT
 - objc2-ui-kit 0.3.2: Zlib OR Apache-2.0 OR MIT
+- objc2-uniform-type-identifiers 0.3.2: Zlib OR Apache-2.0 OR MIT
 - objc2-user-notifications 0.3.2: Zlib OR Apache-2.0 OR MIT
 - objc2-web-kit 0.3.2: Zlib OR Apache-2.0 OR MIT
 - once_cell 1.21.4: MIT OR Apache-2.0
@@ -4590,17 +4568,17 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - option-ext 0.2.0: MPL-2.0
 - ordered-stream 0.2.0: MIT OR Apache-2.0
 - osakit 0.3.1: MIT OR Apache-2.0
-- pango 0.18.3: MIT
-- pango-sys 0.18.0: MIT
+- pango 0.22.9: MIT
+- pango-sys 0.22.11: MIT
 - parking 2.2.1: Apache-2.0 OR MIT
 - parking_lot 0.12.5: MIT OR Apache-2.0
 - parking_lot_core 0.9.12: MIT OR Apache-2.0
 - percent-encoding 2.3.2: MIT OR Apache-2.0
-- phf 0.13.1: MIT
-- phf_codegen 0.13.1: MIT
-- phf_generator 0.13.1: MIT
-- phf_macros 0.13.1: MIT
-- phf_shared 0.13.1: MIT
+- phf 0.14.0: MIT
+- phf_codegen 0.14.0: MIT
+- phf_generator 0.14.0: MIT
+- phf_macros 0.14.0: MIT
+- phf_shared 0.14.0: MIT
 - pin-project-lite 0.2.17: Apache-2.0 OR MIT
 - piper 0.2.5: MIT OR Apache-2.0
 - pkg-config 0.3.34: MIT OR Apache-2.0
@@ -4612,11 +4590,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - potential_utf 0.1.6: Unicode-3.0
 - powerfmt 0.2.1: MIT OR Apache-2.0
 - precomputed-hash 0.1.1: MIT
-- proc-macro-crate 1.3.1: MIT OR Apache-2.0
-- proc-macro-crate 2.0.2: MIT OR Apache-2.0
 - proc-macro-crate 3.5.0: MIT OR Apache-2.0
-- proc-macro-error 1.0.4: MIT OR Apache-2.0
-- proc-macro-error-attr 1.0.4: MIT OR Apache-2.0
 - proc-macro2 1.0.107: MIT OR Apache-2.0
 - quick-xml 0.42.0: MIT
 - quote 1.0.47: MIT OR Apache-2.0
@@ -4631,7 +4605,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - regex-automata 0.4.18: MIT OR Apache-2.0
 - regex-syntax 0.8.11: MIT OR Apache-2.0
 - reqwest 0.13.5: MIT OR Apache-2.0
-- rfd 0.17.2: MIT
+- rfd 0.18.0: MIT
 - ring 0.17.14: Apache-2.0 AND ISC
 - rustc-hash 2.1.3: Apache-2.0 OR MIT
 - rustc_version 0.4.1: MIT OR Apache-2.0
@@ -4652,23 +4626,22 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - scopeguard 1.2.0: MIT OR Apache-2.0
 - security-framework 3.7.0: MIT OR Apache-2.0
 - security-framework-sys 2.17.0: MIT OR Apache-2.0
-- selectors 0.38.0: MPL-2.0
+- selectors 0.41.0: MPL-2.0
 - semver 1.0.28: MIT OR Apache-2.0
 - serde 1.0.229: MIT OR Apache-2.0
 - serde-untagged 0.1.9: MIT OR Apache-2.0
 - serde_core 1.0.229: MIT OR Apache-2.0
 - serde_derive 1.0.229: MIT OR Apache-2.0
 - serde_derive_internals 0.29.1: MIT OR Apache-2.0
-- serde_json 1.0.154: MIT OR Apache-2.0
+- serde_json 1.0.157: MIT OR Apache-2.0
 - serde_repr 0.1.21: MIT OR Apache-2.0
-- serde_spanned 0.6.9: MIT OR Apache-2.0
 - serde_spanned 1.1.2: MIT OR Apache-2.0
 - serde_with 3.24.0: MIT OR Apache-2.0
 - serde_with_macros 3.24.0: MIT OR Apache-2.0
 - serialize-to-javascript 0.1.2: MIT OR Apache-2.0
 - serialize-to-javascript-impl 0.1.2: MIT OR Apache-2.0
-- servo_arc 0.4.3: MIT OR Apache-2.0
-- sha2 0.10.9: MIT OR Apache-2.0
+- servo_arc 0.5.0: MIT OR Apache-2.0
+- sha2 0.11.3: MIT OR Apache-2.0
 - shlex 2.0.1: MIT OR Apache-2.0
 - signal-hook-registry 1.4.8: MIT OR Apache-2.0
 - simd-adler32 0.3.10: MIT
@@ -4679,43 +4652,43 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - smallvec 1.16.2: MIT OR Apache-2.0
 - socket2 0.6.5: MIT OR Apache-2.0
 - softbuffer 0.4.8: MIT OR Apache-2.0
-- soup3 0.5.0: MIT
-- soup3-sys 0.5.0: MIT
+- soup3 0.9.0: MIT
+- soup3-sys 0.9.0: MIT
 - stable_deref_trait 1.2.1: MIT OR Apache-2.0
 - static_vcruntime 3.0.0: MIT OR Apache-2.0 OR Zlib
-- string_cache 0.9.0: MIT OR Apache-2.0
-- string_cache_codegen 0.6.1: MIT OR Apache-2.0
+- string_cache 0.11.0: MIT OR Apache-2.0
+- string_cache_codegen 0.11.2: MIT OR Apache-2.0
 - strsim 0.11.1: MIT
 - subtle 2.6.1: BSD-3-Clause
 - swift-rs 1.0.9: MIT OR Apache-2.0
-- syn 1.0.109: MIT OR Apache-2.0
 - syn 2.0.119: MIT OR Apache-2.0
 - syn 3.0.6: MIT OR Apache-2.0
 - sync_wrapper 1.0.2: Apache-2.0
 - synstructure 0.14.0: MIT
-- sysinfo 0.40.1: MIT
+- sysinfo 0.40.5: MIT
 - system-configuration 0.7.0: MIT OR Apache-2.0
 - system-configuration-sys 0.6.0: MIT OR Apache-2.0
-- system-deps 6.2.2: MIT OR Apache-2.0
-- tao 0.37.1: Apache-2.0
+- system-deps 7.0.8: MIT OR Apache-2.0
+- system-deps 9.0.1: MIT OR Apache-2.0
+- tao 0.38.0: Apache-2.0
 - tao-macros 0.1.4: MIT OR Apache-2.0
 - tar 0.4.46: MIT OR Apache-2.0
-- target-lexicon 0.12.16: Apache-2.0 WITH LLVM-exception
-- tauri 2.12.5: Apache-2.0 OR MIT
-- tauri-build 2.7.4: Apache-2.0 OR MIT
-- tauri-codegen 2.7.4: Apache-2.0 OR MIT
-- tauri-macros 2.7.4: Apache-2.0 OR MIT
-- tauri-plugin 2.7.1: Apache-2.0 OR MIT
-- tauri-plugin-dialog 2.8.4: Apache-2.0 OR MIT
-- tauri-plugin-fs 2.7.1: Apache-2.0 OR MIT
+- target-lexicon 0.13.5: Apache-2.0 WITH LLVM-exception
+- tauri 2.13.0: Apache-2.0 OR MIT
+- tauri-build 2.8.0: Apache-2.0 OR MIT
+- tauri-codegen 2.8.0: Apache-2.0 OR MIT
+- tauri-macros 2.8.0: Apache-2.0 OR MIT
+- tauri-plugin 2.8.0: Apache-2.0 OR MIT
+- tauri-plugin-dialog 2.9.0: Apache-2.0 OR MIT
+- tauri-plugin-fs 2.8.0: Apache-2.0 OR MIT
 - tauri-plugin-oauth 2.1.0: MIT OR Apache-2.0
 - tauri-plugin-opener 2.7.3: Apache-2.0 OR MIT
 - tauri-plugin-process 2.4.0: Apache-2.0 OR MIT
 - tauri-plugin-updater 2.14.1: Apache-2.0 OR MIT
-- tauri-runtime 2.12.2: Apache-2.0 OR MIT
-- tauri-runtime-wry 2.12.3: Apache-2.0 OR MIT
-- tauri-utils 2.10.2: Apache-2.0 OR MIT
-- tauri-winres 0.3.6: MIT
+- tauri-runtime 2.13.0: Apache-2.0 OR MIT
+- tauri-runtime-wry 2.13.0: Apache-2.0 OR MIT
+- tauri-utils 2.11.0: Apache-2.0 OR MIT
+- tauri-winres 0.3.7: MIT
 - tempfile 3.27.0: MIT OR Apache-2.0
 - tendril 0.5.1: MIT OR Apache-2.0
 - thiserror 1.0.69: MIT OR Apache-2.0
@@ -4730,12 +4703,8 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - tokio 1.53.2: MIT
 - tokio-rustls 0.26.6: MIT OR Apache-2.0
 - tokio-util 0.7.19: MIT
-- toml 0.8.2: MIT OR Apache-2.0
 - toml 1.1.7+spec-1.1.0: MIT OR Apache-2.0
-- toml_datetime 0.6.3: MIT OR Apache-2.0
 - toml_datetime 1.1.2+spec-1.1.0: MIT OR Apache-2.0
-- toml_edit 0.19.15: MIT OR Apache-2.0
-- toml_edit 0.20.2: MIT OR Apache-2.0
 - toml_edit 0.25.16+spec-1.1.0: MIT OR Apache-2.0
 - toml_parser 1.1.4+spec-1.1.0: MIT OR Apache-2.0
 - toml_writer 1.1.3+spec-1.1.0: MIT OR Apache-2.0
@@ -4746,7 +4715,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - tracing 0.1.44: MIT
 - tracing-attributes 0.1.31: MIT
 - tracing-core 0.1.36: MIT
-- tray-icon 0.25.1: MIT OR Apache-2.0
+- tray-icon 0.27.0: MIT OR Apache-2.0
 - try-lock 0.2.5: MIT
 - typed-path 0.13.0: MIT OR Apache-2.0
 - typeid 1.0.3: MIT OR Apache-2.0
@@ -4755,7 +4724,7 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - unicode-ident 1.0.26: (MIT OR Apache-2.0) AND Unicode-3.0
 - unicode-segmentation 1.13.3: MIT OR Apache-2.0
 - untrusted 0.9.0: ISC
-- url 2.5.8: MIT OR Apache-2.0
+- url 2.5.9: MIT OR Apache-2.0
 - urlpattern 0.6.0: MIT
 - utf8_iter 1.0.4: Apache-2.0 OR MIT
 - uuid 1.27.0: Apache-2.0 OR MIT
@@ -4775,9 +4744,9 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - wasm-streams 0.5.0: MIT OR Apache-2.0
 - web-sys 0.3.106: MIT OR Apache-2.0
 - web-time 1.1.0: MIT OR Apache-2.0
-- web_atoms 0.2.6: MIT OR Apache-2.0
-- webkit2gtk 2.0.2: MIT
-- webkit2gtk-sys 2.0.2: MIT
+- web_atoms 0.3.0: MIT OR Apache-2.0
+- webkit2gtk 3.1.0: MIT
+- webkit2gtk-sys 3.1.0: MIT
 - webpki-root-certs 1.0.10: CDLA-Permissive-2.0
 - webview2-com 0.39.1: MIT
 - webview2-com-macros 0.8.1: MIT
@@ -4820,12 +4789,11 @@ Every registry crate of `src-tauri/Cargo.lock`, including those used only on one
 - windows_x86_64_gnullvm 0.52.6: MIT OR Apache-2.0
 - windows_x86_64_msvc 0.42.2: MIT OR Apache-2.0
 - windows_x86_64_msvc 0.52.6: MIT OR Apache-2.0
-- winnow 0.5.40: MIT
 - winnow 1.0.4: MIT
 - winreg 0.56.0: MIT
 - wit-bindgen 0.57.1: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 - writeable 0.6.4: Unicode-3.0
-- wry 0.57.0: Apache-2.0 OR MIT
+- wry 0.58.2: Apache-2.0 OR MIT
 - x11 2.21.0: MIT
 - x11-dl 2.21.0: MIT
 - xattr 1.6.1: MIT OR Apache-2.0
