@@ -6,6 +6,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **The activity question is a dropdown**: after the first import, « Quelle activité ? » shows one dropdown (the activity read from the file already chosen, its icon beside it) in a small window, instead of a page with the 17 activities at once. « Appliquer » and « Passer » work as before.
+- **The track and the marker turn smoothly**: the marker followed every bend of the recording, so in a film that flies 200 m a second it changed direction at almost every frame (on the sample, 8 to 17° a frame on average, up to 115°). « Lissage de la trace » is now « Auto » by default, where it was « Aucun »: the line, the marker and the camera follow the positions averaged over the distance the film flies in 0.45 s (`autoSmoothingM`, 90 m on the sample, at most 300 m; a slow film keeps the recorded line), and the row shows that distance. Measured on three windows of the sample exported at 30 fps: the marker's change of speed on screen goes from 1.3–1.9 to 0.6–1.0 px per frame², its turn from 8–17° to 2–5° a frame. A chosen distance is kept as it is; « Aucun » is gone (10 m is the lightest), and a project saved on « Aucun » opens on « Auto ».
+- **The mini-map and the counters wait for the title**: on the first frames of a film the opening card is still fading in, so the live widgets (mini-map, counters, profile, weather) showed whole, left as the title came, and came back after it. They now stay hidden from the first frame while a card that opens the film fades in (`titleCoverOf`); a title placed later on the timeline leaves them on before it, as before.
 
 ## 8.2.0 (November 2026)
 
