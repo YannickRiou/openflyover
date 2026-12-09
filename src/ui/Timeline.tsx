@@ -147,11 +147,11 @@ const TICK = "pointer-events-none absolute top-0 h-full text-[11px] tabular-nums
 
 /**
  * A block of a lane is a clip, as in a video editor: it fills the lane (2 px above and below), frosted glass (`--clip-bg`, set by
- * its kind, translucent, a fine white hairline), its name from the left, cut where it does not fit; the kind sets the fill, a 3 px edge on the
+ * its kind, at 40 %, one flat tint with no gradient, a fine white hairline), its name from the left, cut where it does not fit; the kind sets the fill, a 3 px edge on the
  * left in the colour of its type, and the cursor. Selected: a ring in the accent, and the handles of its two ends (`GRIP`).
  */
 const BLOCK =
-  'absolute inset-y-0.5 box-border flex min-w-1.5 items-center overflow-hidden rounded-[6px] bg-[image:linear-gradient(180deg,color-mix(in_srgb,var(--color-accent-light)_22%,transparent),transparent_80%),linear-gradient(180deg,color-mix(in_srgb,var(--clip-bg)_62%,transparent),color-mix(in_srgb,var(--clip-bg)_38%,transparent))] px-1.5 text-caption font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16),0_1px_2px_rgb(0_0_0/0.35)] backdrop-blur-[6px] backdrop-saturate-[1.4] aria-pressed:z-1 aria-pressed:ring-2 aria-pressed:ring-accent-light data-[lifted]:z-2 data-[lifted]:shadow-pop'
+  'absolute inset-y-0.5 box-border flex min-w-1.5 items-center overflow-hidden rounded-[6px] bg-[color-mix(in_srgb,var(--clip-bg)_40%,transparent)] px-1.5 text-caption font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16),0_1px_2px_rgb(0_0_0/0.35)] backdrop-blur-[6px] backdrop-saturate-[1.4] aria-pressed:z-1 aria-pressed:ring-2 aria-pressed:ring-accent-light data-[lifted]:z-2 data-[lifted]:shadow-pop'
 const RAISED = '[--clip-bg:var(--color-chrome-raised)]'
 /** The frame of a stop made by itself, or of a slower portion: dashed, the edge on the left stays plain. */
 const DASHED = 'border-y border-r border-dashed [border-left-style:solid]'
