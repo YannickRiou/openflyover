@@ -28,15 +28,23 @@ export const FLIGHT_MIN_LENGTH_M = 300
 /** Largest constant error of a device's elevation believed (metres). */
 export const MAX_DEVICE_OFFSET_M = 50
 
-/** Median of `values` where `skip` is false, clamped to ±MAX_DEVICE_OFFSET_M; 0 when none. */
-function deviceOffset(values: Float64Array, skip: (i: number) => boolean): number {
+/**
+ * Share of the clearances left on the ground the device offset is read at: the low ones. What the first pass leaves out of
+ * the flights is the ground, but also the take-off, the landing and a ridge flown close, all above it: their median would
+ * pull the flight down into the relief.
+ */
+export const GROUND_OFFSET_SHARE = 0.1
+
+/** The value `share` of the way up the sorted `values` where `skip` is false (0.5: the median), clamped to ±MAX_DEVICE_OFFSET_M; 0 when none. */
+function deviceOffset(values: Float64Array, skip: (i: number) => boolean, share = 0.5): number {
   const kept: number[] = []
   for (let i = 0; i < values.length; i++) if (!skip(i) && Number.isFinite(values[i])) kept.push(values[i])
   if (kept.length === 0) return 0
   kept.sort((a, b) => a - b)
-  const mid = kept.length >> 1
-  const median = kept.length % 2 ? kept[mid] : (kept[mid - 1] + kept[mid]) / 2
-  return clamp(median, -MAX_DEVICE_OFFSET_M, MAX_DEVICE_OFFSET_M)
+  const at = (kept.length - 1) * share
+  const low = Math.floor(at)
+  const value = kept[low] + (kept[Math.min(kept.length - 1, low + 1)] - kept[low]) * (at - low)
+  return clamp(value, -MAX_DEVICE_OFFSET_M, MAX_DEVICE_OFFSET_M)
 }
 
 /** [first, last] grid indices of the runs of `clearance − offset` above FLIGHT_EXIT_M that reach FLIGHT_ENTER_M and are long enough. */
@@ -55,14 +63,15 @@ function flightRuns(clearance: Float64Array, offset: number): [number, number][]
 
 /**
  * Flights of a path, `ground[i]` the terrain under point i (NaN when unknown). Two passes: the device offset is first
- * the median of the whole track, then the median outside the flights found (a paraglider is in the air most of the time).
+ * the median of the whole track, then the low clearances outside the flights found (`GROUND_OFFSET_SHARE`: a paraglider is
+ * in the air most of the time, and what is left holds its take-off and its landing).
  */
 export function detectFlights(path: TrackPath, ground: ArrayLike<number>): Flight[] {
   const clearance = resampleElevation({ ...path, ele: path.ele.map((e, i) => e - ground[i]) }, FLIGHT_STEP_M)
   if (!clearance) return []
   const smooth = movingAverage(clearance, Math.round(FLIGHT_SMOOTHING_M / FLIGHT_STEP_M / 2))
   const first = flightRuns(smooth, deviceOffset(clearance, () => false))
-  const offsetM = deviceOffset(clearance, (i) => first.some(([a, b]) => i >= a && i <= b))
+  const offsetM = deviceOffset(smooth, (i) => first.some(([a, b]) => i >= a && i <= b), GROUND_OFFSET_SHARE)
   return flightRuns(smooth, offsetM).map(([a, b]) => {
     // the highest point above the ground: the ground is only known here (the tiles of the moment are not kept), so it is kept with the flight
     let top = a
