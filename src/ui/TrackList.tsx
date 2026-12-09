@@ -691,7 +691,7 @@ function scrollParentOf(el: HTMLElement | null): HTMLElement | null {
  * above the others, and `data-drop` draws the insertion line in the gap before or after it.
  */
 const CARD =
-  'group relative grid grid-cols-[12px_minmax(0,1fr)_auto_auto] grid-rows-[auto_auto] items-center gap-x-2 rounded-md bg-surface-card px-3 py-2 data-[sortable]:pl-8 ' +
+  'group relative grid grid-cols-[12px_minmax(0,1fr)_auto_auto] grid-rows-[auto_auto] items-center gap-x-2 rounded-md border border-edge bg-surface-control px-3 py-2 shadow-card dark:bg-surface-card data-[sortable]:pl-8 ' +
   'data-[lifted]:z-2 data-[lifted]:cursor-grabbing data-[lifted]:shadow-pop ' +
   'data-[drop=after]:after:absolute data-[drop=after]:after:inset-x-0 data-[drop=after]:after:-bottom-1.5 data-[drop=after]:after:h-[3px] data-[drop=after]:after:rounded-[2px] data-[drop=after]:after:bg-brand ' +
   'data-[drop=before]:before:absolute data-[drop=before]:before:inset-x-0 data-[drop=before]:before:-top-1.5 data-[drop=before]:before:h-[3px] data-[drop=before]:before:rounded-[2px] data-[drop=before]:before:bg-brand'

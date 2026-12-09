@@ -6,7 +6,7 @@
 <title>OpenFlyover developer handbook</title>
 <meta name="description" content="How OpenFlyover was built, how it works and how to change it: a handbook for experienced developers who are new to web development, React, Three.js, Rust and Tauri.">
 <style>
-/* « Ligne de crête », the charter of the project (docs/charter.md), drawn from the logo: ink, cream, glacier and the balise. */
+/* The pages' own palette, from the first charter « Ligne de crête » (docs/charter.md); the app's current one, « Atelier », is the block below and src/ui/theme.css. */
 :root {
   --paper: #f5f2ea;
   --card: #eae4d6;
@@ -306,32 +306,32 @@ table.wide { min-width: 640px; }
 
 footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; font-size: var(--step--1); color: var(--ink-soft); }
 
-/* ---- tokens of src/ui/theme.css (the « Ligne de crête » charter, docs/charter.md), over the older copies used by the sibling pages ---- */
+/* ---- tokens of src/ui/theme.css (the « Atelier » charter, docs/charter.md), over the older copies used by the sibling pages ---- */
 :root {
-  --paper: #f5f2ea;
-  --card: #ece7da;
+  --paper: #f5f6f8;
+  --card: #eaedf1;
   --band: color-mix(in srgb, var(--card) 62%, var(--paper));
-  --ink: #1c2a33;
-  --ink-soft: #4e5c65;
-  --line: #ddd6c6;
-  --accent: #b8361a;
-  --accent-ink: #b8361a;
-  --glacier: #a9ccd9;
-  --glacier-ink: #2f5d70;
-  --moss: #3a6446;
-  --contour: rgb(28 42 51 / 0.07);
+  --ink: #14171c;
+  --ink-soft: #465061;
+  --line: #dde2e9;
+  --accent: #2557d6;
+  --accent-ink: #2557d6;
+  --glacier: #aebfdd;
+  --glacier-ink: #28489a;
+  --moss: #1d7a52;
+  --contour: rgb(20 23 28 / 0.07);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #151c22; --card: #1f2a32; --ink: #ece8dd; --ink-soft: #a7b3ba; --line: #2e3a43;
-    --accent: #ff5a36; --accent-ink: #ff5a36; --glacier: #8fc3d6; --glacier-ink: #8fc3d6; --moss: #8fc79b;
-    --contour: rgb(236 232 221 / 0.05); --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+    --paper: #0f1217; --card: #181c23; --ink: #eef1f6; --ink-soft: #9ba6b8; --line: #242a33;
+    --accent: #7aa5ff; --accent-ink: #7aa5ff; --glacier: #9db8ee; --glacier-ink: #9db8ee; --moss: #72d6a4;
+    --contour: rgb(238 241 246 / 0.05); --band: color-mix(in srgb, var(--card) 62%, var(--paper));
   }
 }
 :root[data-theme="dark"] {
-  --paper: #151c22; --card: #1f2a32; --ink: #ece8dd; --ink-soft: #a7b3ba; --line: #2e3a43;
-  --accent: #ff5a36; --accent-ink: #ff5a36; --glacier: #8fc3d6; --glacier-ink: #8fc3d6; --moss: #8fc79b;
-  --contour: rgb(236 232 221 / 0.05); --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --paper: #0f1217; --card: #181c23; --ink: #eef1f6; --ink-soft: #9ba6b8; --line: #242a33;
+  --accent: #7aa5ff; --accent-ink: #7aa5ff; --glacier: #9db8ee; --glacier-ink: #9db8ee; --moss: #72d6a4;
+  --contour: rgb(238 241 246 / 0.05); --band: color-mix(in srgb, var(--card) 62%, var(--paper));
 }
 
 /* ---- handbook additions (same tokens as above) ---- */
@@ -2220,7 +2220,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
       <div class="term" id="gl-modified"><h4>« Modifié »</h4><p>The marker of a setting or section that differs from its default: a round ↺ button (<code>ModifiedMarker</code>) that resets it.</p></div>
       <div class="term"><h4>Render weight (« poids de rendu »)</h4><p>The pictogram that tells how much a setting lengthens the export (<code>ui/renderCost.ts</code>).</p></div>
       <div class="term"><h4>Export quality</h4><p>« Standard / Haute / Maximale »: bitrate and cost of the effects at export time.</p></div>
-      <div class="term"><h4>« Ligne de crête »</h4><p>The charter of the app, drawn from the logo: ink, cream, glacier and the orange « balise » of the summit; IBM Plex for the interface, Barlow Semi Condensed for the map (<code>docs/charter.md</code>, values in <code>src/ui/theme.css</code>).</p></div>
+      <div class="term"><h4>« Atelier »</h4><p>The charter of the interface: cool blue-grey neutrals, graphite bars, one blue accent, Manrope headings, IBM Plex for the text (values in <code>src/ui/theme.css</code>; <code>docs/charter.md</code> still describes the logo and the first charter, « Ligne de crête »).</p></div>
       <div class="term"><h4>D+, Col, Sommet, Refuge</h4><p>Elevation gain, pass, peak or summit, mountain hut (not a UI mode).</p></div>
       <div class="term"><h4>Safe zones (« Zones de sécurité »)</h4><p>Guides showing the margins of a social-network format; key <kbd>G</kbd>.</p></div>
     </div>

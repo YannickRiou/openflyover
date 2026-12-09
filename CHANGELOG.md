@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **A new look, « Atelier »**: the cream and rust of the interface give way to cool blue-grey, graphite bars, white cards and a blue accent, in the light and the dark theme. The open tab of the rail is a blue pill, the blocks of the timeline are frosted glass. Colours chosen in « Réglages » are kept; only those who never changed them get the new blue and graphite. The films themselves are unchanged.
+
 ## 8.2.0 (November 2026)
 
 - **« Nouveautés 8.2 »**: the camera glides over the relief.

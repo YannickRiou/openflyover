@@ -131,7 +131,7 @@ const CHECKBOX_ON_DARK =
   '[--accent:var(--accent-on-dark)] [--focus-ring:var(--focus-ring-on-dark)] [--line-strong:var(--color-glacier)] [--surface-control:transparent] [--text-1:var(--color-white)]'
 
 const HEAD = 'flex px-2 text-caption font-semibold text-glacier'
-const LANE = 'relative border-b border-white/5'
+const LANE = 'relative border-b border-white/5 odd:bg-white/3'
 /** The lane of the camera and the speed keys, taller by the group under its name in the header. */
 const KEYED_HEIGHT = 'h-11.5 touch:h-13.5'
 /** A folded lane: a thin strip, its name and the button that unfolds it. */
@@ -146,20 +146,20 @@ const LANE_ADD = 'btn-chrome size-5! min-h-0! min-w-0! flex-none p-0! touch:size
 const TICK = "pointer-events-none absolute top-0 h-full text-[11px] tabular-nums whitespace-nowrap text-glacier/80 after:absolute after:bottom-0 after:h-1.5 after:w-px after:bg-white/30 after:content-['']"
 
 /**
- * A block of a lane is a clip, as in a video editor: it fills the lane (2 px above and below), a flat fill (`--clip-bg`, set by
- * its kind), its name from the left with a fade at the end where it does not fit; the kind sets the fill, a 3 px edge on the
+ * A block of a lane is a clip, as in a video editor: it fills the lane (2 px above and below), frosted glass (`--clip-bg`, set by
+ * its kind, translucent, a fine white hairline), its name from the left, cut where it does not fit; the kind sets the fill, a 3 px edge on the
  * left in the colour of its type, and the cursor. Selected: a ring in the accent, and the handles of its two ends (`GRIP`).
  */
 const BLOCK =
-  "absolute inset-y-0.5 box-border flex min-w-1.5 items-center overflow-hidden rounded-[4px] bg-(--clip-bg) px-1.5 text-caption font-semibold after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-3 after:bg-linear-to-l after:from-(--clip-bg) after:to-transparent after:content-[''] aria-pressed:z-1 aria-pressed:ring-2 aria-pressed:ring-accent-light data-[lifted]:z-2 data-[lifted]:shadow-pop"
+  'absolute inset-y-0.5 box-border flex min-w-1.5 items-center overflow-hidden rounded-[6px] bg-[image:linear-gradient(180deg,color-mix(in_srgb,var(--color-accent-light)_22%,transparent),transparent_80%),linear-gradient(180deg,color-mix(in_srgb,var(--clip-bg)_62%,transparent),color-mix(in_srgb,var(--clip-bg)_38%,transparent))] px-1.5 text-caption font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16),0_1px_2px_rgb(0_0_0/0.35)] backdrop-blur-[6px] backdrop-saturate-[1.4] aria-pressed:z-1 aria-pressed:ring-2 aria-pressed:ring-accent-light data-[lifted]:z-2 data-[lifted]:shadow-pop'
 const RAISED = '[--clip-bg:var(--color-chrome-raised)]'
 /** The frame of a stop made by itself, or of a slower portion: dashed, the edge on the left stays plain. */
 const DASHED = 'border-y border-r border-dashed [border-left-style:solid]'
 const BLOCK_KINDS = {
   /** shots: glacier; « aucune » is a stub that can still be selected */
-  shot: 'cursor-pointer text-ink [--clip-bg:var(--color-glacier)]',
-  shotNone: 'min-w-2.5! cursor-pointer border border-dashed border-glacier text-ink [--clip-bg:transparent]',
-  /** stops: the orange of the beacon; generated ones are dashed until they are edited */
+  shot: 'cursor-pointer text-white [--clip-bg:var(--color-glacier)]',
+  shotNone: 'min-w-2.5! cursor-pointer border border-dashed border-glacier text-white [--clip-bg:transparent]',
+  /** stops: the light accent; generated ones are dashed until they are edited */
   stop: `cursor-grab border-l-[3px] border-l-accent-light text-white ${RAISED}`,
   stopAuto: `cursor-grab border-l-[3px] border-accent-light text-white ${RAISED} ${DASHED}`,
   /** nights: the moss of a night junction; no grip (the track places them, « Jours et nuits » sets how long) */

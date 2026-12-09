@@ -140,32 +140,18 @@
   }
 }
 
-/* A tab of the rail (or a button of the bar that takes its place): icon over its label; the open one is lit and marked. */
+/* A tab of the rail (or a button of the bar that takes its place): icon over its label; the open one is a pill of the accent. */
 @utility rail-tab {
   @apply rail-button h-13 w-14 flex-col gap-0.5;
 
+  /* the open tab: a pill of the accent */
   &[aria-selected='true'] {
-    @apply bg-white/10 text-white;
-  }
-
-  /* the open tab: a bar of the accent against the panel side of the rail (not while the panel is folded) */
-  &[aria-selected='true']::before {
-    content: '';
-    @apply absolute top-2 bottom-2 -left-1 w-[3px] rounded-r-full bg-accent-light;
-  }
-
-  [data-collapsed] &[aria-selected='true']::before {
-    display: none;
+    @apply rounded-[12px] bg-[color-mix(in_srgb,var(--accent-on-dark)_20%,transparent)] text-white;
   }
 
   @variant phone {
     /* the five groups of tabs across the screen (`TAB_GROUPS`) */
     @apply w-[calc((100vw-0.5rem)/5)] min-w-0 flex-none px-1;
-
-    /* the mark of the open tab moves to the top edge */
-    &[aria-selected='true']::before {
-      @apply top-0 right-3 bottom-auto left-3 h-[3px] w-auto rounded-t-none rounded-b-full;
-    }
   }
 
   @variant phone-landscape {
