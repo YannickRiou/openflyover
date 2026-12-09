@@ -9,6 +9,7 @@
  * « Trace qui se dessine » cuts each track at its marker (and « Traînée » its start) through a store subscription, so
  * it applies in the very frame FlyoverRig moves the marker (this component's frame callback runs before the rig's).
  */
+import { appliedSmoothingM } from '../flyover/smooth'
 import { useCallback, useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Group, Vector3 } from 'three'
@@ -65,7 +66,7 @@ export function TrackLines() {
   const exaggeration = useAppStore((s) => s.settings.exaggeration)
   const colorBy = useAppStore((s) => s.settings.trackColorBy)
   const ribbon = useAppStore((s) => s.settings.trackRibbon)
-  const smoothingM = useAppStore((s) => s.settings.trackStyle.smoothingM)
+  const smoothingM = useAppStore(appliedSmoothingM)
   const curtainM = curtainLengthM(useAppStore((s) => s.settings.trackStyle.flightCurtainM))
   const race = useRace()
   const { engine, frame } = useTerrainContext()

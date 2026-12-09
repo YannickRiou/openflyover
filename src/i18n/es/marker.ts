@@ -83,7 +83,7 @@ const messages: Messages['marker'] = {
   'track.legendShown': 'Mostrar la leyenda',
   'track.legendShownTip': 'La leyenda indica la medida que da color a la traza y a la cinta, con sus límites. Se queda en la película aunque la superposición esté apagada.',
   'track.smoothing': 'Suavizado del track',
-  'track.smoothingTip': '¿Track en zigzag o cámara que tiembla? El suavizado promedia las posiciones GPS en esta distancia: el track y la cámara siguen una línea tranquila.',
+  'track.smoothingTip': '¿Track en zigzag o cámara que tiembla? El suavizado promedia las posiciones GPS en esta distancia: el track y la cámara siguen una línea tranquila. «Auto» elige esta distancia según la velocidad de la película: cuanto más rápida, más suave el track.',
   'track.width': 'Grosor del track',
   'track.dash': 'Trazo',
   'section.title': 'Marcador',

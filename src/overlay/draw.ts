@@ -312,6 +312,17 @@ export function titleCardOpacityOf(time: OverlayTime, card: Pick<TitleCardSettin
 }
 
 /**
+ * How much the live widgets give way to the opening card: its opacity, and all of it while a card that opens the film
+ * (it starts within the opening shot) fades in, so no widget shows before the title and leaves when it comes.
+ */
+export function titleCoverOf(time: OverlayTime, card: Pick<TitleCardSettings, 'end' | 'window'>): number {
+  const startS = card.window ? fitWindow(card.window, time.totalS).startS : 0
+  const endS = card.window ? fitWindow(card.window, time.totalS).endS : time.openingS + card.end * time.flightS
+  const peakS = startS + Math.min(CARD_FADE_IN * time.flightS, (endS - startS) / 4)
+  return startS <= time.openingS && time.timeS < Math.min(peakS, endS) ? 1 : titleCardOpacityOf(time, card)
+}
+
+/**
  * Opacity of the closing card: placed on the timeline (`window`) it fades in and out inside it (it stays to the last
  * frame when its window ends with the film); else as `endCardOpacity`, from `start` of the flight to the end.
  */
@@ -2367,7 +2378,7 @@ export function drawOverlay(
   const slot = (key: LaidOutWidget) => settings.enabled && inStyleSlot(settings, key) && !ownCard(key)
   // live widgets give way to the full-screen photos, the stage cards and the cards (an opening card that is part of the
   // structure, a header or a stripe, leaves them as they are)
-  let live = 1 - Math.max(slot('title') ? 0 : titleOpacity, endOpacity, cover, stageOpacity)
+  let live = 1 - Math.max(slot('title') || !settings.title.enabled ? 0 : titleCoverOf(time, settings.title), endOpacity, cover, stageOpacity)
   // a widget with its own colours or fonts draws with its own theme
   const of = (key: StyledWidget): Painter =>
     settings[key].overrides ? { ...p, theme: resolveOverlayTheme(settings.style, widgetOverrides(settings, key)) } : p

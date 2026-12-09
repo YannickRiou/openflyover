@@ -1,3 +1,4 @@
+import { appliedSmoothingM } from '../flyover/smooth'
 import type { Vector3 } from 'three'
 import type { LocalFrame, TerrainEngine } from '../core/types'
 import type { FilmClock } from '../film/clock'
@@ -53,7 +54,7 @@ function viewInputs(engine: TerrainEngine | null, aspect: number, follow?: Follo
     durationS: settings.flyoverDurationS,
     aspect,
     region: useRegionStore.getState().frame,
-    follow: follow === undefined ? filmFollow(tracks, settings.race, settings.trackStyle.smoothingM) : follow,
+    follow: follow === undefined ? filmFollow(tracks, settings.race, appliedSmoothingM({ tracks, settings })) : follow,
     terrainVersion: terrain?.version,
   }
   return { sampler: terrain?.sampler ?? null, options }

@@ -226,7 +226,7 @@ export function setFlightWeights(geometry: LineGeometry, weights: Float32Array):
 // ---------------------------------------------------------------------------
 
 /** Opacity of the curtain at the line, fading to 0 at the ground. */
-export const CURTAIN_TOP_ALPHA = 0.35
+export const CURTAIN_TOP_ALPHA = 0.2
 /** Opacity of the shadow at its centre, and its width as a share of the line's. */
 export const SHADOW_ALPHA = 0.4
 export const SHADOW_WIDTH_SHARE = 1.5

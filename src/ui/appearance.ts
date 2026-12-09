@@ -19,12 +19,15 @@ export interface Appearance {
   chrome: string
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { theme: 'light', accent: '#b8361a', chrome: '#1c2a33' }
+export const DEFAULT_APPEARANCE: Appearance = { theme: 'light', accent: '#2557d6', chrome: '#14171c' }
+
+/** The defaults before « Atelier » (rust accent, ink bar): stored by every user who never picked a colour, read as the new defaults. */
+const LEGACY_DEFAULTS = { accent: '#b8361a', chrome: '#1c2a33' }
 
 /** Accent colours offered beside the free picker; each keeps white text at 4.5:1 or more as it is. */
 export const ACCENT_PRESETS: readonly { color: string; label: string }[] = [
-  { color: '#b8361a', get label() { return t('settings.preferences.accent.red') } },
-  { color: '#2f6a8a', get label() { return t('settings.preferences.accent.blue') } },
+  { color: '#2557d6', get label() { return t('settings.preferences.accent.blue') } },
+  { color: '#b42318', get label() { return t('settings.preferences.accent.red') } },
   { color: '#3a6446', get label() { return t('settings.preferences.accent.green') } },
   { color: '#8a5700', get label() { return t('settings.preferences.accent.amber') } },
   { color: '#7a3b69', get label() { return t('settings.preferences.accent.plum') } },
@@ -35,7 +38,7 @@ export const ACCENT_PRESETS: readonly { color: string; label: string }[] = [
 
 /** Colours offered for the bar and the rail; the secondary text of the bar keeps 4.5:1 on each. */
 export const CHROME_PRESETS: readonly { color: string; label: string }[] = [
-  { color: '#1c2a33', get label() { return t('settings.preferences.chrome.ink') } },
+  { color: '#14171c', get label() { return t('settings.preferences.chrome.ink') } },
   { color: '#20384a', get label() { return t('settings.preferences.chrome.night') } },
   { color: '#1f3d33', get label() { return t('settings.preferences.chrome.forest') } },
   { color: '#3b1d38', get label() { return t('settings.preferences.chrome.plum') } },
@@ -51,10 +54,10 @@ type Rgb = readonly [number, number, number]
 const WHITE = '#ffffff'
 const BLACK = '#000000'
 /** secondary text on the bar (`--color-glacier`) */
-const GLACIER = '#a9ccd9'
+const GLACIER = '#aebfdd'
 /** surfaces of the dark theme (`theme.css`): panel and card, the accent shown on them stays readable */
-const DARK_PANEL = '#151c22'
-const DARK_CARD = '#1f2a32'
+const DARK_PANEL = '#0f1217'
+const DARK_CARD = '#181c23'
 const MIN_CONTRAST = 4.5
 
 const HEX = /^#[0-9a-f]{6}$/
@@ -147,13 +150,19 @@ export function deriveChrome(hex: string): { chrome: string; raised: string } {
 // Parsing and application
 // ---------------------------------------------------------------------------
 
+/** A stored colour: the new default for the old one (never chosen), the colour itself otherwise, the default if malformed. */
+const fromStored = (value: unknown, legacy: string, fallback: string) => {
+  const hex = normalizeHex(value)
+  return hex === null || hex === legacy ? fallback : hex
+}
+
 /** The appearance of `raw` (the stored value), the defaults for anything missing or malformed. */
 export function parseAppearance(raw: unknown): Appearance {
   const v = isRecord(raw) ? raw : {}
   return {
     theme: THEMES.find((t) => t === v.theme) ?? DEFAULT_APPEARANCE.theme,
-    accent: normalizeHex(v.accent) ?? DEFAULT_APPEARANCE.accent,
-    chrome: normalizeHex(v.chrome) ?? DEFAULT_APPEARANCE.chrome,
+    accent: fromStored(v.accent, LEGACY_DEFAULTS.accent, DEFAULT_APPEARANCE.accent),
+    chrome: fromStored(v.chrome, LEGACY_DEFAULTS.chrome, DEFAULT_APPEARANCE.chrome),
   }
 }
 

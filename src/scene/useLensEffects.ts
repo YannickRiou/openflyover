@@ -5,7 +5,7 @@ import { disposePassWithoutEffects } from '@react-three/postprocessing'
 import { BloomEffect, DepthOfFieldEffect, EffectPass, type Effect } from 'postprocessing'
 import { Matrix4, PerspectiveCamera, Vector2, Vector3, type Camera, type Object3D } from 'three'
 import type { AtmosphereApi } from '@takram/three-atmosphere/r3f'
-import { smoothedTrackPath } from '../flyover/smooth'
+import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { useAppStore } from '../state/store'
 import { filmViewAt } from './filmView'
 import { FlareEffect } from './flareEffect'
@@ -70,7 +70,7 @@ export function useLensEffects(atmosphere?: RefObject<AtmosphereApi | null>): Le
   const { engine, frame } = useTerrainContext()
   const clock = useFilmClock()
   const track = useAppStore((s) => s.tracks[0])
-  const smoothingM = useAppStore((s) => s.settings.trackStyle.smoothingM)
+  const smoothingM = useAppStore(appliedSmoothingM)
   const path = useMemo(() => (track ? smoothedTrackPath(track, smoothingM) : null), [track, smoothingM])
   const bloomOn = useAppStore((s) => s.settings.lens.bloom > 0)
   const depthOn = useAppStore((s) => s.settings.lens.depthOfField > 0)

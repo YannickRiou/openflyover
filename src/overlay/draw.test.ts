@@ -32,6 +32,7 @@ import {
   titleCardOpacityOf,
   FROST_BLUR_U,
   type FrostRect,
+  titleCoverOf,
 } from './draw'
 import { OVERLAY_THEMES } from './themes'
 import type { OverlayStyleId } from './settings'
@@ -2032,6 +2033,16 @@ describe('cards placed on the timeline', () => {
     expect(titleCardOpacityOf(at(10.3), card)).toBeLessThan(1)
     expect(titleCardOpacityOf(at(19.7), card)).toBeLessThan(1)
     expect(titleCardOpacityOf(at(20), card)).toBe(0)
+  })
+
+  it('the live widgets wait behind a card that opens the film: covered from the first frame, not only once it has faded in', () => {
+    expect(titleCardOpacityOf(at(0), { end: 0.1 })).toBe(0)
+    expect(titleCoverOf(at(0), { end: 0.1 })).toBe(1)
+    expect(titleCoverOf(at(0.2), { end: 0.1, window: { startS: 2, endS: 12 } })).toBe(1)
+    expect(titleCoverOf(at(8), { end: 0.1 })).toBe(titleCardOpacityOf(at(8), { end: 0.1 }))
+    expect(titleCoverOf(at(20), { end: 0.1 })).toBe(0)
+    // a card placed later in the film leaves the widgets on before it
+    expect(titleCoverOf(at(9.9), { end: 0.1, window: { startS: 10, endS: 20 } })).toBe(0)
   })
 
   it('closing card: from its start to the end of its window; to the last frame it stays whole', () => {

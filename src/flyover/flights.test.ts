@@ -58,6 +58,16 @@ describe('detectFlights', () => {
     expect(flight.maxHeightAtM).toBeLessThan(9_000)
   })
 
+  it('reads the offset on the ground, not on the take-off and the ridges flown close: one flight, not drawn into the relief', () => {
+    // 100 m on the ground, then in the air to the end, 40 m over a ridge for 200 m at 5 km; the device reads 15 m too high
+    const clearance = (d: number) => (d < 100 ? 0 : d >= 5_000 && d <= 5_200 ? 40 : Math.min(600, d - 100))
+    const { path, ground } = bench(10_000, hills, (d) => 15 + clearance(d))
+    const flights = detectFlights(path, ground)
+    expect(flights).toHaveLength(1)
+    expect(flights[0].offsetM).toBeGreaterThan(10)
+    expect(flights[0].offsetM).toBeLessThan(25)
+  })
+
   it('caps the offset of a track recorded in the air from start to end', () => {
     const { path, ground } = bench(5_000, hills, () => 400)
     const [flight] = detectFlights(path, ground)
