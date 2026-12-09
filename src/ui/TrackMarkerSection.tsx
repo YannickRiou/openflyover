@@ -44,6 +44,7 @@ import type { MarkerBallStyle, MarkerFigure, MarkerKind, MarkerSettings, TrackDa
 import type { SettingPath } from '../project/apply'
 import { addJunctionMarkerKeys, useFilmSequence, useFilmTrack } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
+import { appliedSmoothingM } from '../flyover/smooth'
 import { formatDistance, formatPercent, formatShort } from './format'
 import { AnchorPicker } from './AnchorPicker'
 import { FreePosition } from './OverlayPanel'
@@ -55,7 +56,9 @@ import { showToast } from './toast'
 import { Button, Checkbox, ColorField, Radio, RadioGroup, Select, Switch, TextField } from './primitives'
 
 /** 0 -> "Aucun", else the distance */
-const formatSmoothing = (metres: number) => (metres === 0 ? translate('camera.slider.noneMasc') : formatDistance(metres))
+/** 0 is « Auto »: the row shows the distance the film applies then (`appliedSmoothingM`). */
+const formatSmoothing = (metres: number, autoM?: number) =>
+  metres > 0 ? formatDistance(metres) : autoM ? translate('camera.slider.autoDistance', { distance: formatDistance(autoM) }) : translate('camera.slider.auto')
 const formatCurtain = (metres: number) => (metres >= TRACK_CURTAIN_RANGE.max ? translate('marker.track.flightCurtainGround') : formatDistance(metres))
 
 /** A choice drawn as a small picture, 28 × 16: lines in the text colour, the marker in the accent, so both themes read it. */
@@ -202,6 +205,7 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
   const legendShown = useAppStore((s) => s.settings.trackLegendShown)
   const legendFree = useAppStore((s) => s.settings.trackLegendFree)
   const firstTrack = useAppStore((s) => s.tracks[0])
+  const autoM = useAppStore((s) => appliedSmoothingM({ tracks: s.tracks, settings: { ...s.settings, trackStyle: { smoothingM: 0 } } }))
   // the colouring and the ribbon apply to every track: a measure is offered when one of them has it
   const tracks = useAppStore((s) => s.tracks)
   // the flight settings only matter when a loaded track has a flight
@@ -346,13 +350,13 @@ export function TrackStyleSection({ hidden }: { hidden: boolean }) {
           )}
         </>
       )}
-      <SettingRow label={t('marker.track.smoothing')} value={formatSmoothing(style.smoothingM)} paths={['trackStyle.smoothingM']}>
+      <SettingRow label={t('marker.track.smoothing')} value={formatSmoothing(style.smoothingM, autoM)} paths={['trackStyle.smoothingM']}>
         <RangeField
           label={t('marker.track.smoothing')}
           tip={t('marker.track.smoothingTip')}
           {...TRACK_SMOOTHING_RANGE}
           value={style.smoothingM}
-          format={formatSmoothing}
+          format={(metres) => formatSmoothing(metres, autoM)}
           onChange={(smoothingM) => updateStyle({ smoothingM })}
         />
       </SettingRow>

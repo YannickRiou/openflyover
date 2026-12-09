@@ -8,13 +8,9 @@ import type { MarkerFigure } from '../scene/markerSettings'
 import { followFlightTiming } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { proposeActivity, useActivityProposal } from './activityProposal'
-import { Button, Modal, Radio, RadioGroup } from './primitives'
+import { Button, Modal, Select } from './primitives'
 import { showToast } from './toast'
 import { FigureIcon } from './FigureIcon'
-
-const CHOICE =
-  'flex w-full cursor-pointer flex-col items-center gap-1 rounded-md border border-edge p-2 text-center transition-ui hover:bg-surface-card ' +
-  'data-[selected=true]:border-brand data-[selected=true]:bg-surface-card data-[focus-visible=true]:outline-2 data-[focus-visible=true]:outline-brand'
 
 /** Apply the film of `figure` to the open project as one undo step, « Annuler » in the message. */
 function applyActivityFilm(figure: MarkerFigure): void {
@@ -35,7 +31,7 @@ function applyActivityFilm(figure: MarkerFigure): void {
 }
 
 /**
- * Asked once, after the first import of a project: the 17 activities of the markers, the one read from the file
+ * Asked once, after the first import of a project: the 17 activities of the markers in a dropdown, the one read from the file
  * selected. « Appliquer » sets its film (`activityFilmSettings`), « Passer » (or closing) changes nothing.
  */
 export function ActivityDialog() {
@@ -45,30 +41,35 @@ export function ActivityDialog() {
   const close = () => proposeActivity(null)
   const chosen = figure ?? guess
   return (
-    <Modal open={guess !== null} onClose={close} title={t('film.activity.title')} closeLabel={t('common.close')} closeTip={t('common.closeEsc')} width={560}>
-      <p className="type-hint mb-3">{t('film.activity.hint')}</p>
-      <RadioGroup look="plain" className="mb-4 grid grid-cols-3 gap-2 max-[559px]:grid-cols-2" aria-label={t('film.activity.title')} value={chosen ?? ''} onChange={(next: MarkerFigure) => setFigure(next)}>
-        {MARKER_FIGURES.map((f) => (
-          <Radio key={f} value={f} className="block" labelClassName={CHOICE}>
-            <FigureIcon figure={f} />
-            <span className="type-hint">{MARKER_FIGURE_LABELS[f]}</span>
-          </Radio>
-        ))}
-      </RadioGroup>
-      <div className="flex gap-2">
-        <Button className="flex-1" onClick={close}>
-          {t('film.activity.skip')}
-        </Button>
-        <Button
-          variant="primary"
-          className="flex-1"
-          onClick={() => {
-            if (chosen) applyActivityFilm(chosen)
-            close()
-          }}
-        >
-          {t('film.activity.apply')}
-        </Button>
+    <Modal open={guess !== null} onClose={close} title={t('film.activity.title')} closeLabel={t('common.close')} closeTip={t('common.closeEsc')} width={420}>
+      {/* with a mouse the list opens inside the dialog, which needs room for it (a touch screen uses the browser's own picker) */}
+      <div className="flex flex-col min-h-60 pointer-coarse:min-h-0">
+        <p className="type-hint mb-3">{t('film.activity.hint')}</p>
+        <div className="mb-4 flex items-center gap-3">
+          {chosen && <FigureIcon figure={chosen} />}
+          <Select
+            className="flex-1"
+            aria-label={t('film.activity.title')}
+            value={chosen ?? MARKER_FIGURES[0]}
+            onChange={(next: MarkerFigure) => setFigure(next)}
+            options={MARKER_FIGURES.map((f) => ({ value: f, label: MARKER_FIGURE_LABELS[f] }))}
+          />
+        </div>
+        <div className="mt-auto flex gap-2">
+          <Button className="flex-1" onClick={close}>
+            {t('film.activity.skip')}
+          </Button>
+          <Button
+            variant="primary"
+            className="flex-1"
+            onClick={() => {
+              if (chosen) applyActivityFilm(chosen)
+              close()
+            }}
+          >
+            {t('film.activity.apply')}
+          </Button>
+        </div>
       </div>
     </Modal>
   )

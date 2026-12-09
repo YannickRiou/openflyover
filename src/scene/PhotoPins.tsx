@@ -14,7 +14,7 @@ import { useExportStore } from '../export/store'
 import { useMediaStore } from '../film/media'
 import { photoPins, pinLit, type PhotoPin } from '../film/photoPins'
 import { pinLocalPosition } from '../flyover/pinAim'
-import { smoothedTrackPath } from '../flyover/smooth'
+import { smoothedTrackPath, appliedSmoothingM } from '../flyover/smooth'
 import { useAppStore } from '../state/store'
 import { terrainVersion } from './filmView'
 import { createClearanceMemo, distanceFade, occlusionFade, spriteScaleForPixels } from './labelModel'
@@ -177,7 +177,7 @@ function show(sprite: Sprite, texture: CanvasTexture, opacity: number, exposureG
 export function PhotoPins() {
   const enabled = useAppStore((s) => s.settings.labels.photoPins)
   const media = useAppStore((s) => s.settings.film.media)
-  const smoothingM = useAppStore((s) => s.settings.trackStyle.smoothingM)
+  const smoothingM = useAppStore(appliedSmoothingM)
   const table = useMediaStore((s) => s.table)
   const track = useFilmTrack()
   const clock = useFilmClock()

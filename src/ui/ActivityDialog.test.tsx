@@ -17,6 +17,8 @@ import { useToastStore } from './toast'
 vi.mock('../terrain/elevation', () => ({ completeImportedElevations: async (tracks: unknown[]) => tracks }))
 
 beforeAll(() => {
+  // a touch screen: the browser's own <select>, easy to drive here
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)', addEventListener: () => undefined, removeEventListener: () => undefined }))
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   setLanguage('fr')
 })
@@ -47,15 +49,15 @@ afterEach(() => {
 
 const importRide = (activityType?: string) => act(async () => runImport([{ label: 'sortie.gpx', run: async () => [ride(activityType)] }]))
 const button = (label: string) => [...document.querySelectorAll('button')].find((b) => b.textContent === label) as HTMLButtonElement
-const radio = (name: string) => [...document.querySelectorAll('label')].find((l) => l.textContent === name) as HTMLLabelElement
+const dropdown = () => document.querySelector('[role="dialog"] select') as HTMLSelectElement
 
 describe('activity proposed after the first import', () => {
   it('preselects the activity read from the file, and « Appliquer » sets its film', async () => {
     await importRide('cycling')
     expect(useActivityProposal.getState().figure).toBe('cycliste')
     expect(document.body.textContent).toContain('Quelle activité')
-    expect(document.querySelectorAll('input[type="radio"]')).toHaveLength(17)
-    expect((document.querySelector('input[type="radio"][value="cycliste"]') as HTMLInputElement).checked).toBe(true)
+    expect(dropdown().options).toHaveLength(17)
+    expect(dropdown().value).toBe('cycliste')
     await act(async () => button('Appliquer').click())
     const { settings } = useAppStore.getState()
     expect(settings.marker).toMatchObject({ kind: 'figurine', figure: 'cycliste' })
@@ -67,7 +69,10 @@ describe('activity proposed after the first import', () => {
 
   it('applies another activity when the person picks one', async () => {
     await importRide('cycling')
-    await act(async () => radio('Parapente').click())
+    await act(async () => {
+      dropdown().value = 'parapente'
+      dropdown().dispatchEvent(new Event('change', { bubbles: true }))
+    })
     await act(async () => button('Appliquer').click())
     expect(useAppStore.getState().settings.marker.figure).toBe('parapente')
     expect(useAppStore.getState().settings.flyoverDurationS).toBe(ACTIVITY_FILMS.parapente.durationS)
