@@ -5,6 +5,32 @@
 import type { Track, TrackPoint, TrackSegment } from '../core/types'
 import { haversineM } from '../geo/lonLat'
 import { buildTrackPath, trackPathOf, type TrackPath } from './path'
+import { filmTrackOf } from './sequence'
+
+/** Film time the automatic smoothing averages the positions over (seconds): bends the film flies through faster than this only shake the marker. */
+export const AUTO_SMOOTHING_S = 0.45
+/** Step and maximum of the automatic smoothing (metres), those of « Lissage de la trace ». */
+const AUTO_SMOOTHING_STEP_M = 10
+export const AUTO_SMOOTHING_MAX_M = 300
+
+/** Smoothing of a film that flies `distanceM` in `durationS`: the distance flown in AUTO_SMOOTHING_S, 0 without a track or a duration. */
+export function autoSmoothingM(distanceM: number, durationS: number): number {
+  if (!(distanceM > 0) || !(durationS > 0)) return 0
+  return Math.min(AUTO_SMOOTHING_MAX_M, Math.round(((distanceM / durationS) * AUTO_SMOOTHING_S) / AUTO_SMOOTHING_STEP_M) * AUTO_SMOOTHING_STEP_M)
+}
+
+/**
+ * The smoothing the film applies (the line, the marker, the camera): the distance chosen in « Lissage de la trace », or
+ * the automatic one of the track the film flies while the setting is 0 (« Auto »).
+ */
+export function appliedSmoothingM(state: {
+  tracks: readonly Track[]
+  settings: { trackStyle: { smoothingM: number }; race: Parameters<typeof filmTrackOf>[1]; flyoverDurationS: number }
+}): number {
+  const { trackStyle, race, flyoverDurationS } = state.settings
+  if (trackStyle.smoothingM > 0) return trackStyle.smoothingM
+  return autoSmoothingM(filmTrackOf(state.tracks, race)?.stats.distanceM ?? 0, flyoverDurationS)
+}
 
 /**
  * Moving average of the positions (lon, lat and ele when present) over a window of `windowM` metres of recorded

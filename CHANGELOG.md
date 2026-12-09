@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The track and the marker turn smoothly**: the marker followed every bend of the recording, so in a film that flies 200 m a second it changed direction at almost every frame (on the sample, 8 to 17° a frame on average, up to 115°). « Lissage de la trace » is now « Auto » by default, where it was « Aucun »: the line, the marker and the camera follow the positions averaged over the distance the film flies in 0.45 s (`autoSmoothingM`, 90 m on the sample, at most 300 m; a slow film keeps the recorded line), and the row shows that distance. Measured on three windows of the sample exported at 30 fps: the marker's change of speed on screen goes from 1.3–1.9 to 0.6–1.0 px per frame², its turn from 8–17° to 2–5° a frame. A chosen distance is kept as it is; « Aucun » is gone (10 m is the lightest), and a project saved on « Aucun » opens on « Auto ».
+
 ## 8.2.0 (November 2026)
 
 - **« Nouveautés 8.2 »**: the camera glides over the relief.

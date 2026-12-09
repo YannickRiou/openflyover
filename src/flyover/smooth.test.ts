@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { TrackPoint } from '../core/types'
+import type { Track, TrackPoint } from '../core/types'
 import { buildTrack } from '../import/stats'
 import { trackPathOf } from './path'
-import { smoothedTrackPath, smoothPoints, smoothTrack } from './smooth'
+import { DEFAULT_RACE } from './race'
+import { appliedSmoothingM, AUTO_SMOOTHING_MAX_M, autoSmoothingM, smoothedTrackPath, smoothPoints, smoothTrack } from './smooth'
 
 /** Metres per degree of latitude on the haversine sphere (R = 6371008.8 m). */
 const M_PER_DEG_LAT = (6371008.8 * Math.PI) / 180
@@ -136,5 +137,25 @@ describe('smoothedTrackPath', () => {
     expect(Array.from(path.time)).toEqual(Array.from(recorded.time))
     for (let i = 2; i < path.count - 2; i++) expect(Math.abs(path.lon[i] - LON0) * M_PER_DEG_LON).toBeLessThan(1)
     expect(path.lon[0]).toBe(recorded.lon[0])
+  })
+})
+
+describe('automatic smoothing', () => {
+  it('is the distance the film flies in AUTO_SMOOTHING_S, by steps of 10 m, at most 300 m', () => {
+    // 12.6 km in 60 s: 210 m/s
+    expect(autoSmoothingM(12_600, 60)).toBe(90)
+    // a slow film keeps the recorded line
+    expect(autoSmoothingM(3_000, 600)).toBe(0)
+    expect(autoSmoothingM(500_000, 60)).toBe(AUTO_SMOOTHING_MAX_M)
+    expect(autoSmoothingM(0, 60)).toBe(0)
+    expect(autoSmoothingM(12_600, 0)).toBe(0)
+  })
+
+  it('applies the chosen distance, the automatic one while the setting is 0', () => {
+    const tracks = [{ stats: { distanceM: 12_600 } }] as unknown as Track[]
+    const settings = { race: DEFAULT_RACE, flyoverDurationS: 60 }
+    expect(appliedSmoothingM({ tracks, settings: { ...settings, trackStyle: { smoothingM: 40 } } })).toBe(40)
+    expect(appliedSmoothingM({ tracks, settings: { ...settings, trackStyle: { smoothingM: 0 } } })).toBe(90)
+    expect(appliedSmoothingM({ tracks: [], settings: { ...settings, trackStyle: { smoothingM: 0 } } })).toBe(0)
   })
 })
