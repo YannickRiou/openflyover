@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The mini-map and the counters wait for the title**: on the first frames of a film the opening card is still fading in, so the live widgets (mini-map, counters, profile, weather) showed whole, left as the title came, and came back after it. They now stay hidden from the first frame while a card that opens the film fades in (`titleCoverOf`); a title placed later on the timeline leaves them on before it, as before.
+
 ## 8.2.0 (November 2026)
 
 - **« Nouveautés 8.2 »**: the camera glides over the relief.
