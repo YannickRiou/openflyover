@@ -128,7 +128,7 @@ export function PreferencesPanel() {
       <p className="type-hint pt-3">{t('settings.preferences.intro')}</p>
       {/* also the top bar's flag on a computer; the only place on a phone, whose bar has no room for it */}
       <PanelSection title={t('topbar.language.label')} summary={LANGUAGES.find((l) => l.code === language)?.name}>
-        <RadioGroup aria-label={t('topbar.language.label')} value={language} onChange={(code) => setPreferences({ language: code })}>
+        <RadioGroup aria-label={t('topbar.language.label')} value={language} wrap onChange={(code) => setPreferences({ language: code })}>
           {LANGUAGES.map((l) => (
             <Radio key={l.code} value={l.code}>
               {l.name}
