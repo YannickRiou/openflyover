@@ -6,20 +6,20 @@
 <title>OpenFlyover developer handbook</title>
 <meta name="description" content="How OpenFlyover was built, how it works and how to change it: a handbook for experienced developers who are new to web development, React, Three.js, Rust and Tauri.">
 <style>
-/* The pages' own palette, from the first charter « Ligne de crête » (docs/charter.md); the app's current one, « Atelier », is the block below and src/ui/theme.css. */
+/* The pages' own palette: the « Atelier » charter (docs/charter.md, src/ui/theme.css). */
 :root {
-  --paper: #f5f2ea;
-  --card: #eae4d6;
-  --band: #ece6d8;
-  --ink: #1c2a33;
-  --ink-soft: #4e5c65;
-  --line: #d6cdbb;
-  --accent: #b8361a;
-  --accent-ink: #b8361a;
-  --glacier: #a9ccd9;
-  --glacier-ink: #2f5d70;
-  --moss: #3f6b4a;
-  --contour: rgb(28 42 51 / 0.07);
+  --paper: #f5f6f8;
+  --card: #eaedf1;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #14171c;
+  --ink-soft: #465061;
+  --line: #dde2e9;
+  --accent: #2557d6;
+  --accent-ink: #2557d6;
+  --glacier: #aebfdd;
+  --glacier-ink: #28489a;
+  --moss: #1d7a52;
+  --contour: rgb(20 23 28 / 0.07);
   --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -33,34 +33,34 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #141d23;
-    --card: #1e2a32;
-    --band: #1a252c;
-    --ink: #ece6d8;
-    --ink-soft: #a6b1b8;
-    --line: #34434d;
-    --accent: #ff5a36;
-    --accent-ink: #ff5a36;
-    --glacier: #6f9fb2;
-    --glacier-ink: #8fc0d3;
-    --moss: #7fb08b;
-    --contour: rgb(236 230 216 / 0.05);
+    --paper: #0f1217;
+    --card: #181c23;
+    --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+    --ink: #eef1f6;
+    --ink-soft: #9ba6b8;
+    --line: #242a33;
+    --accent: #7aa5ff;
+    --accent-ink: #7aa5ff;
+    --glacier: #9db8ee;
+    --glacier-ink: #9db8ee;
+    --moss: #72d6a4;
+    --contour: rgb(238 241 246 / 0.05);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #141d23;
-  --card: #1e2a32;
-  --band: #1a252c;
-  --ink: #ece6d8;
-  --ink-soft: #a6b1b8;
-  --line: #34434d;
-  --accent: #ff5a36;
-  --accent-ink: #ff5a36;
-  --glacier: #6f9fb2;
-  --glacier-ink: #8fc0d3;
-  --moss: #7fb08b;
-  --contour: rgb(236 230 216 / 0.05);
+  --paper: #0f1217;
+  --card: #181c23;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #eef1f6;
+  --ink-soft: #9ba6b8;
+  --line: #242a33;
+  --accent: #7aa5ff;
+  --accent-ink: #7aa5ff;
+  --glacier: #9db8ee;
+  --glacier-ink: #9db8ee;
+  --moss: #72d6a4;
+  --contour: rgb(238 241 246 / 0.05);
   color-scheme: dark;
 }
 
@@ -305,34 +305,6 @@ table.wide { min-width: 640px; }
 .faq .answer { padding: 0 16px 14px calc(16px + 1.2em + 8px); display: grid; gap: 8px; }
 
 footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16px; font-size: var(--step--1); color: var(--ink-soft); }
-
-/* ---- tokens of src/ui/theme.css (the « Atelier » charter, docs/charter.md), over the older copies used by the sibling pages ---- */
-:root {
-  --paper: #f5f6f8;
-  --card: #eaedf1;
-  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
-  --ink: #14171c;
-  --ink-soft: #465061;
-  --line: #dde2e9;
-  --accent: #2557d6;
-  --accent-ink: #2557d6;
-  --glacier: #aebfdd;
-  --glacier-ink: #28489a;
-  --moss: #1d7a52;
-  --contour: rgb(20 23 28 / 0.07);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0f1217; --card: #181c23; --ink: #eef1f6; --ink-soft: #9ba6b8; --line: #242a33;
-    --accent: #7aa5ff; --accent-ink: #7aa5ff; --glacier: #9db8ee; --glacier-ink: #9db8ee; --moss: #72d6a4;
-    --contour: rgb(238 241 246 / 0.05); --band: color-mix(in srgb, var(--card) 62%, var(--paper));
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #0f1217; --card: #181c23; --ink: #eef1f6; --ink-soft: #9ba6b8; --line: #242a33;
-  --accent: #7aa5ff; --accent-ink: #7aa5ff; --glacier: #9db8ee; --glacier-ink: #9db8ee; --moss: #72d6a4;
-  --contour: rgb(238 241 246 / 0.05); --band: color-mix(in srgb, var(--card) 62%, var(--paper));
-}
 
 /* ---- handbook additions (same tokens as above) ---- */
 /* The project's bundled faces (public/fonts, SIL OFL), read from the repository when this page is opened from a clone; anything else falls back to the system faces. */
@@ -1990,7 +1962,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
   <p><strong>What it is.</strong> The colours, spacings, text sizes and corner radii of the interface are named values (<a href="#gl-token">tokens</a>) written once in <code>src/ui/theme.css</code>; the screens use the names, never the raw values, through <a href="#gl-tailwind">Tailwind classes</a>. <strong>When you need it:</strong> to change the look of the whole app (a new accent colour, a denser layout). Change the token, not the components. The film overlay and the 3D labels have their own colours and are not affected.</p>
   <ol class="recipe-steps">
     <li><div><strong>Palette</strong>: edit the <code>--color-*</code> tokens in the <code>@theme static</code> block at the top of <code>src/ui/theme.css</code>. Roles (<code>--surface-panel</code>, <code>--text-1</code>, <code>--line</code>, <code>--accent</code>…) are mapped to them in <code>:root</code> (layer <code>base</code>); the dark theme remaps only the roles in <code>:root[data-theme='dark']</code>; HeroUI's variables are mapped to the roles just below. The comments of the dark block give the contrast figures: recompute them for a new colour.</div></li>
-    <li><div><strong>Places that repeat palette values</strong> (checked by searching the current values): <code>src/ui/appearance.ts</code> (<code>DEFAULT_APPEARANCE</code>, <code>ACCENT_PRESETS</code>, <code>CHROME_PRESETS</code>, and its test), <code>index.html</code> (<code>theme-color</code>), <code>public/manifest.webmanifest</code> (<code>theme_color</code>, <code>background_color</code>), <code>scripts/installer-assets.mjs</code> (then <code>npm run installer-assets</code>), the film overlay's own palette in <code>src/overlay/themes.ts</code> (deliberately independent: it must read over any imagery), the standalone pages <code>docs/*.html</code> (each carries its own copy of the tokens), the « Ligne de crête » section of <code>ARCHITECTURE.md</code> and the charter, <code>docs/charter.md</code>. Search the old hex values across the repository to find the rest.</div></li>
+    <li><div><strong>Places that repeat palette values</strong> (checked by searching the current values): <code>src/ui/appearance.ts</code> (<code>DEFAULT_APPEARANCE</code>, <code>ACCENT_PRESETS</code>, <code>CHROME_PRESETS</code>, and its test), <code>index.html</code> (<code>theme-color</code>), <code>public/manifest.webmanifest</code> (<code>theme_color</code>, <code>background_color</code>), <code>scripts/installer-assets.mjs</code> (then <code>npm run installer-assets</code>), the film overlay's own palette in <code>src/overlay/themes.ts</code> (deliberately independent: it must read over any imagery), the standalone pages <code>docs/*.html</code> (each carries its own copy of the tokens), the « Atelier » section of <code>ARCHITECTURE.md</code> and the charter, <code>docs/charter.md</code>. Search the old hex values across the repository to find the rest.</div></li>
     <li><div><strong>Spacing</strong>: Tailwind's unit is <code>--spacing</code> (4 px). The older hand-written CSS uses <code>--space-1…6</code> in <code>theme.css</code>. Prefer utilities (<code>gap-2</code>, <code>p-3</code>).</div></li>
     <li><div><strong>Type, control heights, radii</strong>: <code>--text-caption/hint/body/title</code>, <code>--control-h</code> and <code>--control-h-lg</code>, <code>--radius-sm/md</code> in the same file. Change a role once; do not hard-code sizes in components.</div></li>
   </ol>
@@ -2220,7 +2192,7 @@ const [exposureEv, setExposureEv] = useKeyedValue('exposure', exposureSetting, (
       <div class="term" id="gl-modified"><h4>« Modifié »</h4><p>The marker of a setting or section that differs from its default: a round ↺ button (<code>ModifiedMarker</code>) that resets it.</p></div>
       <div class="term"><h4>Render weight (« poids de rendu »)</h4><p>The pictogram that tells how much a setting lengthens the export (<code>ui/renderCost.ts</code>).</p></div>
       <div class="term"><h4>Export quality</h4><p>« Standard / Haute / Maximale »: bitrate and cost of the effects at export time.</p></div>
-      <div class="term"><h4>« Atelier »</h4><p>The charter of the interface: cool blue-grey neutrals, graphite bars, one blue accent, Manrope headings, IBM Plex for the text (values in <code>src/ui/theme.css</code>; <code>docs/charter.md</code> still describes the logo and the first charter, « Ligne de crête »).</p></div>
+      <div class="term"><h4>« Atelier »</h4><p>The charter of the interface: cool blue-grey neutrals, graphite bars, one blue accent, Manrope headings, IBM Plex for the text (values in <code>src/ui/theme.css</code>, described in <code>docs/charter.md</code>).</p></div>
       <div class="term"><h4>D+, Col, Sommet, Refuge</h4><p>Elevation gain, pass, peak or summit, mountain hut (not a UI mode).</p></div>
       <div class="term"><h4>Safe zones (« Zones de sécurité »)</h4><p>Guides showing the margins of a social-network format; key <kbd>G</kbd>.</p></div>
     </div>

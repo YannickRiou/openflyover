@@ -466,7 +466,7 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
 9. **UI** (`ui/`): see "Interface" (shell, tabs, top bar, export drawer, status bar). Labels in
    French or English (see "Internationalisation"). Design system: `src/ui/theme.css`.
 
-## "Atelier" design system (CSS variables, `src/ui/theme.css`; `docs/charter.md` still describes the logo and the first charter, « Ligne de crête »)
+## "Atelier" design system (CSS variables, `src/ui/theme.css`; the charter is described in `docs/charter.md`)
 
 Cool blue-grey neutrals with no warm cast, graphite bars, white raised cards and one crisp blue accent (`#2557d6` on the
 panels, `#7AA5FF` on the graphite and in the dark theme), with its full scale (hover, tint, on-dark); glacier and moss are used

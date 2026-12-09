@@ -32,20 +32,20 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 
-/* « Ligne de crête », the charter of the project (docs/charter.md), drawn from the logo: ink, cream, glacier and the balise. */
+/* « Atelier », the charter of the project (docs/charter.md) and of src/ui/theme.css: cool blue-grey neutrals, graphite, one blue accent. */
 :root {
-  --paper: #f5f2ea;
-  --card: #eae4d6;
-  --band: #ece6d8;
-  --ink: #1c2a33;
-  --ink-soft: #4e5c65;
-  --line: #d6cdbb;
-  --accent: #b8361a;
-  --accent-ink: #b8361a;
-  --glacier: #a9ccd9;
-  --glacier-ink: #2f5d70;
-  --moss: #3f6b4a;
-  --contour: rgb(28 42 51 / 0.07);
+  --paper: #f5f6f8;
+  --card: #eaedf1;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #14171c;
+  --ink-soft: #465061;
+  --line: #dde2e9;
+  --accent: #2557d6;
+  --accent-ink: #2557d6;
+  --glacier: #aebfdd;
+  --glacier-ink: #28489a;
+  --moss: #1d7a52;
+  --contour: rgb(20 23 28 / 0.07);
   --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -59,34 +59,34 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #141d23;
-    --card: #1e2a32;
-    --band: #1a252c;
-    --ink: #ece6d8;
-    --ink-soft: #a6b1b8;
-    --line: #34434d;
-    --accent: #ff5a36;
-    --accent-ink: #ff5a36;
-    --glacier: #6f9fb2;
-    --glacier-ink: #8fc0d3;
-    --moss: #7fb08b;
-    --contour: rgb(236 230 216 / 0.05);
+    --paper: #0f1217;
+    --card: #181c23;
+    --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+    --ink: #eef1f6;
+    --ink-soft: #9ba6b8;
+    --line: #242a33;
+    --accent: #7aa5ff;
+    --accent-ink: #7aa5ff;
+    --glacier: #9db8ee;
+    --glacier-ink: #9db8ee;
+    --moss: #72d6a4;
+    --contour: rgb(238 241 246 / 0.05);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #141d23;
-  --card: #1e2a32;
-  --band: #1a252c;
-  --ink: #ece6d8;
-  --ink-soft: #a6b1b8;
-  --line: #34434d;
-  --accent: #ff5a36;
-  --accent-ink: #ff5a36;
-  --glacier: #6f9fb2;
-  --glacier-ink: #8fc0d3;
-  --moss: #7fb08b;
-  --contour: rgb(236 230 216 / 0.05);
+  --paper: #0f1217;
+  --card: #181c23;
+  --band: color-mix(in srgb, var(--card) 62%, var(--paper));
+  --ink: #eef1f6;
+  --ink-soft: #9ba6b8;
+  --line: #242a33;
+  --accent: #7aa5ff;
+  --accent-ink: #7aa5ff;
+  --glacier: #9db8ee;
+  --glacier-ink: #9db8ee;
+  --moss: #72d6a4;
+  --contour: rgb(238 241 246 / 0.05);
   color-scheme: dark;
 }
 
@@ -483,7 +483,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
 <!-- ================================================================== 6 -->
 <section id="look">
   <div class="sec-head"><span class="num">06</span><h2>Den Look wählen</h2></div>
-  <p>Neun Reiter, in der Reihenfolge, in der Sie einen Film machen: ein Reiter, eine Frage. Jeder fasst seine Einstellungen in kurzen, einklappbaren Abschnitten zusammen. Die zwei oder drei wichtigen Einstellungen bleiben offen; jede andere ist eine einzelne Zeile mit Namen und aktuellem Wert, etwa „Belichtung · 0 EV ›“: Klicken oder tippen Sie auf die Zeile (oder drücken Sie <kbd>Enter</kbd>), um den Schieberegler oder die Buttons direkt darunter anzuzeigen, und noch einmal, um sie auszublenden. Ein Doppelklick (ein doppeltes Tippen auf einem Touchscreen) auf einen Schieberegler stellt seinen Standardwert wieder her. Ein fett gedruckter Wert weicht vom Standard ab. Jede Funktion wird mit einem Schalter ein- oder ausgeschaltet; was ausgewählt ist, erscheint im Rot der Wegmarkierungen. Die Leiste zeigt die Reiter in fünf Gruppen, auf dem Computer wie auf dem Smartphone: „Track“, „Szene“ (Karte, Wetter, Licht), „Kamera“ (Überflug, Objektiv), „Overlay“ und „Projekt“ (Projekt, Einstellungen). Eine Gruppe öffnet den zuletzt gezeigten ihrer Reiter, und ein Umschalter oben im Panel wechselt zwischen ihren Reitern. Ein eingeklappter Abschnitt zeigt unter seinem Titel, was darin eingestellt ist, etwa „Einfarbig · 4 px · Durchgezogen“ bei der Track-Linie; auf dem Computer öffnet sich ein Reiter nur mit seinem ersten Abschnitt, und die App merkt sich, welche Abschnitte Sie öffnen oder einklappen.</p>
+  <p>Neun Reiter, in der Reihenfolge, in der Sie einen Film machen: ein Reiter, eine Frage. Jeder fasst seine Einstellungen in kurzen, einklappbaren Abschnitten zusammen. Die zwei oder drei wichtigen Einstellungen bleiben offen; jede andere ist eine einzelne Zeile mit Namen und aktuellem Wert, etwa „Belichtung · 0 EV ›“: Klicken oder tippen Sie auf die Zeile (oder drücken Sie <kbd>Enter</kbd>), um den Schieberegler oder die Buttons direkt darunter anzuzeigen, und noch einmal, um sie auszublenden. Ein Doppelklick (ein doppeltes Tippen auf einem Touchscreen) auf einen Schieberegler stellt seinen Standardwert wieder her. Ein fett gedruckter Wert weicht vom Standard ab. Jede Funktion wird mit einem Schalter ein- oder ausgeschaltet; was ausgewählt ist, erscheint in Blau. Die Leiste zeigt die Reiter in fünf Gruppen, auf dem Computer wie auf dem Smartphone: „Track“, „Szene“ (Karte, Wetter, Licht), „Kamera“ (Überflug, Objektiv), „Overlay“ und „Projekt“ (Projekt, Einstellungen). Eine Gruppe öffnet den zuletzt gezeigten ihrer Reiter, und ein Umschalter oben im Panel wechselt zwischen ihren Reitern. Ein eingeklappter Abschnitt zeigt unter seinem Titel, was darin eingestellt ist, etwa „Einfarbig · 4 px · Durchgezogen“ bei der Track-Linie; auf dem Computer öffnet sich ein Reiter nur mit seinem ersten Abschnitt, und die App merkt sich, welche Abschnitte Sie öffnen oder einklappen.</p>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>Reiter</th><th>Was Sie dort einstellen</th></tr></thead>
@@ -573,7 +573,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
   <p class="note">„Automatische Stopps“ („Filmoptionen“ der Zeitleiste) setzt einige Stopps (nicht mehr als vier pro Minute Überflug) an überquerten Pässen, Gipfeln nahe dem Track und Rekorden unter den angezeigten Landmarken (Karte › „Landmarken und POI“: Typen, Dichte, Abstand), die markantesten zuerst; zwei nahe beieinanderliegende ergeben einen Stopp. „Auch an durchquerten Orten“ darunter fügt Dörfer, Hütten, Seen, Wasserfälle und Aussichtspunkte am Track hinzu; Pässe und Gipfel kommen zuerst. „Erinnerung 3 min“ kreuzt es an, die anderen Vorlagen nicht. „Alle Musik unter Videos absenken“ steht in denselben „Filmoptionen“. Das Einschalten ersetzt die Stopps, die Sie von Hand gesetzt haben (eine Meldung sagt, wie viele; <kbd>Strg+Z</kbd> holt sie zurück). Ihre erste Änderung an einem Stopp friert sie ein. Wenn Sie einen Point of Interest umbenennen, wird auch sein Stopp umbenannt, außer Sie haben dem Stopp eine eigene Beschriftung gegeben.</p>
   <p>Ein Stopp mit der Kamera „Panorama 360°“ dreht sich einmal um seinen Punkt und nennt die Gipfel in Sicht: die, die der Track schon auflistet, und die benannten Gipfel im Umkreis von 25 km aus OpenStreetMap (die höchsten zuerst, mit ihrer Höhe). Planen Sie 10 Sekunden oder mehr ein. Die Zeile „Neigung“ jedes Stopps, gleich welcher Art (−40° bis +40°, standardmäßig 0) senkt die Kamera während der Drehung zum Horizont (negativ) oder hebt sie an (positiv), damit die Gipfel sicher zu sehen sind; sie blendet sanft mit der Drehung ein und aus.</p>
   <ul>
-    <li><strong>Spuren und Blöcke</strong>: Jeder Block ist ein Clip, der seine Spur ausfüllt, mit einem farbigen Rand links je nach Art (orange für einen Stopp, grün für einen Text oder Titel, hellblau für ein Foto, bernsteinfarben für einen Tempoabschnitt). Ein langer Name blendet am Ende des Clips aus. Eine Spur ohne Inhalt schrumpft zu einer schmalen Zeile mit Namen und „+“ und wird mit ihrem ersten Block wieder hoch. Ein Stopp erscheint nur einmal, auf der Flugleiste von „Einstellungen“. In „Débutant“, das keine Spur „Einstellungen“ hat, haben die Stopps eine eigene Spur „Stopps“.</li>
+    <li><strong>Spuren und Blöcke</strong>: Jeder Block ist ein Clip, der seine Spur ausfüllt, mit einem farbigen Rand links je nach Art (blau für einen Stopp, grün für einen Text oder Titel, helles Graublau für ein Foto, bernsteinfarben für einen Tempoabschnitt). Ein langer Name blendet am Ende des Clips aus. Eine Spur ohne Inhalt schrumpft zu einer schmalen Zeile mit Namen und „+“ und wird mit ihrem ersten Block wieder hoch. Ein Stopp erscheint nur einmal, auf der Flugleiste von „Einstellungen“. In „Débutant“, das keine Spur „Einstellungen“ hat, haben die Stopps eine eigene Spur „Stopps“.</li>
     <li>Ziehen Sie einen Block, um ihn zu verschieben, ziehen Sie seine Ränder, um ihn zu dehnen. Die Zeitleiste ist magnetisch: Ränder und Mitten der anderen Blöcke, die Keyframes, die Nahtstellen, der Abspielkopf und die Linealmarken ziehen den gezogenen Block an, und eine Linie quer über die Spuren nennt, woran er ausgerichtet ist. Der Magnet-Button in der Leiste schaltet das aus; halten Sie beim Ziehen <kbd>Alt</kbd>, um es umzukehren. <kbd>Entf</kbd> entfernt den ausgewählten Block.</li>
     <li>Der Zoom-Schieberegler und „Einpassen“ legen die Breite der Zeitleiste fest; <kbd>Strg</kbd> + Mausrad zoomt.</li>
     <li><strong>Arbeitsbereich (Schleife)</strong>: <kbd>I</kbd> und <kbd>O</kbd> setzen am Abspielkopf einen Anfangs- und einen Endpunkt; ein Band zeigt sie auf dem Lineal, und die Vorschau läuft in einer Schleife dazwischen, während Sie dieses Stück bearbeiten. Ziehen Sie ein Ende des Bandes, um es zu verschieben; der Schleifen-Button in der Leiste (oder <kbd>Umschalt+X</kbd>) löscht es. Er wird nicht im Projekt gespeichert und ändert den Export nicht, der den ganzen Film rendert.</li>

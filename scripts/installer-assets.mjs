@@ -5,7 +5,7 @@
  *
  * The picture of the app is `scripts/installer-hero.jpg`, a real screenshot of the 3D view (relief, track, labels,
  * counters, profile, weather): replace that file to change it. One headless Chromium composes each image in HTML with
- * the « Ligne de crête » charter
+ * the « Atelier » charter
  * (docs/charter.md, src/ui/theme.css), the committed fonts (IBM Plex Sans and Sans Condensed) and the logo (public/favicon.svg). The pixels are
  * read back with canvas getImageData and written as 24-bit BMP (no alpha, no compression: what NSIS and WiX ask for).
  *
@@ -28,16 +28,16 @@ import puppeteer from 'puppeteer-core'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const OUT = join(ROOT, 'src-tauri/installer')
 
-// « Ligne de crête » (docs/charter.md, src/ui/theme.css)
+// « Atelier » (docs/charter.md, src/ui/theme.css)
 const C = {
-  paper: '#f5f2ea',
-  card: '#ece7da',
-  ink: '#1c2a33',
-  inkSoft: '#4e5c65',
-  accent: '#b8361a',
-  accentLight: '#ff5a36',
-  glacier: '#a9ccd9',
-  line: '#ddd6c6',
+  paper: '#f5f6f8',
+  card: '#eaedf1',
+  ink: '#14171c',
+  inkSoft: '#465061',
+  accent: '#2557d6',
+  accentLight: '#7aa5ff',
+  glacier: '#aebfdd',
+  line: '#dde2e9',
 }
 
 function findChrome() {
@@ -102,8 +102,8 @@ html,body{background:#fff}
 function sidebar(w, h) {
   return `<div class="root" style="width:${w}px;height:${h}px;background:${C.ink}">
     <img class="abs" src="__SHOT__" style="left:0;top:0;width:${w}px;height:${h}px;object-fit:cover;object-position:41% 52%">
-    <div class="abs" style="left:0;top:0;width:${w}px;height:178px;background:linear-gradient(${C.ink},${C.ink} 52%,rgb(28 42 51 / 0))"></div>
-    <div class="abs" style="left:0;top:${h - 96}px;width:${w}px;height:96px;background:linear-gradient(rgb(28 42 51 / 0),${C.ink} 78%)"></div>
+    <div class="abs" style="left:0;top:0;width:${w}px;height:178px;background:linear-gradient(${C.ink},${C.ink} 52%,rgb(20 23 28 / 0))"></div>
+    <div class="abs" style="left:0;top:${h - 96}px;width:${w}px;height:96px;background:linear-gradient(rgb(20 23 28 / 0),${C.ink} 78%)"></div>
     <div class="abs" style="left:54px;top:18px;width:56px;height:56px;border-radius:13px;background:${C.ink};box-shadow:0 0 0 2px ${C.accent}">${logo}</div>
     <div class="abs name" style="left:0;right:0;top:84px;text-align:center;font-size:23px;color:#fff">OpenFlyover</div>
     <div class="abs" style="left:0;right:0;top:116px;text-align:center;font-size:12.5px;color:${C.glacier}">Films de survol 3D</div>
@@ -151,7 +151,7 @@ const DESIGNS = [
     h: 400,
     html: () => `<div class="root" style="width:660px;height:400px;background:${C.paper}">
       <img class="abs" src="__SHOT__" style="left:0;top:0;width:660px;height:170px;object-fit:cover;object-position:50% 48%">
-      <div class="abs" style="left:0;top:0;width:660px;height:170px;background:linear-gradient(90deg,rgb(28 42 51 / 0.86),rgb(28 42 51 / 0.1) 62%)"></div>
+      <div class="abs" style="left:0;top:0;width:660px;height:170px;background:linear-gradient(90deg,rgb(20 23 28 / 0.86),rgb(20 23 28 / 0.1) 62%)"></div>
       <div class="abs" style="left:0;top:164px;width:660px;height:6px;background:${C.accent}"></div>
       <div class="abs" style="left:40px;top:42px;width:56px;height:56px;border-radius:13px;background:${C.ink};box-shadow:0 0 0 2px ${C.accent}">${logo}</div>
       <div class="abs name" style="left:112px;top:40px;font-size:34px;line-height:40px;color:#fff">OpenFlyover</div>
