@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The activity question is a dropdown**: after the first import, « Quelle activité ? » shows one dropdown (the activity read from the file already chosen, its icon beside it) in a small window, instead of a page with the 17 activities at once. « Appliquer » and « Passer » work as before.
+
 ## 8.2.0 (November 2026)
 
 - **« Nouveautés 8.2 »**: the camera glides over the relief.
