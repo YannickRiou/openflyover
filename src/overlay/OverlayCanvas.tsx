@@ -14,7 +14,7 @@ import { useAppStore } from '../state/store'
 import { useWeatherStore } from '../weather/store'
 import { createCardImages, createLogos, loadOverlayFonts } from './assets'
 import { overlayFilmFrameAt } from './data'
-import { drawOverlay, overlayTime } from './draw'
+import { drawOverlay, overlayTime, type FrostRect } from './draw'
 import { createOverlayFilmCache, overlayExtras, photoAssets } from './exportOverlay'
 
 /**
@@ -39,6 +39,8 @@ const PHOTO_AHEAD_S = 2
 
 function OverlayPreview() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  /** one element per glass panel, under the canvas: the page blurs the 3D view behind it (`backdrop-filter`), as an export blurs its frame */
+  const frostRef = useRef<HTMLDivElement>(null)
   const clock = useFilmClock()
   const clockRef = useRef(clock)
   const scheduleRef = useRef<() => void>(() => {})
@@ -60,6 +62,19 @@ function OverlayPreview() {
     const videos = getPreviewVideos()
     const cardImage = createCardImages(() => schedule())
 
+    const frosted: FrostRect[] = []
+    /** The blurred elements follow the panels of the frame just drawn (none: all removed). */
+    const syncFrost = (scale: number) => {
+      const host = frostRef.current
+      if (!host) return
+      while (host.childElementCount > frosted.length) host.lastElementChild?.remove()
+      frosted.forEach((r, i) => {
+        const el = (host.children[i] as HTMLElement | undefined) ?? host.appendChild(document.createElement('div'))
+        const blur = `blur(${r.blur / 2 / scale}px)`
+        Object.assign(el.style, { position: 'absolute', left: `${r.x / scale}px`, top: `${r.y / scale}px`, width: `${r.width / scale}px`, height: `${r.height / scale}px`, borderRadius: `${r.radius / scale}px`, opacity: String(r.opacity), backdropFilter: blur, webkitBackdropFilter: blur })
+      })
+      frosted.length = 0
+    }
     const draw = () => {
       raf = 0
       const { tracks, playback, settings } = useAppStore.getState()
@@ -78,7 +93,7 @@ function OverlayPreview() {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       // first frame only once the fonts are there: no flash of fallback faces
       const data = tracks.length > 0 ? film() : null
-      if (!fontsReady || !data || width === 0 || height === 0) return
+      if (!fontsReady || !data || width === 0 || height === 0) return syncFrost(1)
 
       const frame = overlayFilmFrameAt(data, playback.progress)
       logos.sync(overlay.logos.map((logo) => logo.image))
@@ -88,7 +103,8 @@ function OverlayPreview() {
       for (const id of mediaToLoad(settings.film.media, time.timeS, PHOTO_AHEAD_S)) bitmaps.get(id)
       const sound = { ...playback, muted: useMusicPreview.getState().muted }
       const video = (item: FilmMedia, clipS: number) => videos.frame(item, clipS, sound, clipRateAt(item, data.whole.path, clockRef.current, time.timeS))
-      drawOverlay(ctx, frame, overlay, { width, height }, { logos: logos.logos(), ...photoAssets(), video, cardImage }, overlayExtras(time, playback.progress))
+      drawOverlay(ctx, frame, overlay, { width, height }, { logos: logos.logos(), ...photoAssets(), video, cardImage }, { ...overlayExtras(time, playback.progress), frost: (rect) => frosted.push(rect) })
+      syncFrost(pixelW / width)
       // clips not drawn by this frame are paused
       videos.settle()
     }
@@ -107,6 +123,7 @@ function OverlayPreview() {
       raf = 0
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
+      syncFrost(1)
       videos.settle()
     }
 
@@ -182,5 +199,10 @@ function OverlayPreview() {
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="pointer-events-none size-full" aria-hidden="true" />
+  return (
+    <>
+      <div ref={frostRef} className="pointer-events-none" aria-hidden="true" />
+      <canvas ref={canvasRef} className="pointer-events-none size-full" aria-hidden="true" />
+    </>
+  )
 }

@@ -93,8 +93,8 @@ export interface OverlayPhotoStyle {
 }
 
 /** Frosted glass (`OverlayPanelStyle.glass`): opacity added to the fill at the bottom and taken from it at the top, and opacity of the white sheen at the top edge. */
-export const GLASS_SPREAD = 0.1
-export const GLASS_SHEEN = 0.1
+export const GLASS_SPREAD = 0.05
+export const GLASS_SHEEN = 0.06
 
 export const FRAUNCES = '"Fraunces", Georgia, serif'
 export const PLEX = '"IBM Plex Sans", system-ui, sans-serif'
@@ -173,7 +173,7 @@ export const OVERLAY_THEMES: Record<OverlayStyleId, OverlayTheme> = {
     text: '#FFFFFF',
     textSoft: 'rgba(255, 255, 255, 0.78)',
     accent: TRAIL_RED_LIGHT,
-    panel: { fill: 'rgba(16, 25, 31, 0.78)', radius: 1.6, glass: true, shadow: { color: 'rgba(0, 0, 0, 0.4)', blur: 2.6, offsetY: 0.6 } },
+    panel: { fill: 'rgba(16, 25, 31, 0.66)', radius: 1.6, glass: true, shadow: { color: 'rgba(0, 0, 0, 0.4)', blur: 2.6, offsetY: 0.6 } },
     groupedCounters: true,
     accentBar: 0.6,
     profile: {
@@ -185,7 +185,7 @@ export const OVERLAY_THEMES: Record<OverlayStyleId, OverlayTheme> = {
     },
     minimap: { route: 'rgba(255, 255, 255, 0.4)', covered: TRAIL_RED_LIGHT, start: MOSS, end: '#FFFFFF' },
     credits: { fill: 'rgba(16, 25, 31, 0.7)', text: '#FFFFFF' },
-    photo: { mat: 'rgba(16, 25, 31, 0.78)', pad: 0.6, radius: 1.6, imageRadius: 0.8, caption: '#FFFFFF', glass: true, shadow: { color: 'rgba(0, 0, 0, 0.4)', blur: 2.6, offsetY: 0.6 } },
+    photo: { mat: 'rgba(16, 25, 31, 0.66)', pad: 0.6, radius: 1.6, imageRadius: 0.8, caption: '#FFFFFF', glass: true, shadow: { color: 'rgba(0, 0, 0, 0.4)', blur: 2.6, offsetY: 0.6 } },
     label: { panel: INK, text: '#FFFFFF', radius: 3, accents: kindAccents({ strong: TRAIL_RED_LIGHT, peak: '#FFFFFF', cool: GLACIER, soft: '#EAE4D6', muted: '#D6CDBB' }) },
   },
   // pale rounded cards, like a navigation app
@@ -203,7 +203,7 @@ export const OVERLAY_THEMES: Record<OverlayStyleId, OverlayTheme> = {
     textSoft: INK_SOFT,
     accent: TRAIL_RED,
     panel: {
-      fill: 'rgba(245, 242, 234, 0.86)',
+      fill: 'rgba(245, 242, 234, 0.72)',
       radius: 2.6,
       glass: true,
       shadow: { color: 'rgba(0, 0, 0, 0.3)', blur: 3, offsetY: 0.7 },
@@ -214,7 +214,7 @@ export const OVERLAY_THEMES: Record<OverlayStyleId, OverlayTheme> = {
     minimap: { route: 'rgba(28, 42, 51, 0.35)', covered: TRAIL_RED, start: MOSS, end: INK },
     credits: { fill: 'rgba(245, 242, 234, 0.82)', text: INK },
     photo: {
-      mat: 'rgba(245, 242, 234, 0.86)',
+      mat: 'rgba(245, 242, 234, 0.72)',
       pad: 0.8,
       radius: 2.6,
       imageRadius: 1.6,
@@ -239,7 +239,7 @@ export const OVERLAY_THEMES: Record<OverlayStyleId, OverlayTheme> = {
     textSoft: 'rgba(255, 255, 255, 0.8)',
     accent: NEON_CYAN,
     panel: {
-      fill: 'rgba(7, 10, 26, 0.84)',
+      fill: 'rgba(7, 10, 26, 0.7)',
       stroke: 'rgba(94, 240, 255, 0.75)',
       radius: 1.5,
       glass: true,
@@ -251,7 +251,7 @@ export const OVERLAY_THEMES: Record<OverlayStyleId, OverlayTheme> = {
     minimap: { route: 'rgba(255, 255, 255, 0.4)', covered: NEON_CYAN, start: NEON_MAGENTA, end: '#FFFFFF' },
     credits: { fill: 'rgba(7, 10, 26, 0.78)', text: '#FFFFFF' },
     photo: {
-      mat: 'rgba(7, 10, 26, 0.84)',
+      mat: 'rgba(7, 10, 26, 0.7)',
       stroke: 'rgba(94, 240, 255, 0.75)',
       pad: 0.6,
       radius: 1.5,

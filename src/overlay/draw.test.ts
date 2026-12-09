@@ -30,6 +30,8 @@ import {
   progressTime,
   titleCardOpacity,
   titleCardOpacityOf,
+  FROST_BLUR_U,
+  type FrostRect,
 } from './draw'
 import { OVERLAY_THEMES } from './themes'
 import type { OverlayStyleId } from './settings'
@@ -288,6 +290,26 @@ describe('fixed parts of the profile and the mini-map', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('glass panels', () => {
+  it('give the page each panel to blur the view behind (the preview), in pixels of the canvas; a style without glass gives none', () => {
+    const rects = (style: OverlaySettings['style']) => {
+      const fake = fakeContext()
+      ;(fake.ctx as unknown as Record<string, unknown>).getTransform = () => ({ a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 })
+      const out: FrostRect[] = []
+      drawOverlay(fake.ctx, overlayFrameAt(track, 0.5), { ...TITLED, enabled: true, style }, SIZE, {}, { frost: (rect) => out.push(rect) })
+      return out
+    }
+    const glass = rects('broadcast')
+    expect(glass.length).toBeGreaterThan(0)
+    for (const r of glass) {
+      expect(r.width).toBeGreaterThan(0)
+      expect(r.x + r.width).toBeLessThanOrEqual(2 * SIZE.width)
+      expect(r.blur).toBeCloseTo(FROST_BLUR_U * 2 * (Math.min(SIZE.width, SIZE.height) / 100), 6)
+    }
+    expect(rects('editorial')).toEqual([])
   })
 })
 

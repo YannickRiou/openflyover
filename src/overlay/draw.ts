@@ -128,6 +128,11 @@ export interface OverlayExtras {
   /** keep the margins of the format (`video.margins`): 5 % on each side, and in the vertical formats the areas the feeds
    * cover; false: the widgets go near the edges (`EDGE_MARGIN`). Default true */
   margins?: boolean
+  /**
+   * The canvas holds the overlay alone, over the 3D view (the preview): each glass panel is given here for the page to blur
+   * the view behind it. Absent, the canvas holds the frame (an export) and the overlay blurs it itself (`blurBehind`).
+   */
+  frost?: FrostSink
   /** colour of the 3D marker ('#rrggbb'): the position dot of the profile and the mini-map, until they have their own */
   markerColor?: string
   /** legend of the track colouring (`trackLegend`) and its place, drawn even while the overlay is off */
@@ -698,6 +703,84 @@ export interface Painter {
   size: OverlaySize
   /** share of the width and of the height kept free on each side (`SAFE_MARGIN`, or `EDGE_MARGIN` with the margins off) */
   margin: number
+  /** `OverlayExtras.frost` */
+  frost?: FrostSink
+}
+
+/** A glass panel in pixels of the canvas: where the film is blurred behind it, by `blur` pixels, as much as the panel shows (`opacity`). */
+export interface FrostRect {
+  x: number
+  y: number
+  width: number
+  height: number
+  radius: number
+  blur: number
+  opacity: number
+}
+export type FrostSink = (rect: FrostRect) => void
+
+/** How far the film is blurred behind a glass panel, in overlay units. */
+export const FROST_BLUR_U = 1.2
+
+/** Two scratch canvases the film behind a panel is halved into, turn by turn. */
+const frostScratch: (OffscreenCanvas | HTMLCanvasElement | undefined)[] = []
+function scratchContext(i: number, width: number, height: number): OverlayContext2D | null {
+  let canvas = frostScratch[i]
+  if (!canvas) {
+    canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(width, height) : document.createElement('canvas')
+    frostScratch[i] = canvas
+  }
+  if (canvas.width < width) canvas.width = width
+  if (canvas.height < height) canvas.height = height
+  return canvas.getContext('2d') as OverlayContext2D | null
+}
+
+/**
+ * Blur what the canvas holds inside the current path (the film under a glass panel of an export): the rectangle `r` and a
+ * border are halved until a pixel covers `blur` of them, each halving averaging four pixels (`ctx.filter` is missing in
+ * Safari), then drawn back enlarged, at the opacity of the widget.
+ */
+function blurBehind(ctx: OverlayContext2D, r: FrostRect): void {
+  const canvas = ctx.canvas as OffscreenCanvas | HTMLCanvasElement | undefined
+  if (!canvas || !(canvas.width > 0)) return
+  const steps = Math.max(1, Math.round(Math.log2(Math.max(2, r.blur))))
+  const f = 2 ** steps
+  // whole cells of the last halving, a cell of border on each side
+  const x0 = Math.floor(r.x) - f
+  const y0 = Math.floor(r.y) - f
+  const w0 = Math.ceil((r.width + 2 * f + 1) / f) * f
+  const h0 = Math.ceil((r.height + 2 * f + 1) / f) * f
+  let source: CanvasImageSource = canvas
+  let [sx, sy, w, h] = [x0, y0, w0, h0]
+  for (let i = 0; i < steps; i++) {
+    const target = scratchContext(i % 2, w0 / 2, h0 / 2)
+    if (!target) return
+    target.clearRect(0, 0, w / 2, h / 2)
+    target.drawImage(source, sx, sy, w, h, 0, 0, w / 2, h / 2)
+    source = target.canvas
+    ;[sx, sy, w, h] = [0, 0, w / 2, h / 2]
+  }
+  ctx.save()
+  ctx.clip()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.shadowColor = 'transparent'
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(source, 0, 0, w, h, x0, y0, w0, h0)
+  ctx.restore()
+}
+
+/**
+ * The film blurred behind the glass panel of the current path (x, y, w, h in user units, corner `radius`): by the page in the
+ * preview, whose canvas holds the overlay alone (`Painter.frost`), on the canvas itself in an export, which holds the frame.
+ */
+function frost(p: Painter, x: number, y: number, w: number, h: number, radius: number): void {
+  const { ctx } = p
+  const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null
+  if (!m || !Number.isFinite(m.e)) return
+  const rect: FrostRect = { x: m.a * x + m.e, y: m.d * y + m.f, width: m.a * w, height: m.d * h, radius: m.a * radius, blur: FROST_BLUR_U * p.u * m.a, opacity: ctx.globalAlpha }
+  if (p.frost) p.frost(rect)
+  else blurBehind(ctx, rect)
 }
 
 export interface TextStyle {
@@ -829,6 +912,7 @@ function drawPanel(p: Painter, x: number, y: number, w: number, h: number, align
     ctx.shadowBlur = panel.shadow.blur * u * p.px
     ctx.shadowOffsetY = panel.shadow.offsetY * u * p.px
   }
+  if (panel.glass) frost(p, x, y, w, h, panel.radius * u)
   if (panel.glass) glassFill(ctx, panel.fill, y, h)
   else {
     ctx.fillStyle = panel.fill
@@ -2052,6 +2136,7 @@ function photoCardWidget(p: Painter, item: FilmMedia, image: OverlayImage, opaci
         ctx.shadowBlur = frame.shadow.blur * u * p.px
         ctx.shadowOffsetY = frame.shadow.offsetY * u * p.px
       }
+      if (frame.glass) frost(p, x, y, width, height, frame.radius * u)
       if (frame.glass) glassFill(ctx, frame.mat, y, height)
       else {
         ctx.fillStyle = frame.mat
@@ -2245,6 +2330,7 @@ export function drawOverlay(
     px: transform ? Math.hypot(transform.a, transform.b) || 1 : 1,
     size,
     margin: extras.margins === false ? EDGE_MARGIN : SAFE_MARGIN,
+    frost: extras.frost,
   }
 
   ctx.save()
