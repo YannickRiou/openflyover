@@ -30,6 +30,8 @@ import {
   progressTime,
   titleCardOpacity,
   titleCardOpacityOf,
+  FROST_BLUR_U,
+  type FrostRect,
   titleCoverOf,
 } from './draw'
 import { OVERLAY_THEMES } from './themes'
@@ -289,6 +291,26 @@ describe('fixed parts of the profile and the mini-map', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('glass panels', () => {
+  it('give the page each panel to blur the view behind (the preview), in pixels of the canvas; a style without glass gives none', () => {
+    const rects = (style: OverlaySettings['style']) => {
+      const fake = fakeContext()
+      ;(fake.ctx as unknown as Record<string, unknown>).getTransform = () => ({ a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 })
+      const out: FrostRect[] = []
+      drawOverlay(fake.ctx, overlayFrameAt(track, 0.5), { ...TITLED, enabled: true, style }, SIZE, {}, { frost: (rect) => out.push(rect) })
+      return out
+    }
+    const glass = rects('broadcast')
+    expect(glass.length).toBeGreaterThan(0)
+    for (const r of glass) {
+      expect(r.width).toBeGreaterThan(0)
+      expect(r.x + r.width).toBeLessThanOrEqual(2 * SIZE.width)
+      expect(r.blur).toBeCloseTo(FROST_BLUR_U * 2 * (Math.min(SIZE.width, SIZE.height) / 100), 6)
+    }
+    expect(rects('editorial')).toEqual([])
   })
 })
 
@@ -1749,7 +1771,7 @@ describe('styles with a structure', () => {
 
     it('glues a full-height cream sheet to the left edge, about a quarter of the width, under everything else', () => {
       const { rects, order } = render(journal(), 0.5)
-      expect(rects[0]).toMatchObject({ x: 0, y: 0, h: SIZE.height, fill: 'rgba(244, 237, 218, 0.97)', alpha: 1 })
+      expect(rects[0]).toMatchObject({ x: 0, y: 0, h: SIZE.height, fill: 'rgba(244, 237, 218, 0.9)', alpha: 1 })
       expect(rects[0].w).toBeCloseTo(SHEET, 6)
       expect(order[0]).toMatch(/^rect /)
       // the sheet is drawn even when nothing else is on
@@ -1830,7 +1852,7 @@ describe('styles with a structure', () => {
 
     it('draws a translucent dark band across the bottom fifth of the frame, under an accent line', () => {
       const { rects } = render(tableau(), 0.5)
-      expect(rects[0]).toMatchObject({ x: 0, y: BAND_Y, w: SIZE.width, h: 0.2 * SIZE.height, fill: 'rgba(12, 18, 23, 0.84)' })
+      expect(rects[0]).toMatchObject({ x: 0, y: BAND_Y, w: SIZE.width, h: 0.2 * SIZE.height, fill: 'rgba(12, 18, 23, 0.82)' })
       expect(rects[1]).toMatchObject({ x: 0, y: BAND_Y, w: SIZE.width, fill: '#E8501A' })
       expect(render({ ...tableau(), enabled: false }, 0.5).rects).toEqual([])
     })
@@ -1893,7 +1915,7 @@ describe('styles with a structure', () => {
     })
 
     it('fills the map circle once: no rectangle of the panel inside it', () => {
-      const band = 'rgba(12, 18, 23, 0.84)'
+      const band = 'rgba(12, 18, 23, 0.82)'
       const count = (settings: OverlaySettings) => render(settings, 0.5).fills.filter((f) => f === band).length
       expect(count(tableau()) - count(tableau({ minimap: off(TITLED.minimap) }))).toBe(1)
     })

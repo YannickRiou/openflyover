@@ -23,7 +23,7 @@ import {
 } from './settings'
 import type { OverlaySettings } from './settings'
 import { LABEL_KIND_ACCENTS } from '../scene/labelModel'
-import { OVERLAY_FONT_FAMILIES, OVERLAY_THEMES, parseColor, resolveLabelStyle, resolveOverlayTheme, toHex } from './themes'
+import { GLASS_SHEEN, GLASS_SPREAD, OVERLAY_FONT_FAMILIES, OVERLAY_THEMES, parseColor, resolveLabelStyle, resolveOverlayTheme, toHex } from './themes'
 
 const withPatch = (patch: (o: OverlaySettings) => void): OverlaySettings => {
   const copy = structuredClone(DEFAULT_OVERLAY)
@@ -303,6 +303,29 @@ describe('resolveOverlayTheme', () => {
     const editorial = resolveOverlayTheme('editorial', { panel: '#ffffff', panelOpacity: 1 })
     expect(editorial.panel).toBeNull()
     expect(editorial.photo).toEqual(OVERLAY_THEMES.editorial.photo)
+  })
+
+  it('keeps the text of a glass panel legible over snow and over dark forest, at the clearest point of the glass', () => {
+    const lum = (c: { r: number; g: number; b: number }) => {
+      const [r, g, b] = [c.r, c.g, c.b].map((v) => ((v / 255) ** 2.2))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const over = (panel: { r: number; g: number; b: number }, a: number, behind: { r: number; g: number; b: number }) =>
+      ({ r: panel.r * a + behind.r * (1 - a), g: panel.g * a + behind.g * (1 - a), b: panel.b * a + behind.b * (1 - a) })
+    const snow = { r: 218, g: 226, b: 232 }
+    const forest = { r: 22, g: 38, b: 26 }
+    for (const [id, theme] of Object.entries(OVERLAY_THEMES)) {
+      if (!theme.panel?.glass) continue
+      const fill = parseColor(theme.panel.fill)
+      const text = parseColor(theme.text)
+      if (!fill || !text) throw new Error(id)
+      for (const behind of [snow, forest]) {
+        // the clearest point of the glass: the top edge, with the sheen over it
+        const bg = lum(over({ r: 255, g: 255, b: 255 }, GLASS_SHEEN, over(fill, fill.a - GLASS_SPREAD, behind)))
+        const fg = lum(text)
+        expect((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05), `${id} over ${behind.r}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 
   it('swaps the title and number fonts only', () => {

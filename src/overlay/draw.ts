@@ -26,7 +26,7 @@ import { OPEN_METEO_SHORT, recordedAtProgress } from './data'
 import type { BilanCumul, LeaderboardRow, OverlayFrame, OverlayTrack } from './data'
 import type { CardExtras, CardFigure, CardWindow, CounterId, CreditsPosition, EndCardSettings, LaidOutWidget, LogoSettings, TitleCardSettings, OverlayAnchor, OverlayFontId, OverlayOverrides, OverlaySettings, PlacedWidget, StyledWidget, WidgetOffset } from './settings'
 import { CARD_FADE_OUT, CARD_FIGURES, COUNTER_IDS, BILAN_CARD_FIGURES, DEFAULT_TEXT_BACKING, END_CARD_FIGURES, EDGE_MARGIN, SAFE_MARGIN, fitWindow, inStyleSlot, placedSettings, widgetOverrides } from './settings'
-import { OVERLAY_FONT_FAMILIES, resolveOverlayTheme, softTextOf } from './themes'
+import { GLASS_SHEEN, GLASS_SPREAD, OVERLAY_FONT_FAMILIES, parseColor, resolveOverlayTheme, softTextOf } from './themes'
 import type { OverlayTheme } from './themes'
 import { styleStructure } from './structures'
 import type { Rect, Structure } from './structures'
@@ -128,6 +128,11 @@ export interface OverlayExtras {
   /** keep the margins of the format (`video.margins`): 5 % on each side, and in the vertical formats the areas the feeds
    * cover; false: the widgets go near the edges (`EDGE_MARGIN`). Default true */
   margins?: boolean
+  /**
+   * The canvas holds the overlay alone, over the 3D view (the preview): each glass panel is given here for the page to blur
+   * the view behind it. Absent, the canvas holds the frame (an export) and the overlay blurs it itself (`blurBehind`).
+   */
+  frost?: FrostSink
   /** colour of the 3D marker ('#rrggbb'): the position dot of the profile and the mini-map, until they have their own */
   markerColor?: string
   /** legend of the track colouring (`trackLegend`) and its place, drawn even while the overlay is off */
@@ -709,6 +714,84 @@ export interface Painter {
   size: OverlaySize
   /** share of the width and of the height kept free on each side (`SAFE_MARGIN`, or `EDGE_MARGIN` with the margins off) */
   margin: number
+  /** `OverlayExtras.frost` */
+  frost?: FrostSink
+}
+
+/** A glass panel in pixels of the canvas: where the film is blurred behind it, by `blur` pixels, as much as the panel shows (`opacity`). */
+export interface FrostRect {
+  x: number
+  y: number
+  width: number
+  height: number
+  radius: number
+  blur: number
+  opacity: number
+}
+export type FrostSink = (rect: FrostRect) => void
+
+/** How far the film is blurred behind a glass panel, in overlay units. */
+export const FROST_BLUR_U = 1.2
+
+/** Two scratch canvases the film behind a panel is halved into, turn by turn. */
+const frostScratch: (OffscreenCanvas | HTMLCanvasElement | undefined)[] = []
+function scratchContext(i: number, width: number, height: number): OverlayContext2D | null {
+  let canvas = frostScratch[i]
+  if (!canvas) {
+    canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(width, height) : document.createElement('canvas')
+    frostScratch[i] = canvas
+  }
+  if (canvas.width < width) canvas.width = width
+  if (canvas.height < height) canvas.height = height
+  return canvas.getContext('2d') as OverlayContext2D | null
+}
+
+/**
+ * Blur what the canvas holds inside the current path (the film under a glass panel of an export): the rectangle `r` and a
+ * border are halved until a pixel covers `blur` of them, each halving averaging four pixels (`ctx.filter` is missing in
+ * Safari), then drawn back enlarged, at the opacity of the widget.
+ */
+function blurBehind(ctx: OverlayContext2D, r: FrostRect): void {
+  const canvas = ctx.canvas as OffscreenCanvas | HTMLCanvasElement | undefined
+  if (!canvas || !(canvas.width > 0)) return
+  const steps = Math.max(1, Math.round(Math.log2(Math.max(2, r.blur))))
+  const f = 2 ** steps
+  // whole cells of the last halving, a cell of border on each side
+  const x0 = Math.floor(r.x) - f
+  const y0 = Math.floor(r.y) - f
+  const w0 = Math.ceil((r.width + 2 * f + 1) / f) * f
+  const h0 = Math.ceil((r.height + 2 * f + 1) / f) * f
+  let source: CanvasImageSource = canvas
+  let [sx, sy, w, h] = [x0, y0, w0, h0]
+  for (let i = 0; i < steps; i++) {
+    const target = scratchContext(i % 2, w0 / 2, h0 / 2)
+    if (!target) return
+    target.clearRect(0, 0, w / 2, h / 2)
+    target.drawImage(source, sx, sy, w, h, 0, 0, w / 2, h / 2)
+    source = target.canvas
+    ;[sx, sy, w, h] = [0, 0, w / 2, h / 2]
+  }
+  ctx.save()
+  ctx.clip()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.shadowColor = 'transparent'
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(source, 0, 0, w, h, x0, y0, w0, h0)
+  ctx.restore()
+}
+
+/**
+ * The film blurred behind the glass panel of the current path (x, y, w, h in user units, corner `radius`): by the page in the
+ * preview, whose canvas holds the overlay alone (`Painter.frost`), on the canvas itself in an export, which holds the frame.
+ */
+function frost(p: Painter, x: number, y: number, w: number, h: number, radius: number): void {
+  const { ctx } = p
+  const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null
+  if (!m || !Number.isFinite(m.e)) return
+  const rect: FrostRect = { x: m.a * x + m.e, y: m.d * y + m.f, width: m.a * w, height: m.d * h, radius: m.a * radius, blur: FROST_BLUR_U * p.u * m.a, opacity: ctx.globalAlpha }
+  if (p.frost) p.frost(rect)
+  else blurBehind(ctx, rect)
 }
 
 export interface TextStyle {
@@ -775,6 +858,42 @@ function roundedRect(ctx: OverlayContext2D, x: number, y: number, w: number, h: 
 }
 
 /**
+ * Glass fill of the current path, spanning y..y+h: the colour of `fill` a little clearer at the top and denser at the bottom
+ * (the mean stays the one chosen, so the text keeps its contrast), under a faint white sheen along the top third.
+ */
+function glassFill(ctx: OverlayContext2D, fill: string, y: number, h: number): void {
+  const c = parseColor(fill)
+  if (!c) {
+    ctx.fillStyle = fill
+    ctx.fill()
+    return
+  }
+  const at = (a: number) => `rgba(${c.r}, ${c.g}, ${c.b}, ${Math.min(1, Math.max(0, a))})`
+  const body = ctx.createLinearGradient(0, y, 0, y + h)
+  body.addColorStop(0, at(c.a - GLASS_SPREAD))
+  body.addColorStop(1, at(c.a + GLASS_SPREAD))
+  ctx.fillStyle = body
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+  const sheen = ctx.createLinearGradient(0, y, 0, y + h)
+  sheen.addColorStop(0, `rgba(255, 255, 255, ${GLASS_SHEEN})`)
+  sheen.addColorStop(0.4, 'rgba(255, 255, 255, 0)')
+  ctx.fillStyle = sheen
+  ctx.fill()
+}
+
+/** Light hairline round a glass panel: bright on its top edge, fading down the sides (the glass catching the light). */
+function glassEdge(ctx: OverlayContext2D, y: number, h: number, u: number, px: number): void {
+  const g = ctx.createLinearGradient(0, y, 0, y + h)
+  g.addColorStop(0, 'rgba(255, 255, 255, 0.9)')
+  g.addColorStop(0.3, 'rgba(255, 255, 255, 0.28)')
+  g.addColorStop(1, 'rgba(255, 255, 255, 0.1)')
+  ctx.strokeStyle = g
+  ctx.lineWidth = Math.max(0.18 * u, 1 / px)
+  ctx.stroke()
+}
+
+/**
  * Background of a widget: the style's panel (with an accent bar on the `align` side when the style has one),
  * or, for the styles without panel, a discreet blurred rounded rectangle that keeps light text readable on snow
  * (none when the user chose the shadow or the outline of the text instead, see `fillText`).
@@ -804,14 +923,18 @@ function drawPanel(p: Painter, x: number, y: number, w: number, h: number, align
     ctx.shadowBlur = panel.shadow.blur * u * p.px
     ctx.shadowOffsetY = panel.shadow.offsetY * u * p.px
   }
-  ctx.fillStyle = panel.fill
-  ctx.fill()
+  if (panel.glass) frost(p, x, y, w, h, panel.radius * u)
+  if (panel.glass) glassFill(ctx, panel.fill, y, h)
+  else {
+    ctx.fillStyle = panel.fill
+    ctx.fill()
+  }
   ctx.shadowColor = 'transparent'
   if (panel.stroke) {
     ctx.strokeStyle = panel.stroke
     ctx.lineWidth = Math.max(0.1 * u, 1 / p.px)
     ctx.stroke()
-  }
+  } else if (panel.glass) glassEdge(ctx, y, h, u, p.px)
   if (theme.accentBar > 0) {
     ctx.clip()
     ctx.fillStyle = theme.accent
@@ -2024,14 +2147,18 @@ function photoCardWidget(p: Painter, item: FilmMedia, image: OverlayImage, opaci
         ctx.shadowBlur = frame.shadow.blur * u * p.px
         ctx.shadowOffsetY = frame.shadow.offsetY * u * p.px
       }
-      ctx.fillStyle = frame.mat
-      ctx.fill()
+      if (frame.glass) frost(p, x, y, width, height, frame.radius * u)
+      if (frame.glass) glassFill(ctx, frame.mat, y, height)
+      else {
+        ctx.fillStyle = frame.mat
+        ctx.fill()
+      }
       ctx.shadowColor = 'transparent'
       if (frame.stroke) {
         ctx.strokeStyle = frame.stroke
         ctx.lineWidth = Math.max(0.1 * u, 1 / p.px)
         ctx.stroke()
-      }
+      } else if (frame.glass) glassEdge(ctx, y, height, u, p.px)
       if (theme.accentBar > 0) {
         ctx.clip()
         ctx.fillStyle = theme.accent
@@ -2214,6 +2341,7 @@ export function drawOverlay(
     px: transform ? Math.hypot(transform.a, transform.b) || 1 : 1,
     size,
     margin: extras.margins === false ? EDGE_MARGIN : SAFE_MARGIN,
+    frost: extras.frost,
   }
 
   ctx.save()
