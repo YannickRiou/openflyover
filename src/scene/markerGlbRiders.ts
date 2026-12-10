@@ -4,12 +4,14 @@
  * pedals with the phase. The flat figure stands in until both files are there, and if one never comes.
  */
 import { AnimationMixer, BoxGeometry, Box3, CylinderGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three'
+import type { BufferGeometry } from 'three'
 import type { Material, Object3D, SkinnedMesh } from 'three'
 import type { Color, Texture } from 'three'
 import { createVehicle } from './markerGlbFigures'
 import type { Vehicle, VehicleSpec } from './markerGlbFigures'
 import { createBoneAimer, createPainter, loadFile, outlineRigid, outlineSkinned, pending, shrinkFeet } from './markerGlbKit'
 import { joint, MODEL_HEIGHT } from './markerModelKit'
+import { createWing, LINE_ROWS, LINE_STATIONS, lines, WING_COLORS, wingPoint } from './markerParaglider'
 import type { MarkerModel } from './markerModelKit'
 import { wakeScene } from './renderOnDemand'
 
@@ -52,6 +54,8 @@ export interface Parts {
   box(name: string, color: string, size: [number, number, number]): Mesh
   /** a ball of `radius`, centred on its origin */
   ball(name: string, color: string, radius: number): Mesh
+  /** a mesh of its own geometry, centred on the origin of the figure; with vertex colours (shading baked in) when the geometry has them */
+  mesh(name: string, color: string, geometry: BufferGeometry, outline?: boolean): Mesh
   /** a thin cylinder that `link` stretches from one point to another */
   rod(name: string, color: string, radius: number): { mesh: Mesh; link(from: Vector3, to: Vector3): void }
 }
@@ -211,6 +215,14 @@ export function createFigure({ stand: standIn, main, vehicle: vehicleSpec, hide 
         mesh.material = painter.flat(mesh.material as Source)
         root.add(mesh)
         outlineRigid(root, [mesh], painter)
+        return mesh
+      },
+      mesh(name, color, geometry, outline = true) {
+        const mesh = new Mesh(geometry, new MeshBasicMaterial({ color, name }))
+        mesh.material = painter.flat(mesh.material as Source)
+        if (geometry.hasAttribute('color')) (mesh.material as MeshBasicMaterial).vertexColors = true
+        root.add(mesh)
+        if (outline) outlineRigid(root, [mesh], painter)
         return mesh
       },
       ball(name, color, radius) {
@@ -616,3 +628,89 @@ export const horseRider = (stand: () => MarkerModel): MarkerModel =>
       }
     },
   })
+
+/** Where the pilot sits (the pelvis), the carabiners and the top of the risers, from the pelvis. */
+const SEAT = new Vector3(0, 0.5, 0)
+const CARABINER = new Vector3(0.21, 0.42, 0.06)
+const RISER = new Vector3(0.23, 0.98, 0.16)
+/** Length of the lines from the top of the risers to the middle of the wing (a real wing: about 7 m, 1.75 m pilot). */
+const LINES = 3.4
+const DARK = '#2b2d30'
+/** The paraglider is drawn at this share of its size next to the pilot's (a hiker's): the wing stays within the frame. */
+const FIGURE_SCALE = 0.75
+
+/**
+ * The paraglider: the wing and its lines built in code (`markerParaglider.ts`), the pilot the « Adventurer » (Quaternius,
+ * CC0) sitting a little reclined in a harness, legs forward, hands up at the brake toggles beside the risers.
+ */
+export const paraglider = (stand: () => MarkerModel): MarkerModel => {
+  const inner = createFigure({
+    stand,
+    main: WING_COLORS.sail[0],
+    hide: ['Backpack'],
+    setup({ rig, parts }) {
+      const seat = SEAT
+      rig.seat(seat)
+      const top = (side: number) => new Vector3(side * RISER.x, seat.y + RISER.y, RISER.z + seat.z)
+      const carabiner = (side: number) => new Vector3(side * CARABINER.x, seat.y + CARABINER.y, seat.z + CARABINER.z)
+      const centre = new Vector3(0, seat.y + RISER.y + LINES, RISER.z + 0.1)
+      for (const { name, color, geometry } of createWing(centre)) parts.mesh(name, color, geometry)
+
+      // lines: each leaves the wing, gathers per row and per side into a cascade, then into the riser
+      const segments: [Vector3, Vector3][] = []
+      const a = new Vector3()
+      for (const side of [1, -1]) {
+        const gathers = LINE_ROWS.map((_, r) => new Vector3(side * 0.3, top(side).y + 1.1 + 0.18 * r, top(side).z + 0.3 - 0.3 * r))
+        LINE_ROWS.forEach((x, r) => {
+          for (const s of LINE_STATIONS) segments.push([wingPoint(centre, side * s, x, a).clone(), gathers[r]])
+          segments.push([gathers[r], top(side)])
+        })
+        // the riser: from the lines to the carabiner
+        segments.push([top(side), carabiner(side)])
+      }
+      const hands = SIDES.map(([, sx]) => new Vector3(sx * 0.31, seat.y + 0.9, seat.z + 0.16))
+      SIDES.forEach(([, sx], i) => {
+        // the brake line: from the trailing edge, down to the hand
+        segments.push([wingPoint(centre, sx * 0.4, 1, new Vector3()), hands[i]])
+      })
+      parts.mesh('Lines', DARK, lines(segments, 0.009), false)
+
+      // the harness: a seat pod, a back protector, a rounded rim, and the helmet
+      parts.mesh('Harness', DARK, new SphereGeometry(1, 20, 14).scale(0.27, 0.12, 0.42).translate(seat.x, seat.y - 0.06, seat.z + 0.1))
+      const back = new SphereGeometry(1, 20, 14).scale(0.25, 0.36, 0.09).rotateX(-0.4).translate(seat.x, seat.y + 0.34, seat.z - 0.2)
+      parts.mesh('Harness', DARK, back)
+      const helmet = parts.mesh('Helmet', '#e9e9e4', new SphereGeometry(0.17, 18, 14).scale(1, 0.92, 1.1))
+
+      const ankle = new Vector3()
+      const knee = new Vector3(0, 1, 0.1)
+      const bend = new Vector3()
+      const head = new Vector3()
+      const look = new Vector3(0, 1, 0.12)
+      return () => {
+        rig.spine(-22)
+        rig.neck(look)
+        SIDES.forEach(([side, sx], i) => {
+          rig.leg(side, ankle.set(0.1 * sx, seat.y - 0.36, seat.z + 0.74), knee)
+          // elbows out and a little down, the forearms running up along the risers
+          rig.arm(side, hands[i], bend.set(sx * 1, -0.5, -0.4))
+        })
+        rig.head(head)
+        helmet.position.copy(head).add(bend.set(0, 0.12, -0.01))
+      }
+    },
+  })
+  const root = new Group()
+  const sway = new Group()
+  sway.add(inner.root)
+  sway.scale.setScalar(FIGURE_SCALE)
+  root.add(sway)
+  return {
+    ...inner,
+    root,
+    pose(phase) {
+      inner.pose(phase)
+      sway.rotation.z = 0.04 * Math.sin(phase)
+      sway.rotation.x = 0.025 * Math.sin(phase * 0.5 + 1)
+    },
+  }
+}
