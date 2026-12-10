@@ -11,7 +11,7 @@ sources were checked.
 | AWS Terrain Tiles | terrain | `s3.amazonaws.com/elevation-tiles-prod` | "Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM et autres sources ouvertes" |
 | IGN Géoplateforme | orthophotos and Plan IGN in France | `data.geopf.fr/wmts` | "© IGN — Géoplateforme (BD ORTHO, licence ouverte Etalab 2.0)", and variants per layer |
 | swisstopo | orthophotos and national map in Switzerland | `wmts.geo.admin.ch` | "© swisstopo (SWISSIMAGE, OGD)", "© swisstopo (carte nationale, OGD)" |
-| Esri World Imagery | world orthophotos (default imagery outside France and Switzerland) | `services.arcgisonline.com` | "Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" |
+| Esri World Imagery | world orthophotos (picked only where no open national source covers the track; see § Esri) | `services.arcgisonline.com` | "Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" |
 | basemap.at | aerial photos of Austria (orthophoto 30 cm) | `mapsneu.wien.gv.at` | "Datenquelle: basemap.at" |
 | GSI Japan | aerial photos of Japan | `cyberjapandata.gsi.go.jp` | "Source: GSI Japan (Geospatial Information Authority of Japan), GSI Tiles" |
 | USGS The National Map | aerial photos of the United States | `basemap.nationalmap.gov` | "USDA, USGS The National Map: Orthoimagery" |
@@ -246,6 +246,18 @@ All sources respond with a CORS header for the origin `http://127.0.0.1:5173`: *
     an optional source the user picks. Revised on 15 October 2026 (the owner's decision): Esri World Imagery is the default imagery
     outside France and Switzerland (EOX Sentinel-2 cloudless was removed), replaced by IGN or swisstopo when the track lies in
     France or Switzerland; the licence caveat above (keyless use of the legacy host not granted) stays.
+  - Read again on 10 December 2026, this time in full: the Master Agreement (E204, revised 14 August 2026), the product-specific
+    terms (E300, 10 November 2026), the [terms summary](https://www.esri.com/content/dam/arcgisonline/docs/tou_summary.pdf) (21 April 2025),
+    the World Imagery item and the help pages on [static maps](http://doc.arcgis.com/en/arcgis-online/reference/static-maps.htm) and
+    [copyrights](http://doc.arcgis.com/en/arcgis-online/reference/display-copyrights.htm). The summary says "If you do not have Esri
+    software, you must purchase an ArcGIS Online subscription"; the Master Agreement grants rights to a paying customer only; the
+    help page forbids "robots, automated fetching software, batch code, or any unattended methods"; only static renderings are
+    allowed with attribution, and "for any other uses, you must first obtain permission from Esri" (a film is not named). An Esri
+    employee wrote in November 2024 that the keyless endpoints "can not be used by non-Esri customers"
+    ([leaflet-providers #204](https://github.com/leaflet-extras/leaflet-providers/issues/204), a personal statement, not legal advice).
+    Nothing found grants keyless use to this application. Decision (the owner, 10 December 2026): **IGN is the default**, the first
+    track picks the open photos of its country (`defaultImageryFor`, `sources.ts`), Esri stays only where no open source covers the
+    track, with a caution under the picker (`light.map.imageryEsriCaution`), until an open worldwide source replaces it.
 
 ### basemap.at, GSI Japan and USGS (imagery, added 2026-10-15)
 

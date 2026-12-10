@@ -47,16 +47,16 @@ describe('autoFilmSettings', () => {
     expect(souvenir.overlay.counters.enabled).toBe(true)
   })
 
-  it('draws the line as the marker goes, with a light glow of its colour, over Esri World Imagery', () => {
+  it('draws the line as the marker goes, with a light glow of its colour, and keeps the base map', () => {
     const own = {
       ...DEFAULT_SETTINGS,
-      imagerySourceId: 'ign-ortho',
+      imagerySourceId: 'swisstopo',
       trackStyle: { ...DEFAULT_SETTINGS.trackStyle, drawOn: false, glow: false, glowIntensity: 1, glowWidth: 40, glowColor: '#00ff00', width: 6 },
     }
     for (const id of AUTO_FILM_IDS) {
       const s = autoFilmSettings(own, id, single)
       expect(s.trackStyle).toEqual({ ...own.trackStyle, drawOn: true, glow: true, glowIntensity: 0.4, glowWidth: 16 })
-      expect(s.imagerySourceId).toBe(DEFAULT_SETTINGS.imagerySourceId)
+      expect(s.imagerySourceId).toBe('swisstopo')
     }
   })
 

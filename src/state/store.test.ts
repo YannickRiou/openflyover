@@ -60,11 +60,22 @@ describe('addTracks', () => {
     expect(useAppStore.getState().frameOrigin).toBeNull()
   })
 
-  it('keeps Esri World Imagery, the default, wherever the trip is: no national photo is picked by itself', () => {
+  it('the first track picks the photos of its country, Esri where no open source covers it', () => {
+    useAppStore.getState().addTracks([FR])
+    expect(useAppStore.getState().settings.imagerySourceId).toBe('ign-ortho')
+    // Zermatt (inside Switzerland's outline), then Vancouver
+    const zermatt = makeTrack('zermatt', { west: 7.7, south: 46.0, east: 7.8, north: 46.05 })
+    for (const [track, id] of [[zermatt, 'swisstopo'], [CA, 'arcgis-world-imagery']] as const) {
+      resetAppStore()
+      useAppStore.getState().addTracks([track])
+      expect(useAppStore.getState().settings.imagerySourceId).toBe(id)
+    }
+  })
+
+  it('a later track does not change the photos', () => {
     useAppStore.getState().addTracks([FR])
     useAppStore.getState().addTracks([CH])
-    useAppStore.getState().addTracks([CA])
-    expect(useAppStore.getState().settings.imagerySourceId).toBe('arcgis-world-imagery')
+    expect(useAppStore.getState().settings.imagerySourceId).toBe('ign-ortho')
   })
 
   it('keeps an imagery source chosen by the user', () => {
@@ -151,7 +162,7 @@ describe('settings and misc', () => {
     useAppStore.getState().setSetting('atmosphere', false)
     expect(useAppStore.getState().settings).toEqual({
       terrainSourceId: 'mapterhorn',
-      imagerySourceId: 'arcgis-world-imagery',
+      imagerySourceId: 'ign-ortho',
       imageryDate: '',
       imageryZoomOffset: 1,
       imageryVivid: 1,
