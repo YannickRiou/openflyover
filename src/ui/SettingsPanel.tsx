@@ -10,11 +10,12 @@ import { PLAIN_DAY, SUN_CHIP_LABELS, SUN_CHIPS, SUN_HOUR_RANGE, clockHourOfSolar
 import type { SolarDay } from '../flyover/sun'
 import { FOREST_DENSITY_RANGE } from '../osm/forest'
 import { getSettingsHistory } from '../project/history'
+import { chooseImagerySource } from '../project/imageryChoice'
 import { useFilmSequence, useFilmTrack, useKeyedValue } from '../scene/usePacing'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
 import { findImageryDates, imageryDateKind, imageryDateValue, type ImageryDate, type ImageryDates } from '../terrain/imageryDates'
-import { TERRAIN_SOURCES, getImagerySource, groupImagerySources } from '../terrain/sources'
+import { TERRAIN_SOURCES, getImagerySource, groupImagerySources, loadCountryOutlines } from '../terrain/sources'
 import { centroid } from '../geo/lonLat'
 import { CLOUD_ALTITUDE_RANGE, CLOUD_WIND_RANGE, DEFAULT_CLOUDS, SEA_TOP_RANGE, WIND_DIRECTIONS, seaTopFor, type CloudMode, type CloudQuality, type SeaRender } from '../weather/sceneClouds'
 import { SNOW_LINE_RANGE, snowLineAtProgress, type SnowMode, type SnowUnknown } from '../weather/snowLine'
@@ -350,6 +351,16 @@ function ImageryDateControl() {
   )
 }
 
+/** The groups of the imagery picker for the first track; the outlines of the countries load on demand, the list is drawn again once they are there. */
+function useImageryGroups() {
+  const trackBounds = useAppStore((s) => s.tracks[0]?.bounds)
+  const [, setLoaded] = useState(false)
+  useEffect(() => {
+    loadCountryOutlines().then(() => setLoaded(true), () => undefined)
+  }, [])
+  return groupImagerySources(trackBounds ? centroid(trackBounds) : undefined)
+}
+
 /** Headings of the imagery picker (`groupImagerySources`). */
 const IMAGERY_GROUP_LABELS = {
   get photos() { return t('light.map.imageryPhotos') },
@@ -655,8 +666,7 @@ function BasemapChoice() {
   const t = useT()
   const sourceId = useAppStore((s) => s.settings.imagerySourceId)
   const setSetting = useAppStore((s) => s.setSetting)
-  const trackBounds = useAppStore((s) => s.tracks[0]?.bounds)
-  const groups = groupImagerySources(trackBounds ? centroid(trackBounds) : undefined)
+  const groups = useImageryGroups()
   const first = { photos: groups.find((g) => g.kind === 'photos')?.sources[0], maps: groups.find((g) => g.kind === 'maps')?.sources[0] }
   const kind = getImagerySource(sourceId).map ? 'maps' : 'photos'
   return (
@@ -730,7 +740,7 @@ export function MapSettings() {
   const setSetting = useAppStore((s) => s.setSetting)
   const id = useId()
   const terrainId = `${id}-terrain`
-  const trackBounds = useAppStore((s) => s.tracks[0]?.bounds)
+  const imageryGroups = useImageryGroups()
   const imageryId = `${id}-imagery`
   const zoomLabel = ZOOM_OFFSETS.find((o) => o.value === settings.imageryZoomOffset)?.label
   const terrainName = TERRAIN_SOURCES.find((source) => source.id === settings.terrainSourceId)?.name
@@ -750,16 +760,21 @@ export function MapSettings() {
           <Select
             id={imageryId}
             value={settings.imagerySourceId}
-            options={groupImagerySources(trackBounds ? centroid(trackBounds) : undefined).map((group) => ({
+            options={imageryGroups.map((group) => ({
               label: IMAGERY_GROUP_LABELS[group.kind],
               options: group.sources.map((source) => ({ value: source.id, label: source.name })),
             }))}
-            onChange={(source) => setSetting('imagerySourceId', source)}
+            onChange={chooseImagerySource}
           />
           <p className="type-hint">{t('light.map.imageryAuto')}</p>
           {settings.imagerySourceId === 'arcgis-world-imagery' && (
             <p className="type-hint text-(--status-attention)" role="note" data-testid="imagery-esri-caution">
               {t('light.map.imageryEsriCaution')}
+            </p>
+          )}
+          {settings.imagerySourceId === 'eox-s2cloudless' && (
+            <p className="type-hint text-(--status-attention)" role="note" data-testid="imagery-eox-caution">
+              {t('light.map.imageryEoxCaution')}
             </p>
           )}
         </div>

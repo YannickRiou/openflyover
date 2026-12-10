@@ -10,6 +10,8 @@ const messages: Messages['offline'] = {
   'policy.usgs': 'Gemeinfrei (NAIP) in den USA, aber die SPOT-Bilder Alaskas sind nur zur Ansicht freigegeben: private Nutzung, nicht herunterladen.',
   'policy.mapterhorn': 'Offene Daten; Mapterhorn bietet selbst den Download von Gebieten an',
   'policy.aws': 'Öffentliches AWS-Open-Data-Archiv, zum Herunterladen gedacht',
+  'policy.openData': 'Offene Lizenz: Kopieren mit Quellenangabe erlaubt.',
+  'policy.openDataCareful': 'Offene Lizenz: Kopieren mit Quellenangabe erlaubt; keine Regel zu Massendownloads veröffentlicht, private Nutzung, kurzer Korridor.',
   'policy.esri': 'Die Bedingungen von Esri verbieten das Herunterladen der Kartenbilder außerhalb der eigenen Werkzeuge.',
   'policy.opentopomap': 'Persönliche Nutzung: Server von Freiwilligen, Download auf 2.000 Kartenbilder pro Tag begrenzt.',
   'policy.unknown': 'Bedingungen dieser Quelle für die Offline-Nutzung nicht geprüft.',

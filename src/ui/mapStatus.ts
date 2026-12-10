@@ -182,6 +182,13 @@ export const SOURCE_CREDITS: Readonly<Record<string, readonly CreditItem[]>> = {
   'basemap-at': [{ text: 'basemap.at', href: 'https://basemap.at/' }],
   'gsi-photo': [{ text: 'GSI Japan', href: 'https://maps.gsi.go.jp/development/ichiran.html' }],
   'usgs-imagery': [{ text: 'USGS', href: 'https://www.usgs.gov/' }],
+  'eox-s2cloudless': [{ text: 'EOxCloudless', href: 'https://cloudless.eox.at' }, { text: 'Copernicus Sentinel 2016' }],
+  'nrw-dop': [{ text: 'Geobasis NRW', href: 'https://www.govdata.de/dl-de/zero-2-0' }],
+  'bayern-dop': [{ text: 'Bayerische Vermessungsverwaltung', href: 'https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html' }],
+  'pnoa-es': [{ text: 'PNOA © IGN España', href: 'https://creativecommons.org/licenses/by/4.0/deed.es' }],
+  'cuzk-ortofoto': [{ text: '© ČÚZK, 2025', href: 'https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx' }],
+  'pdok-luchtfoto': [{ text: 'Beeldmateriaal Nederland, PDOK', href: 'https://www.pdok.nl/introductie/-/article/pdok-luchtfoto-rgb-open-' }],
+  'lu-ortho': [{ text: 'ACT Luxembourg', href: 'https://data.public.lu/fr/datasets/bd-l-ortho-webservices-wms-et-wmts' }],
   opentopomap: [OSM_CREDIT, { text: '© OpenTopoMap', href: 'https://opentopomap.org/about' }],
 }
 

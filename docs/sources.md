@@ -11,7 +11,14 @@ sources were checked.
 | AWS Terrain Tiles | terrain | `s3.amazonaws.com/elevation-tiles-prod` | "Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM et autres sources ouvertes" |
 | IGN Géoplateforme | orthophotos and Plan IGN in France | `data.geopf.fr/wmts` | "© IGN — Géoplateforme (BD ORTHO, licence ouverte Etalab 2.0)", and variants per layer |
 | swisstopo | orthophotos and national map in Switzerland | `wmts.geo.admin.ch` | "© swisstopo (SWISSIMAGE, OGD)", "© swisstopo (carte nationale, OGD)" |
-| Esri World Imagery | world orthophotos (picked only where no open national source covers the track; see § Esri) | `services.arcgisonline.com` | "Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" |
+| Esri World Imagery | world orthophotos (picked where no open national source covers the track, with a caution in the settings; see § Esri) | `services.arcgisonline.com` | "Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" |
+| EOX Sentinel-2 cloudless 2016 | world satellite photos, 10 m (chosen by hand, for distant views; never picked by the import; see § EOX) | `tiles.maps.eox.at` | "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)" |
+| PNOA (IGN Spain) | aerial photos of Spain | `www.ign.es` | "PNOA © Instituto Geográfico Nacional de España (CC BY 4.0 scne.es)" |
+| ČÚZK | aerial photos of Czechia | `ags.cuzk.gov.cz` | "© ČÚZK, 2025 (Ortofoto ČR, CC BY 4.0)" |
+| PDOK, Beeldmateriaal Nederland | aerial photos of the Netherlands | `service.pdok.nl` | "Luchtfoto: Beeldmateriaal Nederland, PDOK (CC BY 4.0)" |
+| Administration du cadastre et de la topographie | aerial photos of Luxembourg | `wmts.geoportail.lu` | "Administration du cadastre et de la topographie, Luxembourg (CC0)" |
+| Geobasis NRW | aerial photos of North Rhine-Westphalia | `www.wmts.nrw.de` | "Geobasis NRW (DOP, Datenlizenz Deutschland – Zero 2.0)" |
+| Bayerische Vermessungsverwaltung (LDBV) | aerial photos of Bavaria | `wmtsod1.bayernwolke.de` | "© Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das BKG" |
 | basemap.at | aerial photos of Austria (orthophoto 30 cm) | `mapsneu.wien.gv.at` | "Datenquelle: basemap.at" |
 | GSI Japan | aerial photos of Japan | `cyberjapandata.gsi.go.jp` | "Source: GSI Japan (Geospatial Information Authority of Japan), GSI Tiles" |
 | USGS The National Map | aerial photos of the United States | `basemap.nationalmap.gov` | "USDA, USGS The National Map: Orthoimagery" |
@@ -94,7 +101,14 @@ data is the user's own, kept on their device and shown only to them, as with a G
 | basemap.at | CC BY 4.0 (Open Government Data Österreich) | free for private and commercial use; credit "Datenquelle: basemap.at" with `basemap.at` linked to https://basemap.at/ |
 | GSI Japan | Public Data License 1.0 (compatible with CC BY 4.0) | credit GSI with a link to the tile list; say so when the tiles are edited; the seamless photo is a compilation (Landsat, GRUS pieces: the GRUS credit is only needed around Okinotorishima, outside the catalogue box) |
 | USGS The National Map | public domain (USGS-authored data; the NAIP photos are USDA) | credit "USDA, USGS The National Map"; the 10 m SPOT imagery of Alaska is **viewable only** (its licence forbids downloading it from The National Map) |
-| Esri | Esri terms (ArcGIS Online terms of use) | "Powered by Esri" and the data credits are mandatory; **no offline copy** (tiles cannot be harvested outside Esri Content Packages); keyless use in a distributed application is not covered by what Esri publishes: the owner nevertheless made it the **default outside France and Switzerland** on 15 October 2026 (§ Esri) |
+| EOX Sentinel-2 cloudless **2016** | CC BY 4.0 (the 2018–2025 layers are CC BY-NC-SA and are not used) | the FAQ allows commercial apps on the 2016 endpoint "provided traffic is reasonable", no uptime guarantee; § EOX |
+| PNOA (IGN Spain) | CC BY 4.0 scne.es | "No se aplican condiciones de acceso y uso"; credit "PNOA … CC-BY 4.0 scne.es"; § PNOA |
+| ČÚZK | CC BY 4.0 | free of charge; the viewing services must credit "ČÚZK, [year]"; § ČÚZK |
+| PDOK, Beeldmateriaal Nederland | CC BY 4.0 | free "voor alle toepassingen"; Beeldmateriaal asks to refer to beeldmateriaal.nl; § PDOK |
+| Luxembourg (ACT) | CC0 (the service says "CC0 ou CC-BY selon la couche") | credit given anyway; § Luxembourg |
+| Geobasis NRW | Datenlizenz Deutschland – Zero 2.0 | "Jede Nutzung ist ohne Einschränkungen oder Bedingungen zulässig"; § NRW |
+| Bavaria (LDBV) | CC BY 4.0 | commercial use and apps allowed, credit wording required; § Bavaria |
+| Esri | Esri terms (ArcGIS Online terms of use) | "Powered by Esri" and the data credits are mandatory; **no offline copy** (tiles cannot be harvested outside Esri Content Packages); keyless use in a distributed application is not covered by what Esri publishes: it was the default outside France and Switzerland from 15 October to 10 December 2026, and is now only a manual choice with a caution (§ Esri) |
 | OpenTopoMap | CC BY-SA | volunteer-run server: moderate use; a video made with this base map must stay under the same license |
 | Open-Meteo | CC BY 4.0 | free **non-commercial** API, 10,000 requests per day max |
 | OpenStreetMap | ODbL | public Overpass server: moderate use |
@@ -110,6 +124,9 @@ OpenFlyover is a personal, non-commercial project: all sources can go into an of
 | basemap.at | yes, 20,000 tiles per day | CC BY 4.0; the site offers offline products itself and points to downloaders, the infrastructure is shared: stay reasonable |
 | GSI Japan | yes, personal use, 10,000 tiles / day | Public Data License 1.0 allows copying with credit; no rule on bulk downloads is published ([terms](https://www.gsi.go.jp/ENGLISH/page_e30286.html)): keep the corridor short |
 | USGS The National Map | yes, personal use, 10,000 tiles / day | public domain for the NAIP photos; the 10 m Alaska imagery is viewable only: avoid packing Alaska |
+| EOX Sentinel-2 cloudless 2016 | yes, personal use, 5,000 tiles / day | CC BY 4.0; the FAQ says "cache tiles on your own CDN or device" but also "spread out your requests rather than sending large batches all at once", no numeric limit: low cap |
+| PNOA, Geobasis NRW, Luxembourg | yes, 20,000 tiles per day | the providers state that no condition of use applies (PNOA "No se aplican condiciones de acceso y uso", NRW "ohne Einschränkungen oder Bedingungen", CC0) |
+| Bavaria (LDBV), ČÚZK, PDOK | yes, personal use, 10,000 tiles / day | open licences allow copying; their terms say nothing about bulk downloads (PDOK's data portal: "voor het downloaden van grotere hoeveelheden data"): kept low, said in the panel |
 | Esri World Imagery | **no**: the imagery stays online, the pack holds the terrain only | basemap tiles may only be taken offline with Esri Content Packages and Esri software; systematic harvesting is prohibited ([terms summary](https://downloads2.esri.com/arcgisonline/docs/tou_summary.pdf)) |
 | OpenTopoMap | yes, personal use, 2,000 tiles / day | volunteer-run server that asks to avoid bulk downloads ([about](https://opentopomap.org/about)) |
 
@@ -134,7 +151,7 @@ points rounded to 1 km with their dates for the weather, the rectangle around th
 
 Verification date: **2026-10-05** (independent review the same day: extra probes at the borders, § "Border probes");
 dated topographic maps and orthophotos added on **2026-10-07** (§ "Old maps and photos"; the dated orthophotos were removed on
-**2026-10-15**); basemap.at, GSI and USGS added on **2026-10-15**, as hand-picked sources only (never chosen automatically). Tools: `curl.exe` with the header `Origin: http://127.0.0.1:5173`
+**2026-10-15**); basemap.at, GSI and USGS added on **2026-10-15**; on **2026-12-10** EOX Sentinel-2 cloudless 2016, PNOA, ČÚZK, PDOK, Luxembourg, NRW and Bavaria were added, and every national source (with these three) is picked by the country of the track (§ Outlines). Tools: `curl.exe` with the header `Origin: http://127.0.0.1:5173`
 (status, `content-type`, `access-control-allow-origin`), reading of image headers (IHDR / SOF / VP8L)
 and minimal PNG decoding in Node (zlib) for the Terrarium check, providers' GetCapabilities documents.
 `src/terrain/sources.ts` is the only source of truth for the code; this document justifies it.
@@ -152,6 +169,13 @@ Zermatt (7.75, 46.02) → z12 = 2136/1456, z20 = 546861/372959; New York (−74.
 | `ign-ortho` | `https://data.geopf.fr/wmts?…LAYER=ORTHOIMAGERY.ORTHOPHOTOS&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg` | 0–19 (`PM_0_19`) | 256 px | JPEG | `*` | Metropolitan France + Corsica (box −5.6/41.2 → 10.0/51.3, **over-approximation**: the border strip inside the box returns a white 200 tile or a 404); z ≤ 12 available everywhere (low-resolution worldwide mosaic) | Etalab Open Licence 2.0 (BD ORTHO), terms of use `cartes.gouv.fr/cgu`, `Fees: none` | `© IGN — Géoplateforme (BD ORTHO)` |
 | `swisstopo` | `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg` | 0–20 (`3857_20`) | 256 px | JPEG | `*` | box 5.140242/45.398181 → 11.47757/48.230651 (WGS84BoundingBox from the GetCapabilities); real tiles up to z20 over the whole box, but **much lower resolution outside Switzerland/Liechtenstein** | swisstopo OGD, free of charge, "fair use" (~20,000 users/day) | `© swisstopo` |
 | `arcgis-world-imagery` | `https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}` | 0–19 (the service declares 24 LODs, z0–23; above 19, a 200 placeholder is returned where there is no imagery) | 256 px | JPEG | `*` | worldwide | Esri Master Agreement; see § Esri | `Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community` (service `copyrightText` field) |
+| `eox-s2cloudless` | `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg` | 0–14 (10 m data; z15–18 upsampled, z19 → 404) | 256 px | JPEG | origin echoed | worldwide | CC BY 4.0 (2016) | `EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)` |
+| `pnoa-es` | `https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}&format=image/jpeg` | 0–19 (z20 served, upsampled; z21 → 400) | 256 px | JPEG | `*` | Spain (outline); outside: flat grey 200 tile | CC BY 4.0 scne.es | `PNOA © Instituto Geográfico Nacional de España (CC BY 4.0 scne.es)` |
+| `cuzk-ortofoto` | `https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}` | 0–20 (z21 → 404) | 256 px | JPEG (PNG with transparency at low levels) | origin echoed | Czechia (outline); outside: 404, or a transparent PNG at z12 | CC BY 4.0 | `© ČÚZK, 2025 (Ortofoto ČR, CC BY 4.0)` |
+| `pdok-luchtfoto` | `https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg` | 0–20 (z21 served, native 8 cm; z22 → 400) | 256 px | JPEG | `*` | Netherlands (outline); outside: flat 1.6 kB JPEG (200) | CC BY 4.0 | `Luchtfoto: Beeldmateriaal Nederland, PDOK (CC BY 4.0)` |
+| `lu-ortho` | `https://wmts.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg` | 0–19 (z21 served, z22 → 400) | 256 px | JPEG | `*` | Luxembourg (outline); outside: transparent PNG (200) | CC0 | `Administration du cadastre et de la topographie, Luxembourg (CC0)` |
+| `nrw-dop` | `https://www.wmts.nrw.de/geobasis/wmts_nw_dop/tiles/nw_dop/EPSG_3857_16/{z-5}/{x}/{y}` | 5–20 (z21 served, z22 → 400) | 256 px | JPEG, PNG with transparency at low levels and outside the Land | origin echoed | North Rhine-Westphalia (outline); outside: transparent PNG (200) | Datenlizenz Deutschland – Zero 2.0 | `Geobasis NRW (DOP, Datenlizenz Deutschland – Zero 2.0)` |
+| `bayern-dop` | `https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}` | 0–19 (z20 → 400) | 256 px | JPEG from z18, PNG below (served as image/jpeg) | `*` | Bavaria (outline); outside: transparent PNG (200) | CC BY 4.0 | `© Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das BKG` |
 | `basemap-at` | `https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg` | 1–19 (z0 and z20 → 404) | 256 px | JPEG | `*` | Austria (box 9.5–17.2°E, 46.35–49.02°N; the border strips answer too, Italy and France 404) | CC BY 4.0 | `Datenquelle: basemap.at` |
 | `gsi-photo` | `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg` | 2–18 (z0, z1, z19 → 404; GSI documents z14–18 as the photo, coarser levels are a mosaic) | 256 px | JPEG | `*` | Japan (404 outside, no blank tile) | Public Data License 1.0 | `Source: GSI Japan (Geospatial Information Authority of Japan), GSI Tiles` |
 | `usgs-imagery` | `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}` | 0–16 (z17 → 404) | 256 px | JPEG (PNG at some low levels) | `*` | the States, Alaska (10 m SPOT), Hawaii, Puerto Rico; Canada answers with a near-blank 200 tile | public domain | `USDA, USGS The National Map: Orthoimagery` |
@@ -258,6 +282,8 @@ All sources respond with a CORS header for the origin `http://127.0.0.1:5173`: *
     Nothing found grants keyless use to this application. Decision (the owner, 10 December 2026): **IGN is the default**, the first
     track picks the open photos of its country (`defaultImageryFor`, `sources.ts`), Esri stays only where no open source covers the
     track, with a caution under the picker (`light.map.imageryEsriCaution`), until an open worldwide source replaces it.
+    Follow-up (10 December 2026): more national sources are picked by country (§ Outlines). Sentinel-2 cloudless 2016 by EOX (§ EOX)
+    joins the list as a manual choice for distant views; it is never picked by the import, which keeps Esri with its caution.
 
 ### basemap.at, GSI Japan and USGS (imagery, added 2026-10-15)
 
@@ -277,10 +303,115 @@ All sources respond with a CORS header for the origin `http://127.0.0.1:5173`: *
   Public domain ([USGS policy](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits): credit "U.S. Geological Survey"); the 10 m
   Alaska imagery is viewable only. Real tiles stop at z16 (z17 and above → 404). Canada (Banff z12): a 2.4 kB near-blank 200 tile.
 
-### EOX Sentinel-2 cloudless (removed)
+### EOX Sentinel-2 cloudless 2016 (imagery, restored 2026-12-10, chosen by hand)
 
-Removed from the catalogue on 15 October 2026 (the images were judged not good-looking enough; CC BY-NC-SA 4.0 and no offline
-alternative worldwide were further drawbacks). A saved project that used it opens with Esri World Imagery.
+Removed on 15 October 2026 (the 2025 layer, CC BY-NC-SA 4.0, images judged not good-looking enough), restored on 10 December 2026 as the
+**2016 layer** (`s2cloudless_3857`). The owner judged it too blurry up close (10 m per pixel) to be the automatic photos of a film, and pretty from afar: it stays in the list, **never picked by the import** (the world fallback is Esri), and a hint under the picker says to keep it for distant views and that the camera switches to « Satellite » when it is chosen (`light.map.imageryEoxCaution`, `chooseImagerySource`).
+
+- Licence page, read on 10 December 2026 ([cloudless.eox.at/license-non-commercial](https://cloudless.eox.at/license-non-commercial)): "For the year 2016,
+  EOxCloudless is licensed under the Creative Commons Attribution 4.0 International License." and "For the years 2018 to 2025, EOxCloudless WM(T)S
+  layers is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License." Only the 2016 layer is used. The
+  capabilities also list a 2017 layer (`s2cloudless-2017_3857`) under CC BY 4.0, which the licence page does not mention: left out.
+  Attribution for 2016: "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)"
+  (the URL and the name are links on their page).
+- FAQ, read the same day ([cloudless.eox.at/documentation/faq](https://cloudless.eox.at/documentation/faq)): "Commercial apps may access the free 2016 endpoint
+  under CC BY 4.0, provided traffic is reasonable." / "Please bear in mind that this service offers no uptime guarantee, rate assurance, or SLA." /
+  "We do not publish any specific numeric limits," "our servers will automatically slow down or temporarily block sudden traffic spikes." / "To keep your
+  app running smoothly on our free endpoints, cache tiles on your own CDN or device," "and spread out your requests rather than sending large batches
+  all at once." The 2018+ endpoints: "Using the public WMS/WMTS endpoints for commercial production apps is strictly prohibited."
+- Checked with `curl` (generic User-Agent, `Origin: https://example.org`): `…/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg` (row before column; Mont Blanc z12
+  2126/1459 is a glacier; 3 × 3 stitches at z9 (Barcelona: the Catalan coast, the sea to the south-east) and z14 (the Rhine at Königswinter) are seamless). HTTP/2, CORS echoes the origin. 256 px JPEG, z0–z18 answer 200
+  (20 kB at z12, 6 kB at z14, 1.7 kB at z16: the 10 m data stops at z14, the finer levels are the same pixels upsampled), z19 and a tile out of range → 404 with a
+  transparent PNG. The catalogue caps at **z14**: finer requests would only cost the provider bandwidth.
+- **Request rate**: `maxRequests: 3` (HTTP/2, but the terms ask for traffic "spread out"). A tile answered in 0.18 s here, so at most about 16 tiles per second, 10 kB
+  each, while the browser would otherwise open about 100 streams. At z14 a corridor needs few tiles: the offline planner counts 229 (10 km, 2 km corridor), 364
+  (30 km, 5 km) and 791 (60 km, 10 km) imagery tiles, against 3,245 to 37,199 for IGN at z18 (`planOfflineTiles`, Chamonix, 2026-12-10). An export is
+  therefore about a hundred times lighter than the ~25,000 tiles of an IGN film, and takes under a minute of requests at the cap; nothing is sharded, no extra connection.
+  EOX can honestly serve this use, with no promise of availability.
+- Offline: allowed for personal use, 5,000 tiles per day (`offline/policy.ts`).
+
+### PNOA — IGN Spain (imagery, added 2026-12-10)
+
+- Layer `OI.OrthoimageCoverage` of `https://www.ign.es/wmts/pnoa-ma` ("Ortoimágenes de España (satélite Sentinel2 y ortofotos del PNOA máxima actualidad…)": the PNOA
+  orthophotos (25–50 cm) from about 1:70,000, Sentinel-2 10 m below). GetCapabilities, read on 10 December 2026: `Fees: No se aplican condiciones`,
+  `AccessConstraints: CC BY 4.0 scne.es`. Metadata record ([IDEE, PNOA 2025](https://www.idee.es/csw-codsi-idee/srv/api/records/spaignPNOA2025?language=eng)):
+  "PNOA 2025 CC-BY 4.0 scne.es", "No se aplican condiciones de acceso y uso.", "Sin limitaciones al acceso público.". CNIG download page ([detalleArchivo?sec=11368953](https://centrodedescargas.cnig.es/CentroDescargas/detalleArchivo?sec=11368953)):
+  "Licencia y reconocimiento", "compatible con CC-BY 4.0", "Esta licencia obliga a reconocer y mencionar el origen y la propiedad.". The formulas of credit are a selector (one per year)
+  on that page; the catalogue credits "PNOA © Instituto Geográfico Nacional de España (CC BY 4.0 scne.es)": the exact year formula ("PNOA 2025 CC-BY 4.0 scne.es") is not fixed for a
+  mosaic of several years, **not verified**.
+- Tiles: `TileRow` before `TileCol`, TileMatrixSet `GoogleMapsCompatible`, JPEG 256 px, HTTP/2, CORS `*`. Aneto z12–z20 200 (z21 → 400 "Unknown TILEMATRIX"); the
+  Barceloneta 3 × 3 stitch at z16 is seamless with the sea to the south-east. z19 is the native level (about 25 cm), z20 is upsampled: capped at z19. Outside Spain
+  the server answers 200 with a flat grey JPEG (928 B at Chamonix z16), hence the outline.
+
+### Geobasis NRW (imagery, added 2026-12-10)
+
+- `https://www.wmts.nrw.de/geobasis/wmts_nw_dop/1.0.0/WMTSCapabilities.xml`, layer `nw_dop`, read on 10 December 2026: "Die Geobasisdaten des amtlichen Vermessungswesens werden als
+  öffentliche Aufgabe gem. VermKatG NRW und gebührenfrei nach Open Data-Prinzipien über online-Verfahren bereitgestellt. Nutzungsbedingungen: Es gelten die durch den
+  IT-Planungsrat im Datenportal für Deutschland (GovData) veröffentlichten einheitlichen Lizenzbedingungen „Datenlizenz Deutschland – Zero“
+  (https://www.govdata.de/dl-de/zero-2-0). Jede Nutzung ist ohne Einschränkungen oder Bedingungen zulässig." `AccessConstraints: NONE`.
+  No credit is required; the catalogue shows "Geobasis NRW (DOP, Datenlizenz Deutschland – Zero 2.0)" anyway.
+- TileMatrixSet `EPSG_3857_16`: matrix ids "00"…"16" = z5…z21, `{matrix}/{col}/{row}` = `{z-5}/{x}/{y}` ("9" and "09" are the same, so the template has no zero padding;
+  `buildTileUrl` expands `{z-5}`). Drachenfels z17 3 × 3 stitch: the castle and the rack railway, seamless. JPEG when opaque, PNG when not (RGBA at z5–z10; 854 B, fully transparent,
+  outside NRW); z21 served, z22 → 400; the 10 cm photos are native at z20. **HTTP/1.1 only**: `maxRequests: 6`. A tile at the edge of the Land is half transparent.
+
+### Bavaria — LDBV (imagery, added 2026-12-10)
+
+- WMTS "Geobasisdaten Bayern" (`https://geoservices.bayern.de/od/wmts/geobasis/v1/1.0.0/WMTSCapabilities.xml`, layer `by_dop`, "Luftbild Bayern": the DOP 20 cm orthophotos, Sentinel-2 at the
+  smallest scales; `Fees: kostenfrei`; the capabilities list `wmtsod1` to `wmtsod4`, only the first is used). Terms of use of the open geodata, read on 10 December 2026
+  ([nutzungsbedingungen.html](https://www.geodaten.bayern.de/odd/m/3/html/nutzungsbedingungen.html)): "Die kostenfreien Geodatensätze und -dienste der Bayerischen Vermessungsverwaltung stehen unter nachfolgender
+  Lizenz", "Creative Commons Namensnennung 4.0 International (CC BY 4.0)", "Eine Anfrage oder der Abschluss einer Nutzungsvereinbarung zur Nutzung dieser Daten ist nicht erforderlich."
+  Usage notes of the WMTS ([WMTS_Nutzungshinweise.pdf](https://geodaten.bayern.de/odd/m/3/pdf/WMTS_Nutzungshinweise.pdf), 27.10.2023): "Der Dienst darf für die kommerzielle und nicht kommerzielle
+  Nutzung verwendet werden. Er kann z. B. in Apps und Internetanwendungen eingebunden werden." and the credit of the layer "Luftbilder Bayern": "© Datenquellen: Bayerische Vermessungsverwaltung,
+  Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG)" ("Bei jeder Bildschirmdarstellung ist eine Quellenangabe anzugeben").
+  No volume rule is published.
+- TileMatrixSet `smerc` = `{z}/{x}/{y}`. Zugspitze z17 3 × 3 stitch: the summit station, seamless; the left of the stitch (Austria) is transparent. The server labels every tile
+  `image/jpeg`, but z≤17 tiles are PNG (up to 123 kB; transparent outside the Land, 736 B) and z18–z19 JPEG (9–11 kB); z20 → 400. HTTP/2, CORS `*`.
+
+### ČÚZK (imagery, added 2026-12-10)
+
+- ArcGIS cache `ORTOFOTO_WM` (`https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer`, `copyrightText: "© ČÚZK"`, EPSG:3857, z0–z23 advertised). Terms of ČÚZK
+  ([Podmínky poskytování prostorových dat](https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx), last updated
+  30.06.2023 on the page, read 10 December 2026): ČÚZK provides the open data "bezúplatně na základě licence Creative Commons CC-BY 4.0"; printouts and "prohlížecí služby nad těmito daty" must
+  show the source "ČÚZK, [rok]" (the year tied to the currency of the data). The page does not mention WMTS, limits nor bulk download. The Geoportál record of the Ortofoto ČR
+  ([metadata](https://geoportal.cuzk.cz/(S(o4jdikd2k4uygy51zczfhdu0))/Default.aspx?lng=CZ&mode=TextMeta&side=ortofoto&metadataID=CZ-CUZK-ORTOFOTO-R&mapid=83&menu=231), revised 2026-09-14): "Licence Creative Commons CC BY 4.0",
+  "Bez poplatků", "Služba WMTS" and "Služba WMS" for viewing. The credit year is that of the product, "Poslední aktualizace produktu: 2025-12-31": the catalogue shows "© ČÚZK, 2025" and
+  must follow it (not checked tile by tile).
+- `tile/{z}/{y}/{x}`, HTTP/1.1 only (`maxRequests: 6`), origin echoed. Sněžka z8–z20 200 (JPEG; PNG with alpha at z8), z21 → 404; z18 3 × 3 stitch: the summit buildings, the Polish side transparent.
+  Outside the country 404 (Chamonix, Vienna), except a transparent 873 B PNG at z12 (Dresden).
+
+### PDOK — Luchtfoto, Beeldmateriaal Nederland (imagery, added 2026-12-10)
+
+- WMTS `https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0`, layer `Actueel_orthoHR` ("Luchtfoto Actueel Ortho 8cm RGB", `Fees: none`, `AccessConstraints: none`). Dataset page
+  ([PDOK Luchtfoto RGB (Open)](https://www.pdok.nl/introductie/-/article/pdok-luchtfoto-rgb-open-), read on 10 December 2026): "Deze luchtfotoservices zijn voor iedereen kosteloos en vrij beschikbaar voor alle
+  toepassingen, onder een CC-BY licentie". Beeldmateriaal Nederland ([dataroom](https://www.beeldmateriaal.nl/dataroom)): "De beelden worden beschikbaar gesteld met een CC BY 4.0 licentie.", "Wel vragen wij voor publicaties te
+  refereren aan beeldmateriaal.nl."; "Voor het downloaden van grotere hoeveelheden data kunt u gebruik maken van het dataportaal." No limit is stated for the web services.
+- `EPSG:3857/{z}/{x}/{y}.jpeg`, HTTP/1.1 only (`maxRequests: 6`), CORS `*`. Vaals z10–z21 200, z22 → 400; a 3 × 3 stitch at z17 shows a village and woods, seamless. Outside the country: a 1.6 kB flat JPEG (200).
+  Native 8 cm = z21; capped at z20 (18 cm) to spare the server four times the tiles.
+
+### Luxembourg — ACT geoportail (imagery, added 2026-12-10)
+
+- `https://wmts.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg` (layer `ortho_latest`, "Dernières Photographies aériennes orthorectifiées"). GetCapabilities, read 10 December 2026:
+  "Toutes les données publiées à travers ce service sont licencées sous CC0 ou CC-BY selon la couche", `Fees: none`. The orthophoto datasets of the Administration du cadastre et de la topographie
+  ([data.public.lu](https://data.public.lu/fr/datasets/bd-l-ortho-webservices-wms-et-wmts)) state "Creative Commons Zero (CC0)" and "Ces images aériennes sont mis à disposition à travers des services web WMS et WMTS."
+  The licence of the `ortho_latest` layer itself is not spelled out: the credit is given as for CC BY, which satisfies both.
+- HTTP/2, CORS `*`; 6.2°E 49.8°N z10–z21 200 (z22 → 400), a z17 3 × 3 stitch shows a campsite and fields, seamless; outside the country a transparent 854 B PNG. Capped at z19 (about 20 cm).
+
+### Outlines (countries picked automatically, 2026-12-10)
+
+A source's `coverage` box over-approximates (each of the sources above answers blank, flat or transparent tiles past its border), so a source is picked only when the centre of the first track lies
+inside its **outline**, `src/geo/countryOutlines.ts` (by source id; the box stays the first filter of the picker). Method, the same as for the first outlines: rings of [lon, lat] from Natural Earth
+(public domain; countries at 1:50m, North Rhine-Westphalia and Bavaria from the 1:10m admin-1 layer, as the 1:50m one has no German Länder), exterior rings only, rings under about 20 km² dropped (150 km² for Japan,
+300 km² for the United States), simplified with the Douglas-Peucker algorithm (`shapely`, topology kept) to 0.015° (about 1.5 km), 0.018° for Spain, 0.03° for Japan, 0.04° for the United States, rounded to 0.001°, and
+1.5 km of margin when testing (`insideOutline`). Spain has its mainland, the Balearics and the Canaries; the Netherlands the European part; the United States the 48 States, Hawaii and Puerto Rico, **not Alaska**:
+its 10 m imagery is viewable only (§ USGS), so an Alaskan track gets Esri World Imagery. Regions (NRW, Bavaria) come before countries when both apply, as in the catalogue order. Size: 2,326 points,
+44 kB raw, 16 kB gzip, in a chunk loaded after the first import (it would take the first screen over its 600 kB budget): the first screen goes from 598.3 to 597.5 kB gzip, France and Switzerland included in the chunk.
+
+### Sources not added (2026-12-10)
+
+| Source | What was read | Why not |
+|---|---|---|
+| Maa- ja Ruumiamet (Estonia), TMS `tiles.maaamet.ee/tm/tms/1.0.0/foto@GMC/{z}/{x}/{-y}.jpg` | the [terms of the map services](https://geoportaal.maaruum.ee/est/teenused/wms-wfs-wcs-teenused/maa-ja-ruumiameti-kaarditeenuste-kasutustingimused-p24.html) (last changed 16.06.2026): "Teenused on tasuta, igaühele, kasutamiseks eesmärkidel, mis on kooskõlas seaduste ja heade tavadega.", credit example "Maa- ja Ruumiameti ortofoto [kuupäev]", "Teenustest kaardipiltide puhverdamine (massiline allalaadimine) ei ole soovitav", "sulgeme ligipääsu IP aadressidele, millelt esitatavate päringute hulk ja intensiivsus häirib teisi kasutajaid" | the credit asks for the **date** of the orthophoto, which differs by area and which no tile gives; the terms can change at any time and the service closes access by IP address under load, which an export could trigger. Tiles work (z10–z18 200, z19 404, outside Estonia a 116 B PNG). Not added: to decide with the owner |
+| Poland, Geoportal ORTOFOTOMAPA WMTS (`mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution`) | no official terms page for the service could be read; a GUGiK notice only says that the orthophoto files can be downloaded free of charge for general use | licence of the **service** not confirmed at the source |
 
 ## Request log (2026-10-05, Origin http://127.0.0.1:5173)
 
@@ -433,19 +564,19 @@ Visual check (headless Chromium, sample track Les Houches → Les Contamines): `
 1. **Mapterhorn 404 = leaf**: the real max zoom varies from 12 to 17 depending on the region. The engine must treat a 404 on a DEM tile
    as "no refinement possible" (keep the parent displayed), not as an error to retry or a blocking "failed" tile.
 2. **Esri placeholder**: beyond z19, Esri returns 200 with a "no data" image; do not exceed the catalog `maxZoom`.
-3. **Removed sources**: EOX Sentinel-2 cloudless (CC BY-NC-SA 4.0) and the dated IGN photos were removed on 15 October 2026.
-4. **Esri**: never in an offline pack; credit "Powered by Esri" + data credits everywhere the credits are shown; the default outside France and Switzerland since 15 October 2026 (§ Esri).
+3. **Removed sources**: the dated IGN photos were removed on 15 October 2026; EOX Sentinel-2 cloudless (then the 2025 layer, CC BY-NC-SA 4.0) too, and is back since 10 December 2026 as the 2016 layer (CC BY 4.0), same id, as a manual choice (§ EOX).
+4. **Esri**: never in an offline pack; credit "Powered by Esri" + data credits everywhere the credits are shown; picked only where no open national source covers the track (§ Esri).
 5. **swisstopo**: the coverage box includes a wide strip outside Switzerland where tiles exist up to z20 but are much blurrier;
    at Chamonix the imagery exists but is less detailed than BD ORTHO.
 6. **IGN outside metropolitan France**: the overseas territories (DROM-COM) are not covered by the single `coverage` box; multi-box coverage would require a change to `TileSourceBase` (frozen types).
 7. **The IGN box over-approximates France**: `sourceCovers(ign, …)` returns `true` for Courmayeur, Champex, Geneva, Basel or Zermatt, whereas
    the server returns a white tile (200) or a 404 there: a cross-border track (full Tour du Mont-Blanc, Genevois, Swiss Jura, Basel) chosen
    with IGN shows the coarser z12 picture there (`imagery.ts` replaces the white tile; blurry, not white), a 404 is still a gray patch. Since
-   2026-10-27 no source is picked automatically (Esri World Imagery stays the default everywhere): IGN is only ever chosen by hand.
+   2026-12-10 the first track picks the source whose **outline** (not its box) contains its centre (§ Outlines).
 8. `sourceCovers(source, bounds | point)` (exported from `sources.ts`) lets the UI propose by default the most detailed imagery source
    that fully covers the track; `true` means "worth trying", `false` "pointless".
-9. **No source is chosen automatically** (since 2026-10-27; IGN and swisstopo were before): the default, Esri World Imagery, stays
-   until the user picks another one.
+9. **The first track picks the photos of its country** (since 2026-12-10, `defaultImageryFor`): the national or regional source whose outline
+   contains the centre of the track (regions before countries), else Esri World Imagery (never EOX); a source chosen by the user is kept.
 10. **`minZoom` > 0** (no source has one since the dated orthophotos were removed; `imagery.ts` still handles it): coarser terrain tiles stay gray (documented behavior of `imagery.ts`), invisible in practice during a flyover.
 11. **OpenTopoMap**: volunteer-run server; no bulk downloading. Offline packs allow it for personal use only, with a warning and a cap of 2,000 tiles per day (`src/offline/policy.ts`).
 12. **CC BY-SA (OpenTopoMap)**: a video exported with this basemap must carry the attribution and may be considered an adaptation (share-alike): to be flagged at export.

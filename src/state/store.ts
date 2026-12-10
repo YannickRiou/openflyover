@@ -21,7 +21,7 @@ import { DEFAULT_MARKER, DEFAULT_TRACK_RIBBON, DEFAULT_TRACK_STYLE, DEFAULT_TRAC
 import type { MarkerSettings, TrackRibbonSettings, TrackStyle, TrackTailSettings } from '../scene/markerSettings'
 import type { TrackColorBy } from '../flyover/trackColor'
 import { centroid } from '../geo/lonLat'
-import { defaultImageryFor } from '../terrain/sources'
+import { defaultImageryFor, loadCountryOutlines } from '../terrain/sources'
 import type { FileTarget } from '../platform/platform'
 import { DEFAULT_LANDMARK_SETTINGS } from '../osm/landmarks'
 import { DEFAULT_LABELS } from '../scene/labelModel'
@@ -311,10 +311,20 @@ export const useAppStore = create<AppState>()((set, get) => ({
     const bounds = unionBounds(tracks)!
     const frameOrigin = state.frameOrigin ?? computeFrameOrigin(bounds)
 
-    // the first track sets the photos of its country, unless a source was already chosen
-    const untouched = state.tracks.length === 0 && state.settings.imagerySourceId === DEFAULT_SETTINGS.imagerySourceId
-    const settings = untouched ? { ...state.settings, imagerySourceId: defaultImageryFor(centroid(bounds)) } : state.settings
-    set({ tracks, bounds, frameOrigin, settings, fitRequest: state.fitRequest + 1 })
+    set({ tracks, bounds, frameOrigin, fitRequest: state.fitRequest + 1 })
+
+    // the first track sets the photos of its country, unless a source was already chosen; the outlines of the countries load on
+    // demand (`loadCountryOutlines`), the default source (IGN) shows meanwhile
+    if (state.tracks.length === 0 && state.settings.imagerySourceId === DEFAULT_SETTINGS.imagerySourceId) {
+      const at = centroid(bounds)
+      void loadCountryOutlines()
+        .then(() => {
+          const now = get().settings
+          const picked = defaultImageryFor(at)
+          if (now.imagerySourceId === DEFAULT_SETTINGS.imagerySourceId && picked !== now.imagerySourceId) set({ settings: { ...now, imagerySourceId: picked } })
+        })
+        .catch(() => undefined) // the chunk did not load (offline): the default stays
+    }
   },
 
   removeTrack(id) {

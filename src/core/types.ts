@@ -192,8 +192,6 @@ export interface ImagerySource extends TileSourceBase {
   fallback?: ImagerySource
   /** a drawn map (topographic), not photos: listed apart in the picker */
   map?: true
-  /** where the source really has data, finer than `coverage` (rings of [lon, lat]; the picker's grouping only) */
-  outline?: readonly (readonly (readonly [number, number])[])[]
 }
 
 /** Decoded elevation tile. Row-major, row 0 = north edge, metres (NaN = nodata). */

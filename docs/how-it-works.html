@@ -507,7 +507,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <article class="term">
         <h4>Elevation tiles and imagery tiles</h4>
         <p>Elevation tiles look like strange colored images, but each pixel's color encodes a height. With the "Terrarium" encoding, height in meters = red × 256 + green + blue / 256 − 32,768. Imagery tiles are ordinary pictures: aerial photos (orthophotos, corrected to line up with the map), satellite images or topographic maps.</p>
-        <p class="here"><b>Here:</b> heights come from Mapterhorn (default) or AWS Terrain Tiles and are decoded in <code>src/terrain/dem.ts</code>. Photos come from IGN in France, swisstopo in Switzerland, Esri elsewhere.</p>
+        <p class="here"><b>Here:</b> heights come from Mapterhorn (default) or AWS Terrain Tiles and are decoded in <code>src/terrain/dem.ts</code>. Photos come from the open aerial photos of the track's country (IGN in France, swisstopo in Switzerland, and a dozen others), Esri elsewhere.</p>
       </article>
       <article class="term">
         <h4>GPX and FIT files</h4>
@@ -829,7 +829,7 @@ footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 16
       <span class="who">src/ui/importFlow.ts → src/import/index.ts (importFile) → src/import/gpx.ts (parseGpx)</span></span></li>
     <li><span><strong>A track is built.</strong> Its distance, elevation gain and loss (heights smoothed, 3 m threshold against GPS noise), duration and bounding box are computed, and a color is chosen that stays readable on aerial photos.
       <span class="who">src/import/stats.ts (buildTrack) · src/import/index.ts (assignColors)</span></span></li>
-    <li><span><strong>The store takes it.</strong> The track joins the list. The store computes the box around all tracks and the origin of the local frame. The imagery stays the default Esri World Imagery (or the source you chose), wherever the track is. A message announces the import.
+    <li><span><strong>The store takes it.</strong> The track joins the list. The store computes the box around all tracks and the origin of the local frame. The imagery becomes the open photos of the country of the track, else Esri World Imagery (unless you chose a source). A message announces the import.
       <span class="who">src/state/store.ts (addTracks) · src/ui/toast.ts</span></span></li>
     <li><span><strong>The terrain loads.</strong> The scene creates a terrain engine over the track's box widened by 25 km. It downloads elevation and photo tiles, coarse ones first, then finer ones near the camera. The camera frames the whole track.
       <span class="who">src/scene/TerrainLayer.tsx → src/terrain/engine.ts · src/scene/CameraRig.tsx</span></span></li>
@@ -1144,7 +1144,9 @@ npm run tauri:build   # desktop app and its installers, in src-tauri/target/rele
         <tr><td>AWS Terrain Tiles</td><td>terrain heights</td><td>open data, public archive</td></tr>
         <tr><td>IGN Géoplateforme</td><td>aerial photos and Plan IGN in France</td><td>Licence Ouverte Etalab 2.0</td></tr>
         <tr><td>swisstopo</td><td>aerial photos and national map in Switzerland</td><td>open data (OGD), reasonable use</td></tr>
-        <tr><td>Esri World Imagery</td><td>world aerial photos (default outside France and Switzerland)</td><td>Esri terms: « Powered by Esri », never offline; keyless use of the legacy host is not covered by Esri</td></tr>
+        <tr><td>EOX Sentinel-2 cloudless 2016</td><td>world satellite photos, 10 m (to pick by hand, for distant views)</td><td>CC BY 4.0, credit EOX</td></tr>
+        <tr><td>PNOA, ČÚZK, PDOK, Luxembourg, Geobasis NRW, LDBV Bayern</td><td>aerial photos of Spain, Czechia, the Netherlands, Luxembourg, North Rhine-Westphalia, Bavaria</td><td>CC BY 4.0, CC0 or Datenlizenz Zero, credit each</td></tr>
+        <tr><td>Esri World Imagery</td><td>world aerial photos (outside the countries above)</td><td>Esri terms: « Powered by Esri », never offline; keyless use of the legacy host is not covered by Esri</td></tr>
         <tr><td>basemap.at</td><td>aerial photos of Austria, 30 cm</td><td>CC BY 4.0, credit « Datenquelle: basemap.at »</td></tr>
         <tr><td>GSI Japan</td><td>aerial photos of Japan</td><td>Public Data License 1.0, credit GSI</td></tr>
         <tr><td>USGS The National Map</td><td>aerial photos of the United States</td><td>public domain, credit USGS</td></tr>
@@ -1164,7 +1166,7 @@ npm run tauri:build   # desktop app and its installers, in src-tauri/target/rele
   <ul class="limits">
     <li><span class="tag warn">to check</span><span>Never seen on a real graphics card: export speed, smoothness, sound and the final look. Development uses software rendering. The checklist is in the <a href="handbook/index.html#manual-checks">developer handbook</a>.</span></li>
     <li><span class="tag warn">to check</span><span>The desktop app has been run on Windows only; the macOS and Linux installers, built on GitHub, and command-line rendering have not been run on a real machine. Installers are not signed, so Windows and macOS warn on first launch.</span></li>
-    <li><span class="tag">licenses</span><span>Esri terms to re-read for online use (it is the default imagery outside France and Switzerland); Open-Meteo is non-commercial; the license of the star catalog (Yale Bright Star Catalog) is not stated.</span></li>
+    <li><span class="tag">licenses</span><span>Esri terms to re-read for online use (it is the imagery outside the countries with an open source); Open-Meteo is non-commercial; the license of the star catalog (Yale Bright Star Catalog) is not stated.</span></li>
     <li><span class="tag">browsers</span><span>Export not tested in Firefox or Safari. Without direct writing to disk, the video is built in memory (about twice its size); the drawer warns above an estimated 1.5 GB. HTTPS is required outside <code>localhost</code>.</span></li>
     <li><span class="tag">hosting</span><span>The website is built for the root of a domain; for a subfolder, build with <code>BASE_PATH=/subfolder/</code> (as the GitHub Pages workflow does). <a href="self-hosting.md">self-hosting.md</a> explains how to run your own copy, step by step.</span></li>
     <li><span class="tag">Linux desktop</span><span>Video export, including the transparent "overlay only" one, needs the system ffmpeg.</span></li>
