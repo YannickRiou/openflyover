@@ -215,6 +215,20 @@ describe('OverlayPanel: the modes of the interface', () => {
     expect(host.textContent).toContain('Couleurs et polices')
     expect(host.textContent).not.toContain('Crédits des sources')
   })
+
+  it('offers « Couleur du néon » with the neon style, in every mode, in place of « Accent »', async () => {
+    useAppStore.setState({ settings: DEFAULT_SETTINGS })
+    usePreferences.setState({ uiMode: 'debutant' })
+    const host = document.body.appendChild(document.createElement('div'))
+    root = createRoot(host)
+    await act(async () => root!.render(<OverlayPanel />))
+    expect(host.textContent).not.toContain('Couleur du néon')
+    await act(async () => useAppStore.getState().setSetting('overlay', { ...useAppStore.getState().settings.overlay, style: 'neon' }))
+    expect(host.textContent).toContain('Couleur du néon')
+    await act(async () => usePreferences.setState({ uiMode: 'expert' }))
+    expect(host.textContent).toContain('Couleurs et polices')
+    expect(host.textContent).not.toContain('Accent')
+  })
 })
 
 describe('WidgetStyleOverrides: the fonts a widget reads', () => {

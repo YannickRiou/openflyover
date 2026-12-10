@@ -2751,7 +2751,7 @@ exports) gets it from the terrain source of the settings.
   (`deviceBudget().maxPixelRatio`: 2; an iPhone's 3 would be 4× the pixels of its 3D view at 1.5, 2.25× those of the capped canvas).
   The export and the still draw at the size of the video and do not depend on it.
 - **Styles** (`OVERLAY_STYLES`, `OVERLAY_THEMES`): `editorial`, `broadcast`, `app` and `neon` (« Néon nuit »: deep-blue glass,
-  glowing cyan edge) place the widgets at the user's anchors and only differ by colours, fonts and panels. Three styles
+  glowing edge in the accent, cyan until « Couleur du néon » changes it: `resolveOverlayTheme` recolours the edge and the glow with the accent) place the widgets at the user's anchors and only differ by colours, fonts and panels. Three styles
   have a structure of their own (`src/overlay/structures.ts`, `styleStructure`, a pure function of the frame like the rest):
   `cinema` (« Cinéma »: two black letterbox bars of 11 % of the height; the counters as one centred subtitle line in the
   bottom bar, « 12,4 km · alt. 2 450 m · D+ 980 m · 4 h 12 », widely spaced, thin dots between; the profile as a thin line
@@ -2772,8 +2772,9 @@ exports) gets it from the terrain source of the settings.
   drawn whenever the overlay is on. Removed ids (`sport`, `mono`, `topo`, `magazine`, never released) open in `broadcast`,
   `editorial`, `editorial`, `editorial` (`withKnownStyle`, in `SETTING_UPGRADES`, for the overlay and the poster). Also for
   the poster (`POSTER_LAYOUTS`). **Text backing** (`OverlayOverrides.textBacking`, styles without panel: Éditorial, Cinéma):
-  'blur' (default: `drawPanel` draws a rounded rect off-canvas and only its `shadowBlur` shadow lands in place, no
-  `ctx.filter` for Safari; replaces the former oval scrim), 'shadow' (darker, wider text shadow), 'outline' (`strokeText`
+  'blur' (default, « Cadre en verre dépoli »: `drawPanel` draws a glass panel round the widget, `BACKING_FILL` over the film
+  blurred behind it (`frost`), `glassEdge` and a soft drop shadow, as the panels of the other styles but lighter; it replaces
+  the darkened blurred rectangle, which showed as a stain on the image), 'shadow' (darker, wider text shadow), 'outline' (`strokeText`
   rim). **Labels** follow the style (`OverlayTheme.label`, `resolveLabelStyle`: font, panel, text colour, radius, one accent
   per `LandmarkKind`), even with the overlay off; `OverlaySettings.labelColors?` (partial kind → '#rrggbb',
   `isValidLabelColors`, `withLabelColor`) overrides an accent; Éditorial reproduces the former look.
