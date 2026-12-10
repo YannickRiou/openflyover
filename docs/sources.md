@@ -11,8 +11,8 @@ sources were checked.
 | AWS Terrain Tiles | terrain | `s3.amazonaws.com/elevation-tiles-prod` | "Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM et autres sources ouvertes" |
 | IGN Géoplateforme | orthophotos and Plan IGN in France | `data.geopf.fr/wmts` | "© IGN — Géoplateforme (BD ORTHO, licence ouverte Etalab 2.0)", and variants per layer |
 | swisstopo | orthophotos and national map in Switzerland | `wmts.geo.admin.ch` | "© swisstopo (SWISSIMAGE, OGD)", "© swisstopo (carte nationale, OGD)" |
-| Esri World Imagery | world orthophotos (never picked by itself since 10 December 2026, to choose by hand with a caution; see § Esri) | `services.arcgisonline.com` | "Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" |
-| EOX Sentinel-2 cloudless 2016 | world photos, 10 m (picked where no national source covers the track; see § EOX) | `tiles.maps.eox.at` | "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)" |
+| Esri World Imagery | world orthophotos (picked where no open national source covers the track, with a caution in the settings; see § Esri) | `services.arcgisonline.com` | "Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community" |
+| EOX Sentinel-2 cloudless 2016 | world satellite photos, 10 m (chosen by hand, for distant views; never picked by the import; see § EOX) | `tiles.maps.eox.at` | "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)" |
 | PNOA (IGN Spain) | aerial photos of Spain | `www.ign.es` | "PNOA © Instituto Geográfico Nacional de España (CC BY 4.0 scne.es)" |
 | ČÚZK | aerial photos of Czechia | `ags.cuzk.gov.cz` | "© ČÚZK, 2025 (Ortofoto ČR, CC BY 4.0)" |
 | PDOK, Beeldmateriaal Nederland | aerial photos of the Netherlands | `service.pdok.nl` | "Luchtfoto: Beeldmateriaal Nederland, PDOK (CC BY 4.0)" |
@@ -282,9 +282,8 @@ All sources respond with a CORS header for the origin `http://127.0.0.1:5173`: *
     Nothing found grants keyless use to this application. Decision (the owner, 10 December 2026): **IGN is the default**, the first
     track picks the open photos of its country (`defaultImageryFor`, `sources.ts`), Esri stays only where no open source covers the
     track, with a caution under the picker (`light.map.imageryEsriCaution`), until an open worldwide source replaces it.
-    Follow-up (the owner, 10 December 2026): Sentinel-2 cloudless 2016 by EOX (§ EOX) replaces it as the worldwide photos, and
-    more national sources are picked by country; **Esri is no longer picked by itself anywhere**, it stays in the list to choose
-    by hand, with its caution.
+    Follow-up (10 December 2026): more national sources are picked by country (§ Outlines). Sentinel-2 cloudless 2016 by EOX (§ EOX)
+    joins the list as a manual choice for distant views; it is never picked by the import, which keeps Esri with its caution.
 
 ### basemap.at, GSI Japan and USGS (imagery, added 2026-10-15)
 
@@ -304,10 +303,10 @@ All sources respond with a CORS header for the origin `http://127.0.0.1:5173`: *
   Public domain ([USGS policy](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits): credit "U.S. Geological Survey"); the 10 m
   Alaska imagery is viewable only. Real tiles stop at z16 (z17 and above → 404). Canada (Banff z12): a 2.4 kB near-blank 200 tile.
 
-### EOX Sentinel-2 cloudless 2016 (imagery, restored 2026-12-10)
+### EOX Sentinel-2 cloudless 2016 (imagery, restored 2026-12-10, chosen by hand)
 
 Removed on 15 October 2026 (the 2025 layer, CC BY-NC-SA 4.0, images judged not good-looking enough), restored on 10 December 2026 as the
-**2016 layer** (`s2cloudless_3857`), the worldwide photos for a track no national source covers.
+**2016 layer** (`s2cloudless_3857`). The owner judged it too blurry up close (10 m per pixel) to be the automatic photos of a film, and pretty from afar: it stays in the list, **never picked by the import** (the world fallback is Esri), and a hint under the picker says to keep it for distant views (`light.map.imageryEoxCaution`).
 
 - Licence page, read on 10 December 2026 ([cloudless.eox.at/license-non-commercial](https://cloudless.eox.at/license-non-commercial)): "For the year 2016,
   EOxCloudless is licensed under the Creative Commons Attribution 4.0 International License." and "For the years 2018 to 2025, EOxCloudless WM(T)S
@@ -328,7 +327,7 @@ Removed on 15 October 2026 (the 2025 layer, CC BY-NC-SA 4.0, images judged not g
   each, while the browser would otherwise open about 100 streams. At z14 a corridor needs few tiles: the offline planner counts 229 (10 km, 2 km corridor), 364
   (30 km, 5 km) and 791 (60 km, 10 km) imagery tiles, against 3,245 to 37,199 for IGN at z18 (`planOfflineTiles`, Chamonix, 2026-12-10). An export is
   therefore about a hundred times lighter than the ~25,000 tiles of an IGN film, and takes under a minute of requests at the cap; nothing is sharded, no extra connection.
-  EOX can honestly serve this use, with no promise of availability (a first-screen fallback to Esri is not built: the provider's terms are the limit).
+  EOX can honestly serve this use, with no promise of availability.
 - Offline: allowed for personal use, 5,000 tiles per day (`offline/policy.ts`).
 
 ### PNOA — IGN Spain (imagery, added 2026-12-10)
@@ -404,7 +403,7 @@ inside its **outline**, `src/geo/countryOutlines.ts` (by source id; the box stay
 (public domain; countries at 1:50m, North Rhine-Westphalia and Bavaria from the 1:10m admin-1 layer, as the 1:50m one has no German Länder), exterior rings only, rings under about 20 km² dropped (150 km² for Japan,
 300 km² for the United States), simplified with the Douglas-Peucker algorithm (`shapely`, topology kept) to 0.015° (about 1.5 km), 0.018° for Spain, 0.03° for Japan, 0.04° for the United States, rounded to 0.001°, and
 1.5 km of margin when testing (`insideOutline`). Spain has its mainland, the Balearics and the Canaries; the Netherlands the European part; the United States the 48 States, Hawaii and Puerto Rico, **not Alaska**:
-its 10 m imagery is viewable only (§ USGS), so an Alaskan track gets the worldwide photos. Regions (NRW, Bavaria) come before countries when both apply, as in the catalogue order. Size: 2,326 points,
+its 10 m imagery is viewable only (§ USGS), so an Alaskan track gets Esri World Imagery. Regions (NRW, Bavaria) come before countries when both apply, as in the catalogue order. Size: 2,326 points,
 44 kB raw, 16 kB gzip, in a chunk loaded after the first import (it would take the first screen over its 600 kB budget): the first screen goes from 598.3 to 597.5 kB gzip, France and Switzerland included in the chunk.
 
 ### Sources not added (2026-12-10)
@@ -565,8 +564,8 @@ Visual check (headless Chromium, sample track Les Houches → Les Contamines): `
 1. **Mapterhorn 404 = leaf**: the real max zoom varies from 12 to 17 depending on the region. The engine must treat a 404 on a DEM tile
    as "no refinement possible" (keep the parent displayed), not as an error to retry or a blocking "failed" tile.
 2. **Esri placeholder**: beyond z19, Esri returns 200 with a "no data" image; do not exceed the catalog `maxZoom`.
-3. **Removed sources**: the dated IGN photos were removed on 15 October 2026; EOX Sentinel-2 cloudless (then the 2025 layer, CC BY-NC-SA 4.0) too, and is back since 10 December 2026 as the 2016 layer (CC BY 4.0), same id.
-4. **Esri**: never in an offline pack; credit "Powered by Esri" + data credits everywhere the credits are shown; a manual choice only since 10 December 2026 (§ Esri).
+3. **Removed sources**: the dated IGN photos were removed on 15 October 2026; EOX Sentinel-2 cloudless (then the 2025 layer, CC BY-NC-SA 4.0) too, and is back since 10 December 2026 as the 2016 layer (CC BY 4.0), same id, as a manual choice (§ EOX).
+4. **Esri**: never in an offline pack; credit "Powered by Esri" + data credits everywhere the credits are shown; picked only where no open national source covers the track (§ Esri).
 5. **swisstopo**: the coverage box includes a wide strip outside Switzerland where tiles exist up to z20 but are much blurrier;
    at Chamonix the imagery exists but is less detailed than BD ORTHO.
 6. **IGN outside metropolitan France**: the overseas territories (DROM-COM) are not covered by the single `coverage` box; multi-box coverage would require a change to `TileSourceBase` (frozen types).
@@ -577,7 +576,7 @@ Visual check (headless Chromium, sample track Les Houches → Les Contamines): `
 8. `sourceCovers(source, bounds | point)` (exported from `sources.ts`) lets the UI propose by default the most detailed imagery source
    that fully covers the track; `true` means "worth trying", `false` "pointless".
 9. **The first track picks the photos of its country** (since 2026-12-10, `defaultImageryFor`): the national or regional source whose outline
-   contains the centre of the track (regions before countries), else Sentinel-2 cloudless (EOX); a source chosen by the user is kept.
+   contains the centre of the track (regions before countries), else Esri World Imagery (never EOX); a source chosen by the user is kept.
 10. **`minZoom` > 0** (no source has one since the dated orthophotos were removed; `imagery.ts` still handles it): coarser terrain tiles stay gray (documented behavior of `imagery.ts`), invisible in practice during a flyover.
 11. **OpenTopoMap**: volunteer-run server; no bulk downloading. Offline packs allow it for personal use only, with a warning and a cap of 2,000 tiles per day (`src/offline/policy.ts`).
 12. **CC BY-SA (OpenTopoMap)**: a video exported with this basemap must carry the attribution and may be considered an adaptation (share-alike): to be flagged at export.

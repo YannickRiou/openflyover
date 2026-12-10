@@ -294,19 +294,18 @@ describe('defaultImageryFor (the photos picked for the country of the track)', (
     expect(defaultImageryFor(place)).toBe(id)
   })
 
-  it('falls back to the open worldwide photos where no national source applies, never to Esri', () => {
-    expect(WORLD_IMAGERY_ID).toBe('eox-s2cloudless')
-    expect(getImagerySource(WORLD_IMAGERY_ID).attribution).toContain('Sentinel data 2016')
+  it('falls back to Esri World Imagery where no national source applies, never to EOX (chosen by hand only)', () => {
+    expect(WORLD_IMAGERY_ID).toBe('arcgis-world-imagery')
     for (const place of [at(-123.1, 49.28) /* Vancouver */, at(86.92, 27.99) /* Everest */, at(-150, 63.07) /* Denali: Alaska is viewable only */, at(12.4, 41.9) /* Rome */, at(9.2, 45.46) /* Milan */, at(-8.6, 41.15) /* Porto */]) {
-      expect(defaultImageryFor(place)).toBe('eox-s2cloudless')
+      expect(defaultImageryFor(place)).toBe('arcgis-world-imagery')
     }
   })
 
   it('a neighbour of a covered country gets its own photos or the worldwide ones, not a blank border strip', () => {
     expect(defaultImageryFor(at(6.5, 44.9))).toBe('ign-ortho') // Écrins
-    expect(defaultImageryFor(at(11.35, 46.5))).toBe('eox-s2cloudless') // Dolomites, Italy
+    expect(defaultImageryFor(at(11.35, 46.5))).toBe('arcgis-world-imagery') // Dolomites, Italy
     expect(defaultImageryFor(at(7.8, 51.0))).toBe('nrw-dop') // Sauerland, not the Rhineland-Palatinate next door
-    expect(defaultImageryFor(at(8.2, 50.2))).toBe('eox-s2cloudless') // Taunus, Hesse
+    expect(defaultImageryFor(at(8.2, 50.2))).toBe('arcgis-world-imagery') // Taunus, Hesse
     expect(defaultImageryFor(at(5.98, 50.755))).toBe('nrw-dop') // Vaals, on the Dutch border: the region wins over the country
   })
 

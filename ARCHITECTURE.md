@@ -204,7 +204,7 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
 
 1. **Sources** (`sources.ts`): Mapterhorn elevation `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp` (Terrarium, webp),
    AWS Terrain Tiles `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` (Terrarium, z ≤ 15).
-   Imagery: IGN BD ORTHO (Géoplateforme WMTS, PM), swisstopo SWISSIMAGE, the national aerial photos `pnoa-es` (Spain, z19), `cuzk-ortofoto` (Czechia, z20), `pdok-luchtfoto` (Netherlands, z20), `lu-ortho` (Luxembourg, z19), `nrw-dop` (North Rhine-Westphalia, z20; `{z-5}` in its URL), `bayern-dop` (Bavaria, z19), `basemap-at` (Austria, z1–19), `gsi-photo` (Japan, z2–18) and `usgs-imagery` (United States, z0–16, Alaska left out of the automatic pick), picked by the country of the first track (`defaultImageryFor`), then `eox-s2cloudless` (Sentinel-2 cloudless 2016, CC BY 4.0, z14, 3 requests at once) for the rest of the world, and ArcGIS World Imagery, picked by hand only (its terms do not grant keyless use, docs/sources.md § Esri).
+   Imagery: IGN BD ORTHO (Géoplateforme WMTS, PM), swisstopo SWISSIMAGE, the national aerial photos `pnoa-es` (Spain, z19), `cuzk-ortofoto` (Czechia, z20), `pdok-luchtfoto` (Netherlands, z20), `lu-ortho` (Luxembourg, z19), `nrw-dop` (North Rhine-Westphalia, z20; `{z-5}` in its URL), `bayern-dop` (Bavaria, z19), `basemap-at` (Austria, z1–19), `gsi-photo` (Japan, z2–18) and `usgs-imagery` (United States, z0–16, Alaska left out of the automatic pick), picked by the country of the first track (`defaultImageryFor`), then ArcGIS World Imagery for the rest of the world (its terms do not grant keyless use, docs/sources.md § Esri: a caution shows in the settings), and `eox-s2cloudless` (Sentinel-2 cloudless 2016, CC BY 4.0, z14, 3 requests at once), chosen by hand only for distant views (10 m per pixel: a hint under the picker says it is blurry up close).
    The catalog also holds non-photographic base maps: topographic maps `ign-plan` (Plan IGN, France, z19), `swisstopo-carte` (Swiss national
    map, z19; blank outside Switzerland beyond z15) and `opentopomap` (worldwide, z17, CC BY-SA, volunteer server: offline
    packs allowed for personal use only, capped at 2,000 tiles per day, see "Offline packs"). The three
@@ -463,7 +463,7 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
    imageryZoomOffset, exaggeration, … }` (the terrain keys; the other groups are described in their own sections), `setSetting`, `terrainStats`, `bounds` (union of the tracks) and `frameOrigin` (centroid of the
    first batch rounded to 0.01°, fixed as long as a track remains); the engine `area` is derived in the scene (`TerrainLayer`).
    `fitRequest` (counter incremented to request a reframing), `loading` (import failures go through the messages, see "Interface"). On the first import, the imagery switches automatically to
-   the source of the country of the track (`defaultImageryFor`, once the outlines are loaded; regions before countries), or to Sentinel-2 (EOX), unless the user has already picked a source by hand.
+   the source of the country of the track (`defaultImageryFor`, once the outlines are loaded; regions before countries), or to Esri World Imagery (never to EOX), unless the user has already picked a source by hand.
 9. **UI** (`ui/`): see "Interface" (shell, tabs, top bar, export drawer, status bar). Labels in
    French or English (see "Internationalisation"). Design system: `src/ui/theme.css`.
 

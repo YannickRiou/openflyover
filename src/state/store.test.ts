@@ -61,11 +61,11 @@ describe('addTracks', () => {
     expect(useAppStore.getState().frameOrigin).toBeNull()
   })
 
-  it('the first track picks the photos of its country, the open worldwide ones where no national source covers it', async () => {
+  it('the first track picks the photos of its country, Esri World Imagery where no national source covers it', async () => {
     // Chamonix (France), Zermatt (inside Switzerland's outline), Aneto (Spain: an outline that loads on demand), Vancouver
     const zermatt = makeTrack('zermatt', { west: 7.7, south: 46.0, east: 7.8, north: 46.05 })
     const aneto = makeTrack('aneto', { west: 0.6, south: 42.6, east: 0.7, north: 42.65 })
-    for (const [track, id] of [[FR, 'ign-ortho'], [zermatt, 'swisstopo'], [aneto, 'pnoa-es'], [CA, 'eox-s2cloudless']] as const) {
+    for (const [track, id] of [[FR, 'ign-ortho'], [zermatt, 'swisstopo'], [aneto, 'pnoa-es'], [CA, 'arcgis-world-imagery']] as const) {
       resetAppStore()
       useAppStore.getState().addTracks([track])
       await vi.waitFor(() => expect(useAppStore.getState().settings.imagerySourceId).toBe(id))

@@ -90,6 +90,7 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     get name() {
       return t('terrain.sources.eox-s2cloudless.name')
     },
+    // Chosen by hand only, never picked by the import: 10 m per pixel is pretty from afar, blurry up close (a hint says so).
     // The 2016 layer (CC BY 4.0, the only year open to a keyless application: 2018-2025 are CC BY-NC-SA). WMTS REST path
     // {TileMatrix}/{TileRow}/{TileCol} = {z}/{y}/{x}, TileMatrixSet "g". 10 m Sentinel-2 data = z14 (checked 2026-12-10: z15 to z18 are
     // the same pixels upsampled, z19 and tiles out of range answer 404 with a transparent PNG). Capped at 14: finer requests would
@@ -118,7 +119,6 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     attribution: 'Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
     // HTTP/1.1 only (checked 2026-11-03): the browser's 6 connections, never more
     maxRequests: 6,
-    // Never picked by itself since 2026-12-10: Esri's terms do not grant keyless use to this application (docs/sources.md § Esri).
   },
   // --- National and regional aerial photos, picked by the country of the track (`defaultImageryFor`; checked 2026-12-10, 2026-10-15 for the last three) ---
   // Each one has an `outline` (geo/countryOutlines.ts): its box alone would take a neighbour's border strip for covered.
@@ -372,8 +372,8 @@ export async function loadCountryOutlines(): Promise<void> {
 
 const outlineOf = (source: ImagerySource): Outline | undefined => countryOutlines?.[source.id]
 
-/** The photos of the whole world, for a track no national source covers: Sentinel-2 cloudless 2016 (CC BY 4.0). */
-export const WORLD_IMAGERY_ID = 'eox-s2cloudless'
+/** The photos of the whole world, for a track no national source covers (with its caution in the settings). */
+export const WORLD_IMAGERY_ID = 'arcgis-world-imagery'
 
 /**
  * The aerial photos to start with for a track around `at`: the open photos of the country or region whose `outline` contains it

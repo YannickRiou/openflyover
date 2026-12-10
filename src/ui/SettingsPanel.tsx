@@ -771,6 +771,11 @@ export function MapSettings() {
               {t('light.map.imageryEsriCaution')}
             </p>
           )}
+          {settings.imagerySourceId === 'eox-s2cloudless' && (
+            <p className="type-hint text-(--status-attention)" role="note" data-testid="imagery-eox-caution">
+              {t('light.map.imageryEoxCaution')}
+            </p>
+          )}
         </div>
         </ModeGate>
 

@@ -12,7 +12,7 @@ export default {
   'sources.aws-terrarium.attribution': 'Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM et autres sources ouvertes',
   'sources.ign-ortho.attribution': '© IGN — Géoplateforme (BD ORTHO, licence ouverte Etalab 2.0)',
   'sources.swisstopo.name': 'swisstopo SWISSIMAGE (Suisse)',
-  'sources.eox-s2cloudless.name': 'Sentinel-2 cloudless 2016 (EOX, mondial, 10 m)',
+  'sources.eox-s2cloudless.name': 'Sentinel-2 2016 (EOX, monde, vue satellite)',
   'sources.nrw-dop.name': 'Geobasis NRW — photos aériennes (Rhénanie-du-Nord-Westphalie)',
   'sources.bayern-dop.name': 'LDBV — photos aériennes (Bavière)',
   'sources.pnoa-es.name': 'PNOA — photos aériennes (Espagne)',

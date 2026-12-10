@@ -14,7 +14,7 @@ const messages: Messages['terrain'] = {
   'sources.aws-terrarium.attribution': 'Terrain Tiles (Mapzen / AWS Open Data) — SRTM, GMTED2010, ETOPO1 courtesy of USGS/NOAA, EU-DEM © Copernicus, ArcticDEM und weitere offene Quellen',
   'sources.ign-ortho.attribution': '© IGN — Géoplateforme (BD ORTHO, offene Lizenz Etalab 2.0)',
   'sources.swisstopo.name': 'swisstopo SWISSIMAGE (Schweiz)',
-  'sources.eox-s2cloudless.name': 'Sentinel-2 cloudless 2016 (EOX, weltweit, 10 m)',
+  'sources.eox-s2cloudless.name': 'Sentinel-2 2016 (EOX, weltweit, Satellitenansicht)',
   'sources.nrw-dop.name': 'Geobasis NRW — Luftbilder (Nordrhein-Westfalen)',
   'sources.bayern-dop.name': 'LDBV — Luftbilder (Bayern)',
   'sources.pnoa-es.name': 'PNOA — Luftbilder (Spanien)',
