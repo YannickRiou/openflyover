@@ -21,6 +21,15 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '9.2',
+    items: [
+      { icon: 'map', get title() { return t('news.v92.photos.title') }, get text() { return t('news.v92.photos.text') } },
+      { icon: 'satellite', get title() { return t('news.v92.satellite.title') }, get text() { return t('news.v92.satellite.text') } },
+      { icon: 'wind', get title() { return t('news.v92.paraglider.title') }, get text() { return t('news.v92.paraglider.text') } },
+      { icon: 'map-pin', get title() { return t('news.v92.beacon.title') }, get text() { return t('news.v92.beacon.text') } },
+    ],
+  },
+  {
     version: '9.1',
     items: [
       { icon: 'layers', get title() { return t('news.v91.glass.title') }, get text() { return t('news.v91.glass.text') } },
