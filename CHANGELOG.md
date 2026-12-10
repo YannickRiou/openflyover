@@ -5,7 +5,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
-- **A short block no longer hides its name**: on the timeline, the name of a stop, a text, a photo or any block too short for it was cut ("Col d", "C"). It is now written whole beside the block, on its right (or its left when the next block is too close), and comes back inside the block as soon as you zoom in. When there is no room on either side, the name appears while you point at the block, move to it with the keyboard or select it. The flight bar's own label is hidden when a stop covers it.
+- **A short block no longer hides its name**: on the timeline, the name of a stop, a text, a photo or any block too short for it was cut ("Col d", "C"). It now hangs whole on a small flag just above the block, tied to it by a line; when two flags would overlap, one goes up a row, and the lane makes the room for them. Point at a short block and it unfolds over its neighbours with its whole name and how long it lasts. Zoom in and the name goes back inside the block. The flight bar's own label is hidden when a stop covers it.
 
 ## 9.0.0 (December 2026)
 

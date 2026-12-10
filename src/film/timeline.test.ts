@@ -63,9 +63,9 @@ import {
   syncClip,
   syncClipPlacement,
   TICK_LABEL_PX,
-  LABEL_GAP_PX,
-  labelRange,
-  placeLabels,
+  FLAG_GAP_PX,
+  FLAG_ROWS,
+  placeFlags,
   tickLabelFlips,
   timelineContentWidth,
   updateCameraKey,
@@ -1220,50 +1220,32 @@ describe('blocks as a group', () => {
     expect(pasteBlocks(film, copyBlocks(film, ['media-1'])!, 0, () => false)).toBeNull()
   })
 
-  describe('placeLabels', () => {
+  describe('placeFlags', () => {
     const span = (id: string, startPx: number, endPx: number, needPx = 60, labelPx = 50) => ({ id, startPx, endPx, needPx, labelPx })
-    const place = (spans: ReturnType<typeof span>[], left = 0, right = 1000) => Object.fromEntries(placeLabels(spans, left, right))
+    const place = (spans: ReturnType<typeof span>[], left = 0, right = 1000) => Object.fromEntries(placeFlags(spans, left, right))
 
-    it('keeps the name inside a block wide enough for it', () => {
-      expect(place([span('a', 100, 160)])).toEqual({ a: 'inside' })
+    it('gives no flag to a block wide enough for its name', () => {
+      expect(place([span('a', 100, 200)])).toEqual({})
     })
 
-    it('draws the name of a narrow block after it when the room is free', () => {
-      expect(place([span('a', 100, 110)])).toEqual({ a: 'after' })
+    it('hangs the flag of a short block over its start, on the first row', () => {
+      expect(place([span('a', 100, 110)])).toEqual({ a: { leftPx: 100, row: 0 } })
     })
 
-    it('draws it before the block when the next one is too close', () => {
-      expect(place([span('a', 100, 110), span('b', 120, 400)])).toEqual({ a: 'before', b: 'inside' })
+    it('sends a flag that would cover the one before it up a row, and back down once there is room', () => {
+      const placed = place([span('a', 100, 110), span('b', 120, 130), span('c', 100 + 50 + FLAG_GAP_PX, 170)])
+      expect(placed).toEqual({ a: { leftPx: 100, row: 0 }, b: { leftPx: 120, row: 1 }, c: { leftPx: 154, row: 0 } })
     })
 
-    it('shows it on hover, to the right, when squeezed on both sides', () => {
-      expect(place([span('a', 100, 110), span('b', 120, 400), span('c', 40, 96)])).toMatchObject({ a: 'hover' })
+    it('gives none when every row is taken, whatever the order of the spans', () => {
+      const spans = [span('c', 124, 130), span('a', 100, 110), span('b', 112, 120)]
+      expect(Object.keys(place(spans)).sort()).toEqual(['a', 'b'])
+      expect(FLAG_ROWS).toBe(2)
     })
 
-    it('flips the hover to the left near the end of the content, and never leaves the content', () => {
-      // no room on the right (content ends at 1000), none on the left (a block touches it)
-      expect(place([span('a', 960, 970), span('b', 900, 956, 20)])).toMatchObject({ a: 'hover-before' })
-      // before the start of the content: the right side, over the next block
-      expect(place([span('a', 10, 20), span('b', 30, 400, 20)], 0, 1000)).toMatchObject({ a: 'hover' })
-      expect(place([span('a', 10, 20)], 0, 1000)).toEqual({ a: 'after' })
-      expect(place([span('a', 990, 996)], 0, 1000)).toEqual({ a: 'before' })
-    })
-
-    it('never overlaps two names, whatever the order of the blocks', () => {
-      const spans = [span('c', 300, 310), span('a', 100, 110), span('b', 200, 210)]
-      const placed = placeLabels(spans, 0, 1000)
-      const ranges = spans.flatMap((s) => [labelRange(s, placed.get(s.id))].filter((r) => r !== null))
-      expect(ranges).toHaveLength(3)
-      for (const [i, [a, b]] of ranges.entries()) for (const [c, d] of ranges.slice(i + 1)) expect(a < d && b > c).toBe(false)
-      // two near blocks: the first name goes to its left, the second to its right, each clear of the other block
-      expect(place([span('a', 100, 110), span('b', 120, 130)])).toEqual({ a: 'before', b: 'after' })
-    })
-
-    it('measures the stretch of a name beside its block', () => {
-      const s = span('a', 100, 110)
-      expect(labelRange(s, 'after')).toEqual([110 + LABEL_GAP_PX, 110 + LABEL_GAP_PX + 50])
-      expect(labelRange(s, 'before')).toEqual([100 - LABEL_GAP_PX - 50, 100 - LABEL_GAP_PX])
-      expect(labelRange(s, 'inside')).toBeNull()
+    it('keeps a flag inside the content at its right end', () => {
+      expect(place([span('a', 990, 996)], 0, 1000)).toEqual({ a: { leftPx: 950, row: 0 } })
+      expect(place([span('a', -20, -10)], 0, 1000)).toEqual({ a: { leftPx: 0, row: 0 } })
     })
   })
 })
