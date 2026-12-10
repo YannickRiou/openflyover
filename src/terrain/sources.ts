@@ -5,7 +5,7 @@
  */
 import { t } from '../i18n'
 import type { ImagerySource, LonLat, LonLatBounds, TerrainSource, TileKey, TileSourceBase } from '../core/types'
-import { FRANCE_OUTLINE, SWITZERLAND_OUTLINE, insideOutline } from '../geo/outlines'
+import { insideOutline, type Outline } from '../geo/outlines'
 
 export const TERRAIN_SOURCES: TerrainSource[] = [
   {
@@ -50,7 +50,6 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
   {
     kind: 'imagery',
     id: 'ign-ortho',
-    outline: FRANCE_OUTLINE,
     name: 'IGN BD ORTHO (France)',
     // Géoplateforme WMTS, TileMatrixSet PM (= Web Mercator, 256 px). The layer is bound to PM_0_19.
     urlTemplate:
@@ -71,7 +70,6 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
   {
     kind: 'imagery',
     id: 'swisstopo',
-    outline: SWITZERLAND_OUTLINE,
     get name() {
       return t('terrain.sources.swisstopo.name')
     },
@@ -85,6 +83,23 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     // whole box up to z20, but outside Switzerland/Liechtenstein they are a coarser upsampled
     // mosaic (Annecy, Chamonix, Milan, Innsbruck...): fine for a fallback, not for detail.
     coverage: { west: 5.140242, south: 45.398181, east: 11.47757, north: 48.230651 },
+  },
+  {
+    kind: 'imagery',
+    id: 'eox-s2cloudless',
+    get name() {
+      return t('terrain.sources.eox-s2cloudless.name')
+    },
+    // The 2016 layer (CC BY 4.0, the only year open to a keyless application: 2018-2025 are CC BY-NC-SA). WMTS REST path
+    // {TileMatrix}/{TileRow}/{TileCol} = {z}/{y}/{x}, TileMatrixSet "g". 10 m Sentinel-2 data = z14 (checked 2026-12-10: z15 to z18 are
+    // the same pixels upsampled, z19 and tiles out of range answer 404 with a transparent PNG). Capped at 14: finer requests would
+    // only cost the provider bandwidth. HTTP/2; its terms ask for reasonable traffic, spread out: 3 requests at once.
+    urlTemplate: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',
+    minZoom: 0,
+    maxZoom: 14,
+    tileSize: 256,
+    attribution: 'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)',
+    maxRequests: 3,
   },
   {
     kind: 'imagery',
@@ -103,8 +118,111 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     attribution: 'Powered by Esri — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
     // HTTP/1.1 only (checked 2026-11-03): the browser's 6 connections, never more
     maxRequests: 6,
+    // Never picked by itself since 2026-12-10: Esri's terms do not grant keyless use to this application (docs/sources.md § Esri).
   },
-  // --- National aerial photos, never picked automatically (verified 2026-10-15) ---
+  // --- National and regional aerial photos, picked by the country of the track (`defaultImageryFor`; checked 2026-12-10, 2026-10-15 for the last three) ---
+  // Each one has an `outline` (geo/countryOutlines.ts): its box alone would take a neighbour's border strip for covered.
+  // The regions come first, they win over a country when both apply.
+  {
+    kind: 'imagery',
+    id: 'nrw-dop',
+    get name() {
+      return t('terrain.sources.nrw-dop.name')
+    },
+    // North Rhine-Westphalia, orthophotos DOP (10 cm). TileMatrixSet EPSG_3857_16: matrix = z - 5 ({z-5}: "00" is z5, "09" and "9" are
+    // the same), then column, row = {x}/{y}; JPEG, or a PNG with transparency at the low levels and outside the Land (the server
+    // answers 200 either way, 854 B fully transparent outside). z5-z21 served, z22 -> 400; native at z20 (10 cm). HTTP/1.1 only.
+    urlTemplate: 'https://www.wmts.nrw.de/geobasis/wmts_nw_dop/tiles/nw_dop/EPSG_3857_16/{z-5}/{x}/{y}',
+    minZoom: 5,
+    maxZoom: 20,
+    tileSize: 256,
+    attribution: 'Geobasis NRW (DOP, Datenlizenz Deutschland – Zero 2.0)',
+    coverage: { west: 5.8, south: 50.3, east: 9.5, north: 52.6 },
+    maxRequests: 6,
+  },
+  {
+    kind: 'imagery',
+    id: 'bayern-dop',
+    get name() {
+      return t('terrain.sources.bayern-dop.name')
+    },
+    // Bavaria, layer by_dop (20 cm orthophotos, Sentinel-2 at the smallest scales), TileMatrixSet smerc = z/x/y, 256 px. The server
+    // labels every tile image/jpeg: JPEG from z18, PNG (with transparency outside the Land: 736 B) below. z19 is the last (z20 -> 400).
+    // HTTP/2. The capabilities list wmtsod1 to wmtsod4 as equal hosts: only the first is used (no sharding).
+    urlTemplate: 'https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}',
+    minZoom: 0,
+    maxZoom: 19,
+    tileSize: 256,
+    attribution: '© Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das BKG',
+    coverage: { west: 8.9, south: 47.2, east: 13.95, north: 50.6 },
+  },
+  {
+    kind: 'imagery',
+    id: 'pnoa-es',
+    get name() {
+      return t('terrain.sources.pnoa-es.name')
+    },
+    // PNOA (IGN Spain), layer OI.OrthoimageCoverage, TileMatrixSet GoogleMapsCompatible: TileRow before TileCol. 25-50 cm orthophotos
+    // (Sentinel-2 below about 1:70,000), z0-z20 answer 200 and z21 -> 400; z19 is the native level, z20 is upsampled. Outside Spain
+    // the server answers 200 with a flat grey tile (928 B at Chamonix z16). HTTP/2, CORS `*`.
+    urlTemplate:
+      'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}&format=image/jpeg',
+    minZoom: 0,
+    maxZoom: 19,
+    tileSize: 256,
+    attribution: 'PNOA © Instituto Geográfico Nacional de España (CC BY 4.0 scne.es)',
+    // Mainland, the Balearics and the Canaries in one box (the outline tells them from the sea, Portugal and Morocco)
+    coverage: { west: -18.4, south: 27.5, east: 4.5, north: 43.9 },
+  },
+  {
+    kind: 'imagery',
+    id: 'cuzk-ortofoto',
+    get name() {
+      return t('terrain.sources.cuzk-ortofoto.name')
+    },
+    // ČÚZK, ArcGIS cache ORTOFOTO_WM (Web Mercator, 256 px): tile/{z}/{y}/{x}, JPEG (PNG with transparency at the low levels), z0-z20
+    // (z21 -> 404). Outside the country: 404 from the border strip on, but a 873 B transparent PNG at z12 (Dresden). HTTP/1.1 only.
+    urlTemplate: 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}',
+    minZoom: 0,
+    maxZoom: 20,
+    tileSize: 256,
+    attribution: '© ČÚZK, 2025 (Ortofoto ČR, CC BY 4.0)',
+    // fullExtent of the service, in degrees
+    coverage: { west: 11.8, south: 48.5, east: 19.2, north: 51.1 },
+    maxRequests: 6,
+  },
+  {
+    kind: 'imagery',
+    id: 'pdok-luchtfoto',
+    get name() {
+      return t('terrain.sources.pdok-luchtfoto.name')
+    },
+    // PDOK, layer Actueel_orthoHR (the latest 8 cm winter photos, RGB), EPSG:3857 = z/x/y, JPEG 256 px, z0-z21 answer 200 (z22 -> 400);
+    // capped at z20 (18 cm), the native 8 cm level costs four times the tiles. Outside the Netherlands: a 1.6 kB flat JPEG (200).
+    // HTTP/1.1 only.
+    urlTemplate: 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg',
+    minZoom: 0,
+    maxZoom: 20,
+    tileSize: 256,
+    attribution: 'Luchtfoto: Beeldmateriaal Nederland, PDOK (CC BY 4.0)',
+    coverage: { west: 3.2, south: 50.7, east: 7.3, north: 53.6 },
+    maxRequests: 6,
+  },
+  {
+    kind: 'imagery',
+    id: 'lu-ortho',
+    get name() {
+      return t('terrain.sources.lu-ortho.name')
+    },
+    // Luxembourg, layer ortho_latest (the latest edition), TileMatrixSet GLOBAL_WEBMERCATOR_4_V3 = z/x/y, JPEG 256 px; z21 answers 200
+    // (z22 -> 400); capped at z19 (about 20 cm). Outside the country: a 854 B transparent PNG (200). HTTP/2.
+    urlTemplate: 'https://wmts.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg',
+    minZoom: 0,
+    maxZoom: 19,
+    tileSize: 256,
+    attribution: 'Administration du cadastre et de la topographie, Luxembourg (CC0)',
+    coverage: { west: 5.72, south: 49.43, east: 6.55, north: 50.19 },
+  },
   {
     kind: 'imagery',
     id: 'basemap-at',
@@ -151,6 +269,7 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     maxZoom: 16,
     tileSize: 256,
     attribution: 'USDA, USGS The National Map: Orthoimagery',
+    // The outline leaves Alaska out of the automatic pick: its 10 m SPOT imagery is viewable only (docs/sources.md).
     // The States, Alaska, Hawaii and Puerto Rico in one box: it over-approximates (Canada, Mexico answer with a
     // near-blank 200 tile, which the imagery loader detects and replaces by a coarser one).
     coverage: { west: -171.0, south: 17.5, east: -65.0, north: 72.0 },
@@ -159,7 +278,6 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
   {
     kind: 'imagery',
     id: 'ign-plan',
-    outline: FRANCE_OUTLINE,
     map: true,
     get name() {
       return t('terrain.sources.ign-plan.name')
@@ -179,7 +297,6 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
   {
     kind: 'imagery',
     id: 'swisstopo-carte',
-    outline: SWITZERLAND_OUTLINE,
     map: true,
     get name() {
       return t('terrain.sources.swisstopo-carte.name')
@@ -230,7 +347,10 @@ export interface ImageryGroup {
  * catalogue order otherwise; then the regional sources that do not cover it (swisstopo shows nothing in France). Empty groups are left out.
  */
 export function groupImagerySources(at?: LonLat, sources: readonly ImagerySource[] = IMAGERY_SOURCES): ImageryGroup[] {
-  const covers = (s: ImagerySource) => !at || (sourceCovers(s, at) && (!s.outline || insideOutline(at, s.outline)))
+  const covers = (s: ImagerySource) => {
+    const outline = outlineOf(s)
+    return !at || (sourceCovers(s, at) && (!outline || insideOutline(at, outline)))
+  }
   const regionalFirst = (list: ImagerySource[]) => [...list.filter((s) => s.coverage), ...list.filter((s) => !s.coverage)]
   const groups: ImageryGroup[] = [
     { kind: 'photos', sources: regionalFirst(sources.filter((s) => !s.map && covers(s))) },
@@ -240,15 +360,32 @@ export function groupImagerySources(at?: LonLat, sources: readonly ImagerySource
   return groups.filter((g) => g.sources.length > 0)
 }
 
+let countryOutlines: Readonly<Record<string, Outline>> | undefined
+
 /**
- * The aerial photos to start with for a track around `at`: IGN in France, swisstopo in Switzerland (the sources whose
- * `outline` says where they really have photos: a `coverage` box alone answers blank tiles past the border), else the
- * worldwide one.
+ * Loads the outlines of the sources picked by country (`geo/countryOutlines.ts`), which stay out of the first screen: until it
+ * resolves, `defaultImageryFor` and the picker only know France and Switzerland. Resolves at once when already loaded.
+ */
+export async function loadCountryOutlines(): Promise<void> {
+  countryOutlines ??= (await import('../geo/countryOutlines')).COUNTRY_OUTLINES
+}
+
+const outlineOf = (source: ImagerySource): Outline | undefined => countryOutlines?.[source.id]
+
+/** The photos of the whole world, for a track no national source covers: Sentinel-2 cloudless 2016 (CC BY 4.0). */
+export const WORLD_IMAGERY_ID = 'eox-s2cloudless'
+
+/**
+ * The aerial photos to start with for a track around `at`: the open photos of the country or region whose `outline` contains it
+ * (a `coverage` box alone answers blank tiles past the border; regions are listed before countries), else the worldwide ones.
+ * Needs `loadCountryOutlines` for the countries other than France and Switzerland.
  */
 export function defaultImageryFor(at: LonLat): string {
-  const photos = IMAGERY_SOURCES.filter((s) => !s.map)
-  const national = photos.find((s) => s.outline && insideOutline(at, s.outline))
-  return (national ?? photos.find((s) => !s.coverage) ?? photos[0]).id
+  const national = IMAGERY_SOURCES.find((s) => {
+    const outline = !s.map && outlineOf(s)
+    return outline && insideOutline(at, outline)
+  })
+  return (national ?? getImagerySource(WORLD_IMAGERY_ID)).id
 }
 
 export function getImagerySource(id: string): ImagerySource {
@@ -256,7 +393,7 @@ export function getImagerySource(id: string): ImagerySource {
 }
 
 /**
- * Expand {z} {x} {y} {-y} {s} in the template. {-y} is the TMS row (y = 0 at the south edge).
+ * Expand {z} {x} {y} {-y} {s} in the template. {-y} is the TMS row (y = 0 at the south edge); {z-5} is the zoom minus 5 (NRW's matrix ids).
  * {s} is chosen deterministically from the key so the same tile always maps to the same URL
  * (the fetcher de-duplicates and caches by URL).
  */
@@ -279,6 +416,7 @@ export function buildTileUrl(source: TileSourceBase, key: TileKey): string {
   // 2 ** z rather than 1 << z: the shift wraps to 32 bits (negative at z = 31).
   const flippedY = 2 ** key.z - 1 - key.y
   let url = source.urlTemplate
+    .replaceAll(/\{z-(\d+)\}/g, (_, offset) => String(key.z - Number(offset)))
     .replaceAll('{z}', String(key.z))
     .replaceAll('{x}', String(key.x))
     .replaceAll('{-y}', String(flippedY))

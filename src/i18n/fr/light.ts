@@ -130,7 +130,7 @@ export default {
   'ambiance.sunny': 'Grand beau',
   'ambiance.sunset': 'Coucher de soleil',
   'map.imagery': 'Imagerie',
-  'map.imageryAuto': "À l’import : l’IGN en France, swisstopo en Suisse, Esri World Imagery ailleurs.",
+  'map.imageryAuto': "À l’import : les photos ouvertes du pays de la trace, sinon Sentinel-2 (EOX).",
   'map.imageryEsriCaution': "Les conditions d’Esri réservent ces photos à ses clients. Préférez une source ouverte quand elle couvre votre trace.",
   'map.vivid': 'Couleurs vives',
   'map.vividTip': 'Photos de l’IGN plus vives et plus contrastées, les herbes jaunes un peu plus vertes. 0\u00a0% :\u00a0les photos telles quelles.',

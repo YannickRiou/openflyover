@@ -65,6 +65,17 @@ describe('offline policy', () => {
     expect(offlinePolicy('basemap-at').dailyLimit).toBeGreaterThan(0)
   })
 
+  it('open orthophotos: no caution where the provider says no condition applies, a low cap where its terms are silent on bulk', () => {
+    for (const id of ['pnoa-es', 'nrw-dop', 'lu-ortho']) {
+      expect(offlinePolicy(id)).toMatchObject({ allowed: true, dailyLimit: 20_000 })
+      expect(offlinePolicy(id).personalUse, id).toBeUndefined()
+    }
+    for (const id of ['eox-s2cloudless', 'bayern-dop', 'cuzk-ortofoto', 'pdok-luchtfoto']) {
+      expect(offlinePolicy(id)).toMatchObject({ allowed: true, personalUse: true })
+      expect(offlinePolicy(id).dailyLimit, id).toBeLessThanOrEqual(10_000)
+    }
+  })
+
   it('has a decision for every catalogued source and refuses unknown ones', () => {
     for (const source of [...TERRAIN_SOURCES, ...IMAGERY_SOURCES]) {
       expect(offlinePolicy(source.id).reason, source.id).not.toMatch(/non vérifiées/)

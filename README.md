@@ -47,7 +47,7 @@ remembered on the device. The documentation is in English; the [user guide](docs
 | Area | Features |
 |---|---|
 | Import | GPX, FIT, IGC and KML, several tracks at once, Strava activities, or a route drawn on the map along the paths (IGN in France, OpenStreetMap elsewhere); heart rate, cadence, power and temperature when present; distance, elevation gain / loss (D+ / D−), duration, elevations; after the first import, a choice of the activity (read from the file) that sets a matching film (camera, marker, overlay, duration) |
-| Terrain and imagery | Mapterhorn or AWS Terrain Tiles terrain; IGN orthophotos in France and swisstopo in Switzerland, chosen automatically; Esri World Imagery elsewhere, with national aerial photos to pick by hand (Austria, Japan, United States); topographic maps; terrain exaggeration; OpenStreetMap lakes and rivers rendered as water that reflects the sky and the sun, with ripples |
+| Terrain and imagery | Mapterhorn or AWS Terrain Tiles terrain; open aerial photos chosen automatically by the country of the track (IGN in France, swisstopo in Switzerland, PNOA in Spain, and Czechia, the Netherlands, Luxembourg, NRW, Bavaria, Austria, Japan, the United States), Sentinel-2 cloudless (EOX) elsewhere; Esri World Imagery to pick by hand; topographic maps; terrain exaggeration; OpenStreetMap lakes and rivers rendered as water that reflects the sky and the sun, with ripples |
 | Flyover | six camera styles (chase, sway, orbit, top-down view, cinematic shot, free: keyframes only), a « Hauteur » slider with six named stops, duration from 15 s to 10 min, camera smoothing, opening and closing shots (including one that dives from the highlighted region onto the track), clickable elevation profile |
 | Pacing | stops (automatic ones at passes and nearby summits, or your own) and speed sections you set on the timeline |
 | Light | physically based sky and haze, sun at the actual time of the outing, terrain shadows, starry night, automatic exposure |
@@ -188,7 +188,9 @@ All sources are open and keyless; the code declares them in `src/terrain/sources
 | Mapterhorn, AWS Terrain Tiles | terrain | open data (CC BY 4.0, OGL, public domain…) |
 | IGN Géoplateforme | orthophotos and Plan IGN in France | Licence Ouverte Etalab 2.0 |
 | swisstopo | orthophotos and national map in Switzerland | open data (OGD) |
-| Esri World Imagery | world orthophotos (default outside France and Switzerland) | Esri terms: credited "Powered by Esri", never in offline packs; keyless use is not covered by Esri's terms, a choice made knowingly ([details](docs/sources.md)) |
+| Esri World Imagery | world orthophotos (never picked by itself) | Esri terms: credited "Powered by Esri", never in offline packs; keyless use is not covered by Esri's terms, a choice made knowingly ([details](docs/sources.md)) |
+| EOX Sentinel-2 cloudless 2016 | world photos (10 m), outside the countries below | CC BY 4.0, credit EOX |
+| PNOA (IGN Spain), ČÚZK, PDOK, Luxembourg, Geobasis NRW, LDBV Bayern | aerial photos of Spain, Czechia, the Netherlands, Luxembourg, North Rhine-Westphalia, Bavaria | CC BY 4.0, CC0 or Datenlizenz Zero, credit each ([details](docs/sources.md)) |
 | basemap.at | aerial photos of Austria | CC BY 4.0, credit "Datenquelle: basemap.at" |
 | GSI Japan | aerial photos of Japan | Public Data License 1.0, credit GSI |
 | USGS The National Map | aerial photos of the United States | public domain, credit USGS |

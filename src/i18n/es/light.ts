@@ -132,7 +132,7 @@ const messages: Messages['light'] = {
   'ambiance.sunny': 'Cielo despejado',
   'ambiance.sunset': 'Puesta de sol',
   'map.imagery': 'Imágenes',
-  'map.imageryAuto': "Al importar: el IGN en Francia, swisstopo en Suiza, Esri World Imagery en el resto.",
+  'map.imageryAuto': "Al importar: las fotos abiertas del país del recorrido, si no Sentinel-2 (EOX).",
   'map.imageryEsriCaution': "Las condiciones de Esri reservan estas fotos a sus clientes. Es preferible una fuente abierta cuando cubre tu recorrido.",
   'map.vivid': 'Colores vivos',
   'map.vividTip': 'Fotos del IGN más vivas y contrastadas, la hierba amarilla algo más verde. 0 %: las fotos tal cual.',

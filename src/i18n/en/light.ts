@@ -132,7 +132,7 @@ const messages: Messages['light'] = {
   'ambiance.sunny': 'Clear sky',
   'ambiance.sunset': 'Sunset',
   'map.imagery': 'Imagery',
-  'map.imageryAuto': "At import: IGN in France, swisstopo in Switzerland, Esri World Imagery elsewhere.",
+  'map.imageryAuto': "At import: the open photos of the track’s country, else Sentinel-2 (EOX).",
   'map.imageryEsriCaution': "Esri’s terms keep these photos for its customers. Prefer an open source when one covers your track.",
   'map.vivid': 'Vivid colours',
   'map.vividTip': 'IGN photos livelier and more contrasted, dry yellow grass a little greener. 0%: the photos as they are.',

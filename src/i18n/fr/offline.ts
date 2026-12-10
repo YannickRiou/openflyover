@@ -8,6 +8,8 @@ export default {
   'policy.usgs': 'Domaine public (NAIP) sur le territoire continental, mais l’imagerie SPOT de l’Alaska est consultable seulement : usage personnel, évitez de la télécharger.',
   'policy.mapterhorn': 'Données ouvertes ; Mapterhorn propose lui-même le téléchargement de zones',
   'policy.aws': 'Archive publique AWS Open Data, faite pour être téléchargée',
+  'policy.openData': 'Licence ouverte : copie permise avec mention.',
+  'policy.openDataCareful': 'Licence ouverte : copie permise avec mention ; aucune règle de téléchargement en masse publiée, usage personnel, couloir court.',
   'policy.esri': 'Les conditions d’Esri interdisent de télécharger ses images de carte en dehors de ses propres outils.',
   'policy.opentopomap': 'Usage personnel : serveur bénévole, téléchargement plafonné à 2 000 images de carte par jour.',
   'policy.unknown': 'Conditions de cette source non vérifiées pour le hors ligne.',

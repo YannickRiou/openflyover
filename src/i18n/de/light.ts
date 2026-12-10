@@ -132,7 +132,7 @@ const messages: Messages['light'] = {
   'ambiance.sunny': 'Klarer Himmel',
   'ambiance.sunset': 'Sonnenuntergang',
   'map.imagery': 'Luftbilder',
-  'map.imageryAuto': "Beim Import: IGN in Frankreich, swisstopo in der Schweiz, sonst Esri World Imagery.",
+  'map.imageryAuto': "Beim Import: die offenen Luftbilder des Landes der Strecke, sonst Sentinel-2 (EOX).",
   'map.imageryEsriCaution': "Die Bedingungen von Esri behalten diese Luftbilder seinen Kunden vor. Wählen Sie lieber eine offene Quelle, wenn eine Ihren Track abdeckt.",
   'map.vivid': 'Lebhafte Farben',
   'map.vividTip': 'IGN-Fotos lebendiger und kontrastreicher, gelbes Gras etwas grüner. 0 %: die Fotos unverändert.',

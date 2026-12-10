@@ -204,12 +204,12 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
 
 1. **Sources** (`sources.ts`): Mapterhorn elevation `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp` (Terrarium, webp),
    AWS Terrain Tiles `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` (Terrarium, z ≤ 15).
-   Imagery: IGN BD ORTHO (Géoplateforme WMTS, PM), ArcGIS World Imagery (the default everywhere: no source is picked automatically), swisstopo SWISSIMAGE, and the national aerial photos `basemap-at` (Austria, CC BY 4.0, z1–19), `gsi-photo` (Japan, z2–18) and `usgs-imagery` (United States, z0–16), picked by hand only.
+   Imagery: IGN BD ORTHO (Géoplateforme WMTS, PM), swisstopo SWISSIMAGE, the national aerial photos `pnoa-es` (Spain, z19), `cuzk-ortofoto` (Czechia, z20), `pdok-luchtfoto` (Netherlands, z20), `lu-ortho` (Luxembourg, z19), `nrw-dop` (North Rhine-Westphalia, z20; `{z-5}` in its URL), `bayern-dop` (Bavaria, z19), `basemap-at` (Austria, z1–19), `gsi-photo` (Japan, z2–18) and `usgs-imagery` (United States, z0–16, Alaska left out of the automatic pick), picked by the country of the first track (`defaultImageryFor`), then `eox-s2cloudless` (Sentinel-2 cloudless 2016, CC BY 4.0, z14, 3 requests at once) for the rest of the world, and ArcGIS World Imagery, picked by hand only (its terms do not grant keyless use, docs/sources.md § Esri).
    The catalog also holds non-photographic base maps: topographic maps `ign-plan` (Plan IGN, France, z19), `swisstopo-carte` (Swiss national
    map, z19; blank outside Switzerland beyond z15) and `opentopomap` (worldwide, z17, CC BY-SA, volunteer server: offline
-   packs allowed for personal use only, capped at 2,000 tiles per day, see "Offline packs"). The EOX Sentinel-2 and the three
+   packs allowed for personal use only, capped at 2,000 tiles per day, see "Offline packs"). The three
    dated IGN orthophotos were removed in 2.1.2 (`REMOVED_IMAGERY_SOURCES` of `project/document.ts` opens a saved project that used one
-   with Esri World Imagery, resp. IGN BD ORTHO). Rejected sources (key required: Stadia,
+   with IGN BD ORTHO); EOX Sentinel-2, removed then, is back as its 2016 layer under the same id. Rejected sources (key required: Stadia,
    Thunderforest, SCAN 25): `docs/sources.md`.
    « Date des photos » (`settings.imageryDate`, `imageryDates.ts`): '' = the latest, `ign:<year>` = the IGN layer
    `ORTHOIMAGERY.ORTHOPHOTOS<year>` (2000–2024, each only the departments flown that year, white elsewhere at every zoom:
@@ -226,9 +226,10 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
    version for the day the photo was taken (`SRC_DATE2`, layer « 1.2m Resolution Metadata »). Kept for the session. The
    poster's flat map keeps the latest photos; an offline pack keeps the photos of the date (see "Offline packs").
    The picker groups them (`groupImagerySources`): photos, then maps (`map: true`), the sources covering the centre of the first
-   track first (regional before worldwide), then « Ne couvrent pas la trace ». Covering = inside the `coverage` box and, for IGN
-   and swisstopo, inside their country's `outline` (`geo/outlines.ts`, Natural Earth 1:50m simplified to 1.5–2 km, 1.5 km of
-   margin): the boxes overlap (Chamonix is in swisstopo's, Geneva in IGN's).
+   track first (regional before worldwide), then « Ne couvrent pas la trace ». Covering = inside the `coverage` box and, for the sources picked by country,
+   inside their `outline` (`geo/countryOutlines.ts`, by source id: Natural Earth simplified to 1.5–4 km, 1.5 km of margin; loaded on
+   demand by `loadCountryOutlines`, 16 kB gzip, to stay out of the 600 kB first screen): the boxes overlap (Chamonix is in swisstopo's,
+   Geneva in IGN's).
    Exact URLs, max zooms, encoding and CORS support are checked empirically (`docs/sources.md`); `sources.ts` is the single source of truth.
    A source without CORS goes through the Vite proxy (`/tiles/<id>/...`, see `vite.config.ts`).
 2. **Fetch** (`fetch.ts`): `fetch()` + `createImageBitmap`, priority queue, concurrency ~12, deduplication of in-flight requests,
@@ -461,8 +462,8 @@ once it is still (see "Volumetric clouds", Quality); the export goes back to the
 8. **State** (`store.ts`): `tracks: Track[]`, `addTracks`, `removeTrack`, `clearTracks`, `settings { terrainSourceId, imagerySourceId,
    imageryZoomOffset, exaggeration, … }` (the terrain keys; the other groups are described in their own sections), `setSetting`, `terrainStats`, `bounds` (union of the tracks) and `frameOrigin` (centroid of the
    first batch rounded to 0.01°, fixed as long as a track remains); the engine `area` is derived in the scene (`TerrainLayer`).
-   `fitRequest` (counter incremented to request a reframing), `loading` (import failures go through the messages, see "Interface"). On import, the imagery switches automatically to
-   IGN then swisstopo if the track lies entirely within their footprint, unless the user has already picked a source by hand.
+   `fitRequest` (counter incremented to request a reframing), `loading` (import failures go through the messages, see "Interface"). On the first import, the imagery switches automatically to
+   the source of the country of the track (`defaultImageryFor`, once the outlines are loaded; regions before countries), or to Sentinel-2 (EOX), unless the user has already picked a source by hand.
 9. **UI** (`ui/`): see "Interface" (shell, tabs, top bar, export drawer, status bar). Labels in
    French or English (see "Internationalisation"). Design system: `src/ui/theme.css`.
 
@@ -4502,7 +4503,7 @@ of a flyover of the loaded tracks; the view and the export then read them withou
   plan: overview shots and high orbits (coarse levels, already there), 4K export (one more level in a wide
   corridor).
 - **Policy** (`policy.ts`): one decision per source, reasons and links in `docs/sources.md`; a source missing from the
-  table is refused. OpenTopoMap and swisstopo (photos and map) are allowed for personal use
+  table is refused. OpenTopoMap, swisstopo (photos and map) and the open sources whose terms say nothing on bulk downloads (EOX, Bayern, ČÚZK, PDOK) are allowed for personal use
   (`personalUse`, warning in the panel) with a low limit. Esri World Imagery is refused (its terms forbid offline
   copies), at every date (the Wayback releases). A dated source (`ign-ortho@ign:2020`) follows the decision, limit and
   tile size of its source (`offlinePolicy` reads the id before `@`): the panel plans the photos of the chosen date

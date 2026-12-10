@@ -6,6 +6,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **The photos of the track's country, and a caution on Esri**: Esri World Imagery was the default everywhere. Reading Esri's terms in full showed that nothing in them allows an application without an account, nor publishing a film. The default is now IGN, and the first track picks the photos of its country (IGN in France, swisstopo in Switzerland); elsewhere Esri stays for now, with a caution under « Imagerie ». A source you chose yourself is kept. « Film automatique » no longer switches the base map to Esri.
+- **Open photos by country, Esri no longer picked**: Sentinel-2 cloudless 2016 (EOX, CC BY 4.0, 10 m) is back as the photos of the rest of the world, and the first track now picks the open aerial photos of its country: Spain (PNOA), Czechia (ČÚZK), the Netherlands (PDOK), Luxembourg, North Rhine-Westphalia (Geobasis NRW), Bavaria (LDBV), Austria (basemap.at), Japan (GSI) and the United States without Alaska (USGS), besides France (IGN) and Switzerland (swisstopo). Esri stays in the list, to pick by hand, with its caution. A project saved with Sentinel-2 opens with it again. The outlines of the countries load only after the first import, which keeps the first screen at 597.5 kB gzip (598.3 before); « Imagerie » lists the sources of the country of the track and no neighbour. Poland and Estonia are left out for now (terms not clear enough, docs/sources.md).
 
 ## 9.1.0 (December 2026)
 

@@ -37,6 +37,25 @@ const swisstopo = (typicalTileBytes: number): OfflinePolicy => ({
   typicalTileBytes,
 })
 
+// Open licences (CC BY, CC0, Zero): copying is allowed. `openData` where the provider states that no condition of use applies;
+// `openDataCareful` where its terms say nothing about bulk downloads, or ask for reasonable traffic (EOX, PDOK, Bayern, ČÚZK):
+// personal use, a low daily cap.
+const openData = (provider: string, typicalTileBytes: number): OfflinePolicy => ({
+  provider,
+  allowed: true,
+  get reason() { return t('offline.policy.openData') },
+  dailyLimit: 20_000,
+  typicalTileBytes,
+})
+const openDataCareful = (provider: string, typicalTileBytes: number, dailyLimit = 10_000): OfflinePolicy => ({
+  provider,
+  allowed: true,
+  personalUse: true,
+  get reason() { return t('offline.policy.openDataCareful') },
+  dailyLimit,
+  typicalTileBytes,
+})
+
 export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
   mapterhorn: {
     provider: 'mapterhorn',
@@ -61,6 +80,16 @@ export const OFFLINE_POLICIES: Readonly<Record<string, OfflinePolicy>> = {
     get reason() { return t('offline.policy.esri') },
     typicalTileBytes: 14_000,
   },
+  // CC BY 4.0 (the 2016 layer); EOX's FAQ advises caching tiles on the device, and asks for reasonable traffic, spread out
+  'eox-s2cloudless': openDataCareful('eox', 8_000, 5_000),
+  // Spain (CC BY 4.0, « No se aplican condiciones de acceso y uso »), NRW (Datenlizenz Deutschland – Zero: « ohne Einschränkungen oder
+  // Bedingungen »), Luxembourg (CC0): no condition of use
+  'pnoa-es': openData('pnoa', 15_000),
+  'nrw-dop': openData('nrw', 25_000),
+  'lu-ortho': openData('lu', 25_000),
+  'bayern-dop': openDataCareful('bayern', 30_000),
+  'cuzk-ortofoto': openDataCareful('cuzk', 30_000),
+  'pdok-luchtfoto': openDataCareful('pdok', 18_000),
   // CC BY 4.0, and basemap.at itself offers offline products and points to downloaders
   'basemap-at': {
     provider: 'basemap-at',
