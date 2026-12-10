@@ -1806,8 +1806,8 @@ The interface and the texts drawn into the films and posters exist in **French**
   highlight and the framing of the track, nothing in the console. Drawing (`src/scene/RegionHighlight.tsx`, geometry in `regionMesh.ts`, pure): the outside darkened
   (ink at 55 %) by one mesh, a box `REGION_AREA_MARGIN_M` around the region with the outer rings cut out and the
   enclaves filled (even-odd by ring depth, earcut on an equirectangular plane); the border as two `LineSegments2`
-  sharing one geometry, a 16 px white glow (`createGlowMaterial`, max blending) and a 2 px white line; an orange dot
-  (`LABEL_KIND_ACCENTS.climb`) at the centre of the track's box; the name (OSM `name`, bilingual names kept) at
+  sharing one geometry, a 16 px white glow (`createGlowMaterial`, max blending) and a 2 px white line; a dot in the track's colour
+  at the centre of the track's box, with the beacon: a ring in the same colour (white edge) that leaves the dot every `BEACON_PERIOD_S` (1.2 s) from 20 to 140 px and fades (`beaconPulse(timeS)`, pure, from the film time alone: preview and export agree; it shows with the highlight, so during the hold and fades with it, at the opening and the closing); the name (OSM `name`, bilingual names kept) at
   `labelPoint`, the cell of a 32 × 32 grid inside the region farthest from its border and from the dot, slightly
   pulled to the middle. The border points, the dot and the name are draped like the track (re-drape debounced, flushed
   by the export); everything skips the depth test (seen from almost straight above, the long triangles of the mask
