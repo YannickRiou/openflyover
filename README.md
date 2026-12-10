@@ -3,11 +3,11 @@
 <p align="center">Turn the track of an outing into a 3D flyover film, over the real terrain, with open data.</p>
 
 <p align="center">
-  <a href="https://github.com/YannickRiou/openflyover/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/YannickRiou/openflyover?style=flat-square&labelColor=113B54&color=024442"></a>
-  <a href="https://github.com/YannickRiou/openflyover/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/YannickRiou/openflyover/ci.yml?branch=master&label=CI&style=flat-square&labelColor=113B54"></a>
-  <a href="https://github.com/YannickRiou/openflyover/actions/workflows/ci.yml"><img alt="Line coverage" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FYannickRiou%2Fopenflyover%2Fbadges%2Fcoverage.json&style=flat-square&labelColor=113B54&color=024442"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-024442?style=flat-square&labelColor=113B54"></a>
-  <a href="https://yannickriou.github.io/openflyover/"><img alt="Try it in the browser" src="https://img.shields.io/badge/try%20it-in%20the%20browser-024442?style=flat-square&labelColor=113B54"></a>
+  <a href="https://github.com/YannickRiou/openflyover/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/YannickRiou/openflyover?style=flat-square&labelColor=14171c&color=2557d6"></a>
+  <a href="https://github.com/YannickRiou/openflyover/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/YannickRiou/openflyover/ci.yml?branch=master&label=CI&style=flat-square&labelColor=14171c"></a>
+  <a href="https://github.com/YannickRiou/openflyover/actions/workflows/ci.yml"><img alt="Line coverage" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FYannickRiou%2Fopenflyover%2Fbadges%2Fcoverage.json&style=flat-square&labelColor=14171c&color=2557d6"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2557d6?style=flat-square&labelColor=14171c"></a>
+  <a href="https://yannickriou.github.io/openflyover/"><img alt="Try it in the browser" src="https://img.shields.io/badge/try%20it-in%20the%20browser-2557d6?style=flat-square&labelColor=14171c"></a>
 </p>
 
 <p align="center">
@@ -103,7 +103,7 @@ All sources are open and keyless; the code declares them in `src/terrain/sources
 | Mapterhorn, AWS Terrain Tiles | terrain | open data (CC BY 4.0, OGL, public domain…) |
 | IGN Géoplateforme | orthophotos and Plan IGN in France | Licence Ouverte Etalab 2.0 |
 | swisstopo | orthophotos and national map in Switzerland | open data (OGD) |
-| Esri World Imagery | world orthophotos (default outside France and Switzerland) | Esri terms: credited "Powered by Esri", never in offline packs; keyless use is not covered by Esri's terms, a choice made knowingly ([details](docs/sources.md)) |
+| Esri World Imagery | world orthophotos, used where no open source covers the track | Esri terms: credited "Powered by Esri", never in offline packs; these terms keep the photos for Esri's customers and do not cover an application without an account, so the app shows a caution when Esri is chosen ([details](docs/sources.md)) |
 | basemap.at, GSI Japan, USGS The National Map | aerial photos of Austria, Japan, the United States | CC BY 4.0 (credit "Datenquelle: basemap.at"), Public Data License 1.0 (credit GSI), public domain (credit USGS) |
 | OpenTopoMap | world topographic map | CC BY-SA |
 | Open-Meteo | historical weather and forecast | CC BY 4.0, **non-commercial** API |
