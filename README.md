@@ -103,7 +103,7 @@ All sources are open and keyless; the code declares them in `src/terrain/sources
 | Mapterhorn, AWS Terrain Tiles | terrain | open data (CC BY 4.0, OGL, public domain…) |
 | IGN Géoplateforme | orthophotos and Plan IGN in France | Licence Ouverte Etalab 2.0 |
 | swisstopo | orthophotos and national map in Switzerland | open data (OGD) |
-| Esri World Imagery | world orthophotos, used where no open source covers the track | Esri terms: credited "Powered by Esri", never in offline packs; these terms keep the photos for Esri's customers and do not cover an application without an account, so the app shows a caution when Esri is chosen ([details](docs/sources.md)) |
+| Esri World Imagery | world orthophotos, used where no open source covers the track | Credited "Powered by Esri", never in offline packs. Esri keeps these photos for its customers: use them sparingly in OpenFlyover, which shows a caution when Esri is chosen. To get your own access to Esri's tiles, [create a free Esri account](https://location.arcgis.com/sign-up/) ([details](docs/sources.md)) |
 | basemap.at, GSI Japan, USGS The National Map | aerial photos of Austria, Japan, the United States | CC BY 4.0 (credit "Datenquelle: basemap.at"), Public Data License 1.0 (credit GSI), public domain (credit USGS) |
 | OpenTopoMap | world topographic map | CC BY-SA |
 | Open-Meteo | historical weather and forecast | CC BY 4.0, **non-commercial** API |
