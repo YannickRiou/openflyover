@@ -42,6 +42,8 @@ import {
   REGION_REACH_M,
   regionDistanceM,
   regionHighlightOpacity,
+  beaconPulse,
+  BEACON_PERIOD_S,
   regionView,
   shotBlend,
   SHOT_GLIDE_DEG,
@@ -323,6 +325,17 @@ describe('region highlight opacity', () => {
     for (const shot of [{ style: 'situation', durationS: 8 }, { style: 'descente', durationS: 8, highlight: true }] as const) {
       expect(regionHighlightOpacity(clockOf(shot, shot), 0)).toBe(0)
     }
+  })
+
+  it('the beacon pulses once per period from the film time alone', () => {
+    expect(beaconPulse(0)).toEqual({ grow: 0, alpha: 1 })
+    expect(beaconPulse(BEACON_PERIOD_S * 7).grow).toBeCloseTo(0, 9)
+    const mid = beaconPulse(BEACON_PERIOD_S * 3.5)
+    expect(beaconPulse(BEACON_PERIOD_S * 0.5).grow).toBeCloseTo(mid.grow, 9)
+    expect(mid.grow).toBeGreaterThan(0.5)
+    expect(mid.alpha).toBeLessThan(0.5)
+    expect(beaconPulse(-0.3).grow).toBeGreaterThanOrEqual(0)
+    expect(beaconPulse(BEACON_PERIOD_S - 1e-9).alpha).toBeCloseTo(0, 6)
   })
 
   it('a cut keeps it whole until the cut', () => {

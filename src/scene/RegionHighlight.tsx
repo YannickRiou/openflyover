@@ -6,7 +6,7 @@
  * nothing is drawn and the shot frames the track as before.
  *
  * Everything skips the depth test and is drawn after the terrain and the track line, in this order: darkened outside,
- * border (glow then line), dot and name. Unlit colours divided by the exposure, like the track. Opacity is a pure
+ * border (glow then line), dot, its pulsing ring (the beacon: `beaconPulse`, from the film time) and name. Unlit colours divided by the exposure, like the track. Opacity is a pure
  * function of the film time (`regionHighlightOpacity`) so the preview and the export draw the same frames.
  * Hidden on the poster's overview still.
  */
@@ -32,11 +32,11 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import type { TerrainEngine } from '../core/types'
 import { exportRenderScale, isExportBusy, registerDrapeFlush, useExportStore, drapesHeld } from '../export/store'
 import { filmRegionId, highlightsRegion } from '../film/model'
-import { REGION_AREA_MARGIN_M, regionHighlightOpacity } from '../flyover/filmCamera'
+import { REGION_AREA_MARGIN_M, beaconPulse, regionHighlightOpacity } from '../flyover/filmCamera'
 import { centroid } from '../geo/lonLat'
 import { syncRegion, useRegionStore } from '../osm/region'
 import { useAppStore } from '../state/store'
-import { LABEL_KIND_ACCENTS, LABEL_PANEL_COLOR, spriteScaleForPixels } from './labelModel'
+import { LABEL_PANEL_COLOR, spriteScaleForPixels } from './labelModel'
 import { buildRegionMesh, ringSegments } from './regionMesh'
 import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
@@ -51,8 +51,9 @@ const DARK_OPACITY = 0.55
 const BORDER_PX = 2
 const BORDER_GLOW_PX = 16
 /** Diameter of the outing's dot and size of the name (CSS pixels, × the export render scale). */
-const DOT_PX = 16
-const DOT_COLOR = LABEL_KIND_ACCENTS.climb
+const DOT_PX = 20
+/** The beacon's ring grows from the dot to this diameter (CSS pixels), at each pulse. */
+const BEACON_PX = 140
 const NAME_FONT_PX = 28
 const NAME_PAD_PX = 12
 /** Texture pixels per CSS pixel. */
@@ -71,8 +72,8 @@ function canvasTexture(canvas: HTMLCanvasElement): CanvasTexture {
   return texture
 }
 
-/** The orange dot with a white ring; null where 2D canvases are unavailable (jsdom). */
-function drawDotTexture(): CanvasTexture | null {
+/** The dot in the track's colour with a white ring; null where 2D canvases are unavailable (jsdom). */
+function drawDotTexture(color: string): CanvasTexture | null {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = DOT_PX * TEXTURE_SCALE
   const ctx = canvas.getContext('2d')
@@ -80,11 +81,29 @@ function drawDotTexture(): CanvasTexture | null {
   const c = canvas.width / 2
   ctx.beginPath()
   ctx.arc(c, c, c - TEXTURE_SCALE * 2, 0, Math.PI * 2)
-  ctx.fillStyle = DOT_COLOR
+  ctx.fillStyle = color
   ctx.fill()
   ctx.lineWidth = TEXTURE_SCALE * 2.5
   ctx.strokeStyle = '#FFFFFF'
   ctx.stroke()
+  return canvasTexture(canvas)
+}
+
+/** The ring in the track's colour inside a white edge; null where 2D canvases are unavailable. */
+function drawRingTexture(color: string): CanvasTexture | null {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = BEACON_PX * TEXTURE_SCALE
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  const c = canvas.width / 2
+  const radius = c - TEXTURE_SCALE * 6
+  for (const [width, style] of [[TEXTURE_SCALE * 9, '#FFFFFF'], [TEXTURE_SCALE * 5, color]] as const) {
+    ctx.lineWidth = width
+    ctx.strokeStyle = style
+    ctx.beginPath()
+    ctx.arc(c, c, radius, 0, Math.PI * 2)
+    ctx.stroke()
+  }
   return canvasTexture(canvas)
 }
 
@@ -136,33 +155,33 @@ export function RegionHighlight() {
     const lineMaterial = new LineMaterial({ worldUnits: false, transparent: true, depthTest: false, depthWrite: false })
     const glow = new LineSegments2(new LineSegmentsGeometry(), glowMaterial)
     const line = new LineSegments2(glow.geometry, lineMaterial)
-    const dotTexture = drawDotTexture()
     const sprite = (map: CanvasTexture | null) =>
       new Sprite(new SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false }))
-    const dot = sprite(dotTexture)
+    const dot = sprite(null)
+    const ring = sprite(null)
     const name = sprite(null)
     const group = new Group()
     group.name = 'region-highlight'
     group.visible = false
-    ;[dark, glow, line, dot, name].forEach((object, i) => {
+    ;[dark, glow, line, ring, dot, name].forEach((object, i) => {
       object.renderOrder = RENDER_ORDER + i / 100
       object.frustumCulled = false
       object.raycast = () => {}
       group.add(object)
     })
-    return { group, dark, glow, line, dot, name, dotTexture }
+    return { group, dark, glow, line, ring, dot, name }
   }, [])
   useEffect(
     () => () => {
-      const { dark, glow, line, dot, name, dotTexture } = parts
+      const { dark, glow, line, ring, dot, name } = parts
       dark.geometry.dispose()
       dark.material.dispose()
       glow.geometry.dispose()
       glow.material.dispose()
       line.material.dispose()
+      ring.material.dispose()
       dot.material.dispose()
       name.material.dispose()
-      dotTexture?.dispose()
     },
     [parts],
   )
@@ -171,6 +190,22 @@ export function RegionHighlight() {
   useEffect(() => {
     partsRef.current = parts
   })
+
+  // the dot, in the colour of the track
+  const dotColor = track?.color ?? '#FFFFFF'
+  useEffect(() => {
+    const drawn = drawDotTexture(dotColor)
+    const ringDrawn = drawRingTexture(dotColor)
+    const { dot, ring } = partsRef.current
+    dot.material.map = drawn
+    ring.material.map = ringDrawn
+    dot.material.needsUpdate = ring.material.needsUpdate = true
+    wakeScene()
+    return () => {
+      drawn?.dispose()
+      ringDrawn?.dispose()
+    }
+  }, [parts, dotColor])
 
   // the name, redrawn once the web font is there
   const [fontVersion, setFontVersion] = useState(0)
@@ -263,14 +298,15 @@ export function RegionHighlight() {
   )
 
   useFrame(({ camera, gl, size }) => {
-    const { group, dark, glow, line, dot, name } = partsRef.current
+    const { group, dark, glow, line, ring, dot, name } = partsRef.current
     const { playback } = useAppStore.getState()
     const { phase, request } = useExportStore.getState()
     // the share of the image the video gives them (`exportRenderScale`): the preview shows them as the film will
     const renderScale = exportRenderScale(size.width, size.height)
     const c = clockRef.current
     const poster = isExportBusy(phase) && request?.still?.overview === true
-    const opacity = built && !poster ? regionHighlightOpacity(c, playback.timeS ?? c.timeAtProgress(playback.progress)) : 0
+    const timeS = playback.timeS ?? c.timeAtProgress(playback.progress)
+    const opacity = built && !poster ? regionHighlightOpacity(c, timeS) : 0
     group.visible = opacity > MIN_OPACITY
     if (!group.visible) return
     const gain = 1 / gl.toneMappingExposure
@@ -286,6 +322,13 @@ export function RegionHighlight() {
     dot.scale.set(DOT_PX * pixel, DOT_PX * pixel, 1)
     dot.material.color.setScalar(gain)
     dot.material.opacity = opacity
+    // the beacon: a ring leaving the dot once per period, a pure function of the film time
+    const pulse = beaconPulse(timeS)
+    const ringPx = DOT_PX + (BEACON_PX - DOT_PX) * pulse.grow
+    ring.scale.set(ringPx * pixel, ringPx * pixel, 1)
+    ring.position.copy(dot.position)
+    ring.material.color.setScalar(gain)
+    ring.material.opacity = opacity * pulse.alpha
     const nameSize = nameSizeRef.current
     name.visible = nameSize !== null
     if (nameSize) name.scale.set(nameSize.width * pixel, nameSize.height * pixel, 1)

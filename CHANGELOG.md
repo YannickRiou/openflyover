@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **A beacon while the view holds on the region**: during « Maintien » of a highlighted region, the dot that marks the outing is now in the colour of the track and sends out a ring about every 1.2 seconds, so you see where you are before the dive. It fades with the highlight, at the opening and at the closing, and it is drawn from the film time alone: the exported video shows the same pulses as the preview. No setting.
+
 ## 9.1.0 (December 2026)
 
 - **« Nouveautés 9.1 »**: frosted glass behind the titles in every style, the neon in your colour, names always readable on the timeline.
