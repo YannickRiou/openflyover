@@ -757,6 +757,11 @@ export function MapSettings() {
             onChange={(source) => setSetting('imagerySourceId', source)}
           />
           <p className="type-hint">{t('light.map.imageryAuto')}</p>
+          {settings.imagerySourceId === 'arcgis-world-imagery' && (
+            <p className="type-hint text-(--status-attention)" role="note" data-testid="imagery-esri-caution">
+              {t('light.map.imageryEsriCaution')}
+            </p>
+          )}
         </div>
         </ModeGate>
 

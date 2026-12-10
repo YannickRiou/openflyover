@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The photos of the track's country, and a caution on Esri**: Esri World Imagery was the default everywhere. Reading Esri's terms in full showed that nothing in them allows an application without an account, nor publishing a film. The default is now IGN, and the first track picks the photos of its country (IGN in France, swisstopo in Switzerland); elsewhere Esri stays for now, with a caution under « Imagerie ». A source you chose yourself is kept. « Film automatique » no longer switches the base map to Esri.
+
 ## 9.1.0 (December 2026)
 
 - **« Nouveautés 9.1 »**: frosted glass behind the titles in every style, the neon in your colour, names always readable on the timeline.

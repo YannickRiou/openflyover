@@ -50,7 +50,7 @@ describe('vividStrength', () => {
   it('is the setting with the IGN photos only, and keeps the setting for any other imagery', () => {
     expect(vividStrength({ imagerySourceId: 'ign-ortho', imageryVivid: 0.4 })).toBe(0.4)
     expect(vividStrength({ imagerySourceId: 'ign-plan', imageryVivid: 1 })).toBe(0)
-    expect(vividStrength({ imagerySourceId: DEFAULT_SETTINGS.imagerySourceId, imageryVivid: 1 })).toBe(0)
+    expect(vividStrength({ imagerySourceId: 'arcgis-world-imagery', imageryVivid: 1 })).toBe(0)
     expect(DEFAULT_SETTINGS.imageryVivid).toBe(1)
   })
 

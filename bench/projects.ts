@@ -66,7 +66,8 @@ export function buildBenchProject(project: BenchProject, gpx: string): string {
   const [track] = assignColors(parseGpx(gpx, 'tour-du-mont-blanc-j1.gpx'))
   const state: ProjectSource = {
     tracks: [{ ...track, id: 'bench-tmb-j1' }],
-    settings: project.settings(DEFAULT_SETTINGS),
+    // Esri World Imagery, the default when the results of docs/benchmark.md were measured: kept so that they compare
+    settings: project.settings({ ...DEFAULT_SETTINGS, imagerySourceId: 'arcgis-world-imagery' }),
     playback: { ...DEFAULT_PLAYBACK },
   }
   return serializeProject(state, project.name)

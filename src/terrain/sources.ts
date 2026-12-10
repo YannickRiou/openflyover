@@ -240,6 +240,17 @@ export function groupImagerySources(at?: LonLat, sources: readonly ImagerySource
   return groups.filter((g) => g.sources.length > 0)
 }
 
+/**
+ * The aerial photos to start with for a track around `at`: IGN in France, swisstopo in Switzerland (the sources whose
+ * `outline` says where they really have photos: a `coverage` box alone answers blank tiles past the border), else the
+ * worldwide one.
+ */
+export function defaultImageryFor(at: LonLat): string {
+  const photos = IMAGERY_SOURCES.filter((s) => !s.map)
+  const national = photos.find((s) => s.outline && insideOutline(at, s.outline))
+  return (national ?? photos.find((s) => !s.coverage) ?? photos[0]).id
+}
+
 export function getImagerySource(id: string): ImagerySource {
   return IMAGERY_SOURCES.find((s) => s.id === id) ?? IMAGERY_SOURCES[0]
 }

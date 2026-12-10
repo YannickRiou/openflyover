@@ -21,6 +21,7 @@ import { DEFAULT_MARKER, DEFAULT_TRACK_RIBBON, DEFAULT_TRACK_STYLE, DEFAULT_TRAC
 import type { MarkerSettings, TrackRibbonSettings, TrackStyle, TrackTailSettings } from '../scene/markerSettings'
 import type { TrackColorBy } from '../flyover/trackColor'
 import { centroid } from '../geo/lonLat'
+import { defaultImageryFor } from '../terrain/sources'
 import type { FileTarget } from '../platform/platform'
 import { DEFAULT_LANDMARK_SETTINGS } from '../osm/landmarks'
 import { DEFAULT_LABELS } from '../scene/labelModel'
@@ -217,7 +218,7 @@ export interface AppState {
 export const DEFAULT_SETTINGS: Settings = {
   terrainSourceId: 'mapterhorn',
   demClean: DEFAULT_DEM_CLEAN,
-  imagerySourceId: 'arcgis-world-imagery',
+  imagerySourceId: 'ign-ortho',
   imageryDate: '',
   imageryZoomOffset: 1,
   imageryVivid: 1,
@@ -310,7 +311,10 @@ export const useAppStore = create<AppState>()((set, get) => ({
     const bounds = unionBounds(tracks)!
     const frameOrigin = state.frameOrigin ?? computeFrameOrigin(bounds)
 
-    set({ tracks, bounds, frameOrigin, fitRequest: state.fitRequest + 1 })
+    // the first track sets the photos of its country, unless a source was already chosen
+    const untouched = state.tracks.length === 0 && state.settings.imagerySourceId === DEFAULT_SETTINGS.imagerySourceId
+    const settings = untouched ? { ...state.settings, imagerySourceId: defaultImageryFor(centroid(bounds)) } : state.settings
+    set({ tracks, bounds, frameOrigin, settings, fitRequest: state.fitRequest + 1 })
   },
 
   removeTrack(id) {
