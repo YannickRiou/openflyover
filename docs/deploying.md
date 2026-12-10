@@ -118,7 +118,7 @@ AddType application/manifest+json .webmanifest
 
   (one line in the header). The hash is the one of the small script in `dist/index.html` (the dark-theme and iOS lines before the first paint); a new release can change it, so compute it again from the built file: copy the text between the two `<script>` tags (the one without `src`) into a file `inline.js`, then run `openssl dgst -sha256 -binary inline.js | base64`. If you use your own map, landmark or weather servers ([self-hosting](self-hosting.md)), replace the matching hosts. `frame-ancestors` only works as a header, not in a `<meta>` tag.
 - **On the desktop application** the Strava identifiers and tokens are in the web view's `localStorage` in the application's own data folder (no system keychain is used yet): anyone who can read your user profile can read them. Disconnect from Strava in the app to forget the tokens, and revoke the application's access from your Strava account if the computer is shared.
-- A public site remains subject to the terms of the sources ([README, "Data sources"](../README.md#data-sources)).
+- A public site remains subject to the terms of the sources ([Data sources](sources.md)).
 - A long video takes a lot of memory (about twice its size) where it cannot be written directly to disk (Firefox,
   Safari); Chrome, Edge and the desktop application write it as the export progresses.
 
