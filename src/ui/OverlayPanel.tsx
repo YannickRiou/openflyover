@@ -414,10 +414,13 @@ export function StyleOverrides({
   overlay,
   own: widgetOwn,
   fonts = { title: true, number: true },
+  accent: accentField = true,
   onChange,
 }: {
   overlay: OverlaySettings
   own?: OverlayOverrides
+  /** false when the accent has its own field next to the style (« Couleur du néon ») */
+  accent?: boolean
   /** the fonts the widget reads (`WIDGET_FONTS`); the whole overlay reads both */
   fonts?: { title: boolean; number: boolean }
   onChange(patch: OverlayOverrides | null): void
@@ -436,7 +439,7 @@ export function StyleOverrides({
       value={Object.keys(own).length > 0 ? t('overlay.custom') : widget ? t('overlay.sameAsOverlay') : t('overlay.overrides.style')}
       paths={widget ? [] : ['overlay.overrides']}
     >
-      <ColorField label={t('overlay.overrides.accent')} value={toHex(theme.accent)} onChange={(accent) => onChange({ accent })} />
+      {accentField && <ColorField label={t('overlay.overrides.accent')} value={toHex(theme.accent)} onChange={(accent) => onChange({ accent })} />}
       <ColorField label={t('overlay.overrides.text')} value={toHex(theme.text)} onChange={(text) => onChange({ text })} />
       {panel ? (
         <>
@@ -594,8 +597,19 @@ export function OverlayPanel() {
           </RadioGroup>
           <p className="type-hint">{t('overlay.panel.styleHint')}</p>
         </fieldset>
+        {/* the neon is its colour: chosen here in every mode (the accent of the style: edge and glow of the panels, units, profile, mini-map) */}
+        {overlay.style === 'neon' && (
+          <>
+            <ColorField
+              label={t('overlay.panel.neonColor')}
+              value={toHex(resolveOverlayTheme(overlay.style, overlay.overrides).accent)}
+              onChange={(accent) => setSetting('overlay', withOverrides(overlay, { accent }))}
+            />
+            <p className="type-hint">{t('overlay.panel.neonColorHint')}</p>
+          </>
+        )}
         <ModeGate min="expert" paths={['overlay.overrides']}>
-          <StyleOverrides overlay={overlay} onChange={(patch) => setSetting('overlay', withOverrides(overlay, patch))} />
+          <StyleOverrides overlay={overlay} accent={overlay.style !== 'neon'} onChange={(patch) => setSetting('overlay', withOverrides(overlay, patch))} />
         </ModeGate>
       </PanelSection>
 

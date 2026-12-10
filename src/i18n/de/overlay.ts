@@ -143,6 +143,8 @@ const messages: Messages['overlay'] = {
   'panel.show': 'Overlay anzeigen',
   'panel.showHint': 'Zähler, Profil, Minikarte, Wetter, Logo und freier Text im Film eingeblendet, wie exportiert. Die Titel haben einen eigenen Schalter (Titel, unten); Texte und Fotos der Timeline erscheinen immer.',
   'panel.style': 'Stil',
+  'panel.neonColor': 'Neonfarbe',
+  'panel.neonColorHint': 'Der Schein und der Rand der Felder, die Einheiten, das Profil und die Minikarte nehmen diese Farbe an.',
   'panel.labels3d': '3D-Beschriftungen',
   'panel.labels3dHint': 'Die oben angehakten Beschriftungen bleiben den ganzen Film über sichtbar, innerhalb der gewählten Reichweite. Mit ◇ setzen Sie Schlüssel, um sie auszublenden und überblendet zurückzuholen: 100 % zeigt sie, 0 % blendet sie aus.',
   'panel.labels3dWhich': 'Welche Landmarken (Gipfel, Pässe, Hütten…): Karte › Landmarken und POI.',

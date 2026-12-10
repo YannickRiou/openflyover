@@ -284,6 +284,22 @@ describe('resolveOverlayTheme', () => {
     expect(OVERLAY_THEMES.broadcast.accent).not.toBe('#00ff00')
   })
 
+  it('gives the neon its colour: the edge and the glow of the panels and of the photo mats follow the accent', () => {
+    const neon = OVERLAY_THEMES.neon
+    const theme = resolveOverlayTheme('neon', { accent: '#ff8800' })
+    expect(parseColor(theme.panel?.stroke ?? '')).toEqual({ r: 255, g: 136, b: 0, a: parseColor(neon.panel?.stroke ?? '')?.a })
+    expect(parseColor(theme.panel?.shadow?.color ?? '')).toEqual({ r: 255, g: 136, b: 0, a: parseColor(neon.panel?.shadow?.color ?? '')?.a })
+    expect(theme.panel?.shadow?.blur).toBe(neon.panel?.shadow?.blur)
+    expect(toHex(theme.photo.stroke ?? '')).toBe('#ff8800')
+    expect(toHex(theme.photo.shadow?.color ?? '')).toBe('#ff8800')
+    expect(toHex(theme.profile.area)).toBe('#ff8800')
+    // the glow stays with a panel colour of the user's
+    expect(toHex(resolveOverlayTheme('neon', { accent: '#ff8800', panel: '#000000' }).panel?.stroke ?? '')).toBe('#ff8800')
+    // a style whose shadow is not its accent keeps it
+    expect(resolveOverlayTheme('broadcast', { accent: '#ff8800' }).panel).toEqual(OVERLAY_THEMES.broadcast.panel)
+    expect(neon.panel?.stroke).toBe('rgba(94, 240, 255, 0.75)')
+  })
+
   it('derives the secondary text from the text colour', () => {
     const theme = resolveOverlayTheme('app', { text: '#102030' })
     expect(theme.text).toBe('#102030')

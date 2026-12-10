@@ -143,6 +143,8 @@ const messages: Messages['overlay'] = {
   'panel.show': 'Show the overlay',
   'panel.showHint': 'Counters, profile, mini-map, weather, logo and free text burned into the film, as exported. The titles have their own switch (Titles, below); the texts and photos of the timeline always show.',
   'panel.style': 'Style',
+  'panel.neonColor': 'Neon colour',
+  'panel.neonColorHint': 'The glow and the edge of the panels, the units, the profile and the mini-map take this colour.',
   'panel.labels3d': '3D labels',
   'panel.labels3dHint': 'The labels ticked above show the whole film, within the range chosen. With ◇, set keyframes to hide them and bring them back with a fade: 100 % shows them, 0 % hides them.',
   'panel.labels3dWhich': 'Which landmarks (summits, passes, huts…): Map › Landmarks and points of interest.',
