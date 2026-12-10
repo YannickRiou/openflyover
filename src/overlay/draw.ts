@@ -834,7 +834,7 @@ export function fillText(p: Painter, text: string, x: number, y: number, style: 
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)'
     ctx.strokeText(caseOf(text, style), x, y)
   } else if (theme.textShadow) {
-    // shadow only: darker and wider than the soft shadow that accompanies the blurred backing
+    // shadow only: darker and wider than the soft shadow that accompanies the glass backing
     const alone = backing === 'shadow'
     ctx.shadowColor = alone ? 'rgba(0, 0, 0, 0.85)' : theme.textShadow.color
     ctx.shadowBlur = theme.textShadow.blur * (alone ? 1.5 : 1) * p.u * p.px
@@ -893,9 +893,15 @@ function glassEdge(ctx: OverlayContext2D, y: number, h: number, u: number, px: n
   ctx.stroke()
 }
 
+/** The glass behind a widget of a style without panel: how far it reaches beyond the text (u), its corners, its smoked fill. */
+export const BACKING_OUTSET_X = 2.6
+const BACKING_OUTSET_Y = 2
+const BACKING_RADIUS = 1.8
+export const BACKING_FILL = 'rgba(16, 25, 31, 0.42)'
+
 /**
  * Background of a widget: the style's panel (with an accent bar on the `align` side when the style has one),
- * or, for the styles without panel, a discreet blurred rounded rectangle that keeps light text readable on snow
+ * or, for the styles without panel, a light frame of frosted glass that keeps light text readable on snow
  * (none when the user chose the shadow or the outline of the text instead, see `fillText`).
  */
 function drawPanel(p: Painter, x: number, y: number, w: number, h: number, align: CanvasTextAlign = 'left'): void {
@@ -903,16 +909,18 @@ function drawPanel(p: Painter, x: number, y: number, w: number, h: number, align
   const panel = theme.panel
   if (!panel) {
     if ((theme.textBacking ?? DEFAULT_TEXT_BACKING) !== 'blur') return
-    // the rectangle is drawn off the canvas and only its blurred shadow lands in place (`ctx.filter` is missing in Safari)
-    const away = p.size.width + w + 10 * u
+    // frosted glass round the widget, as the panels of the other styles: the film blurred behind it, a light smoked fill,
+    // the edge catching the light and a soft drop shadow (it replaces a darkened blurred rectangle, which showed as a stain)
+    const [gx, gy, gw, gh, r] = [x - BACKING_OUTSET_X * u, y - BACKING_OUTSET_Y * u, w + 2 * BACKING_OUTSET_X * u, h + 2 * BACKING_OUTSET_Y * u, BACKING_RADIUS * u]
     ctx.save()
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
-    ctx.shadowBlur = 4 * u * p.px
-    ctx.shadowOffsetX = away * p.px
-    ctx.shadowOffsetY = 0
-    ctx.fillStyle = '#000000'
-    roundedRect(ctx, x - away - 1.4 * u, y - 1 * u, w + 2.8 * u, h + 2 * u, 2.2 * u)
-    ctx.fill()
+    roundedRect(ctx, gx, gy, gw, gh, r)
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)'
+    ctx.shadowBlur = 2.6 * u * p.px
+    ctx.shadowOffsetY = 0.6 * u * p.px
+    frost(p, gx, gy, gw, gh, r)
+    glassFill(ctx, BACKING_FILL, gy, gh)
+    ctx.shadowColor = 'transparent'
+    glassEdge(ctx, gy, gh, u, p.px)
     ctx.restore()
     return
   }

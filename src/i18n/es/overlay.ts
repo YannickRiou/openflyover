@@ -46,7 +46,7 @@ const messages: Messages['overlay'] = {
   'style.cinema': 'Cine',
   'style.journal': 'Diario de ruta',
   'style.tableau': 'Panel deportivo',
-  'backing.blur': 'Rectángulo redondeado desenfocado',
+  'backing.blur': 'Marco de vidrio esmerilado',
   'backing.shadow': 'Solo sombra del texto',
   'backing.outline': 'Solo contorno del texto',
   'labelKind.climb': 'Subida',

@@ -2772,8 +2772,9 @@ exports) gets it from the terrain source of the settings.
   drawn whenever the overlay is on. Removed ids (`sport`, `mono`, `topo`, `magazine`, never released) open in `broadcast`,
   `editorial`, `editorial`, `editorial` (`withKnownStyle`, in `SETTING_UPGRADES`, for the overlay and the poster). Also for
   the poster (`POSTER_LAYOUTS`). **Text backing** (`OverlayOverrides.textBacking`, styles without panel: Éditorial, Cinéma):
-  'blur' (default: `drawPanel` draws a rounded rect off-canvas and only its `shadowBlur` shadow lands in place, no
-  `ctx.filter` for Safari; replaces the former oval scrim), 'shadow' (darker, wider text shadow), 'outline' (`strokeText`
+  'blur' (default, « Cadre en verre dépoli »: `drawPanel` draws a glass panel round the widget, `BACKING_FILL` over the film
+  blurred behind it (`frost`), `glassEdge` and a soft drop shadow, as the panels of the other styles but lighter; it replaces
+  the darkened blurred rectangle, which showed as a stain on the image), 'shadow' (darker, wider text shadow), 'outline' (`strokeText`
   rim). **Labels** follow the style (`OverlayTheme.label`, `resolveLabelStyle`: font, panel, text colour, radius, one accent
   per `LandmarkKind`), even with the overlay off; `OverlaySettings.labelColors?` (partial kind → '#rrggbb',
   `isValidLabelColors`, `withLabelColor`) overrides an accent; Éditorial reproduces the former look.

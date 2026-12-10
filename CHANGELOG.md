@@ -6,6 +6,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 ## Unreleased
 
 - **The neon in your colour**: the style « Néon nuit » glowed in cyan only. « Couleur du néon », under the style in « Habillage », now sets the colour of the glow and of the edge of its panels and photo cards, and with them the units, the profile and the mini-map. It is there in every mode; the cards and widgets that have their own « Accent » glow in it too. A film that never changed it stays cyan.
+- **Frosted glass behind the titles**: in the styles that write straight on the image (« Éditorial », « Cinéma »), the title and closing cards, the counters and the texts sat on a darkened, blurred rectangle that showed as a smudge on the landscape. They now sit in a frame of frosted glass, like the panels of the other styles but lighter: the film is blurred behind it, a fine edge catches the light and a soft shadow lifts it off the image. In « Fond du texte », « Rectangle arrondi flouté » becomes « Cadre en verre dépoli »; « Ombre du texte seulement » and « Contour du texte seulement » are unchanged.
 
 ## 9.0.0 (December 2026)
 
