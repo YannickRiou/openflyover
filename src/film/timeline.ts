@@ -1460,3 +1460,39 @@ export function followStops(
   const media = after.media.map((m) => follow(m, before.media))
   return changed ? { ...after, texts, media } : after
 }
+
+/** A block of a lane, in pixels from the left of the content, for the placement of its name. `needPx`: width the name needs inside the block (padding and icon included); `labelPx`: width of the name on its flag (its padding included). */
+export interface LabelSpan {
+  id: string
+  startPx: number
+  endPx: number
+  needPx: number
+  labelPx: number
+}
+/** Where the flag of a block too short for its name hangs over the lane: its left edge, and its row (0 is the nearest to the lane). */
+export interface FlagPlace {
+  leftPx: number
+  row: number
+}
+/** Rows of flags over a lane, and the gap kept between two flags of a row (pixels). */
+export const FLAG_ROWS = 2
+export const FLAG_GAP_PX = 4
+
+/**
+ * The flags of a lane: a block whose name does not fit inside it gets a flag over the lane, starting over the block (pushed
+ * back inside the content at its right end). A flag that would cover the one before it goes up a row; with no row free the
+ * block gets none (its name still shows when it is hovered). A block whose name fits has no flag.
+ */
+export function placeFlags(spans: readonly LabelSpan[], leftPx: number, rightPx: number): Map<string, FlagPlace> {
+  const out = new Map<string, FlagPlace>()
+  const taken: number[] = Array.from({ length: FLAG_ROWS }, () => Number.NEGATIVE_INFINITY)
+  for (const s of [...spans].sort((a, b) => a.startPx - b.startPx || a.endPx - b.endPx)) {
+    if (s.endPx - s.startPx >= s.needPx) continue
+    const x = Math.max(leftPx, Math.min(s.startPx, rightPx - s.labelPx))
+    const row = taken.findIndex((end) => x >= end + FLAG_GAP_PX)
+    if (row < 0) continue
+    taken[row] = x + s.labelPx
+    out.set(s.id, { leftPx: x, row })
+  }
+  return out
+}

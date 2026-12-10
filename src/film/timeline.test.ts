@@ -63,6 +63,9 @@ import {
   syncClip,
   syncClipPlacement,
   TICK_LABEL_PX,
+  FLAG_GAP_PX,
+  FLAG_ROWS,
+  placeFlags,
   tickLabelFlips,
   timelineContentWidth,
   updateCameraKey,
@@ -1215,5 +1218,34 @@ describe('blocks as a group', () => {
     expect(pasteBlocks(film, clip, 0)!.ids).toHaveLength(2)
     expect(pasteBlocks(film, clip, 0, (src) => src !== 'src-media-1')!.ids).toHaveLength(1)
     expect(pasteBlocks(film, copyBlocks(film, ['media-1'])!, 0, () => false)).toBeNull()
+  })
+
+  describe('placeFlags', () => {
+    const span = (id: string, startPx: number, endPx: number, needPx = 60, labelPx = 50) => ({ id, startPx, endPx, needPx, labelPx })
+    const place = (spans: ReturnType<typeof span>[], left = 0, right = 1000) => Object.fromEntries(placeFlags(spans, left, right))
+
+    it('gives no flag to a block wide enough for its name', () => {
+      expect(place([span('a', 100, 200)])).toEqual({})
+    })
+
+    it('hangs the flag of a short block over its start, on the first row', () => {
+      expect(place([span('a', 100, 110)])).toEqual({ a: { leftPx: 100, row: 0 } })
+    })
+
+    it('sends a flag that would cover the one before it up a row, and back down once there is room', () => {
+      const placed = place([span('a', 100, 110), span('b', 120, 130), span('c', 100 + 50 + FLAG_GAP_PX, 170)])
+      expect(placed).toEqual({ a: { leftPx: 100, row: 0 }, b: { leftPx: 120, row: 1 }, c: { leftPx: 154, row: 0 } })
+    })
+
+    it('gives none when every row is taken, whatever the order of the spans', () => {
+      const spans = [span('c', 124, 130), span('a', 100, 110), span('b', 112, 120)]
+      expect(Object.keys(place(spans)).sort()).toEqual(['a', 'b'])
+      expect(FLAG_ROWS).toBe(2)
+    })
+
+    it('keeps a flag inside the content at its right end', () => {
+      expect(place([span('a', 990, 996)], 0, 1000)).toEqual({ a: { leftPx: 950, row: 0 } })
+      expect(place([span('a', -20, -10)], 0, 1000)).toEqual({ a: { leftPx: 0, row: 0 } })
+    })
   })
 })

@@ -1211,4 +1211,43 @@ describe('Timeline: the modes of the interface', () => {
     act(() => root.unmount())
     setSetting('film', settings.film)
   })
+
+  it('draws the name of a stop too short for it beside the block, whole, and puts it back inside once zoomed in', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof ResizeObserver
+    const segments = [{ points: [6.8, 6.81, 6.82].map((lon, i) => ({ lon, lat: 45.9, ele: 1000 + i * 10 })) }]
+    const track = buildTrack({ name: 'Sortie', source: 'gpx', segments })
+    useAppStore.setState({ tracks: [track], filmSelection: null })
+    const settings = useAppStore.getState().settings
+    const stop = { id: 'stop-court', atM: track.stats.distanceM / 2, durationS: 3, camera: 'orbite' as const, label: 'Col du Grand Saint-Florent' }
+    await act(async () => useAppStore.getState().setSetting('film', { ...DEFAULT_FILM, autoStops: false, stops: [stop] }))
+    useExportStore.setState({ phase: 'idle' })
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<Timeline />))
+    const block = () => host.querySelector<HTMLElement>('[data-item="stop-court"]')!
+    const names = () => Array.from(host.querySelectorAll('[data-testid="timeline-block-label"]')).map((n) => n.textContent)
+    // too narrow for its name: no cut text in the block, the whole name on a flag over it, hidden from the accessibility tree
+    expect(block().textContent).toBe('')
+    expect(names()).toContain('Col du Grand Saint-Florent')
+    expect(host.querySelector('[data-testid="timeline-block-label"]')?.getAttribute('aria-hidden')).toBe('true')
+    expect(block().getAttribute('title')).toBe('Col du Grand Saint-Florent')
+    // the lane leaves the room for its row of flags, and the block has its unfolded twin right after it, with its length
+    expect(block().closest<HTMLElement>('[data-testid="timeline-lane"]')!.style.marginTop).not.toBe('')
+    expect(block().nextElementSibling?.getAttribute('data-testid')).toBe('timeline-block-loupe')
+    expect(block().nextElementSibling?.textContent).toMatch(/^Col du Grand Saint-Florent\d.* s$/)
+    // zoomed in, the block is wide enough: the name goes back inside
+    const zoomIn = host.querySelector<HTMLElement>('button[aria-label="Zoom avant"]')!
+    for (let i = 0; i < 12; i++) await act(async () => zoomIn.click())
+    expect(block().textContent).toBe('Col du Grand Saint-Florent')
+    expect(names()).not.toContain('Col du Grand Saint-Florent')
+    expect(block().closest<HTMLElement>('[data-testid="timeline-lane"]')!.style.marginTop).toBe('')
+    expect(host.querySelector('[data-testid="timeline-block-loupe"]')).toBeNull()
+    act(() => root.unmount())
+    useAppStore.getState().setSetting('film', settings.film)
+  })
 })
