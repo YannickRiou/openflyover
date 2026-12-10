@@ -80,7 +80,7 @@ function fakeContext() {
   const images: { args: number[]; alpha: number }[] = []
   /** order of the texts, images and filled rectangles (`rect <fill> <opacity>`) drawn */
   const order: string[] = []
-  /** non-zero shadow offsets set: the blurred rectangles of the text backing, drawn off the canvas */
+  /** non-zero shadow offsets set: the halo of the texts of a style without panel, cast from off the canvas */
   const offsets: number[] = []
   /** fill colour at each visible `fill()` */
   const fills: string[] = []
@@ -94,6 +94,8 @@ function fakeContext() {
     restore: () => Object.assign(state, stack.pop()),
     measureText: (text: string) => ({ width: text.length * fontPx() * 0.5 }),
     fillText: (text: string, x: number, y: number) => {
+      // a text drawn with a shadow offset is only the source of its halo, off the canvas
+      if (state.shadowOffsetX !== 0) return
       order.push('text')
       texts.push({ text, x, y, alpha: state.globalAlpha, font: state.font, color: String(target.fillStyle) })
     },
@@ -1587,7 +1589,7 @@ describe('text backing of a style without panel', () => {
     return { strokes: calls.filter((c) => c.startsWith('strokeText')).length, offsets }
   }
 
-  it('is a blurred rounded rectangle by default: drawn off the canvas, its shadow lands in place', () => {
+  it('is a halo of the text by default: cast by the text drawn off the canvas, no rectangle behind the widget', () => {
     const { strokes, offsets } = run('editorial')
     expect(offsets.length).toBeGreaterThan(0)
     expect(offsets.every((o) => o > 0)).toBe(true)

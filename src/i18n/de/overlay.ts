@@ -46,7 +46,7 @@ const messages: Messages['overlay'] = {
   'style.cinema': 'Kino',
   'style.journal': 'Logbuch',
   'style.tableau': 'Sporttafel',
-  'backing.blur': 'Abgerundetes Rechteck, weichgezeichnet',
+  'backing.blur': 'Weicher Schein um den Text',
   'backing.shadow': 'Nur Textschatten',
   'backing.outline': 'Nur Textkontur',
   'labelKind.climb': 'Anstieg',

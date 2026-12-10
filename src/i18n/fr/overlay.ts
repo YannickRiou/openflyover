@@ -44,7 +44,7 @@ export default {
   'style.cinema': 'Cinéma',
   'style.journal': 'Journal de bord',
   'style.tableau': 'Tableau sportif',
-  'backing.blur': 'Rectangle arrondi flouté',
+  'backing.blur': 'Halo doux autour du texte',
   'backing.shadow': 'Ombre du texte seulement',
   'backing.outline': 'Contour du texte seulement',
   'labelKind.climb': 'Montée',

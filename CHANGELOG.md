@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **No more dark stain behind the titles**: in the styles that write straight on the image (« Éditorial », « Cinéma »), the title and closing cards, the counters and the texts sat on a darkened, blurred rectangle that showed as a smudge on the landscape. Each text now carries a soft halo that follows its letters: the words stay readable over snow as over forest, and the image around them stays clean. In « Fond du texte », « Rectangle arrondi flouté » becomes « Halo doux autour du texte »; a film set on it gets the halo, « Ombre du texte seulement » and « Contour du texte seulement » are unchanged.
+
 ## 9.0.0 (December 2026)
 
 - **« Nouveautés 9.0 »**: the new interface « Atelier », frosted glass cards in the film, the smooth track, flights drawn better, a cleaner start of the film.

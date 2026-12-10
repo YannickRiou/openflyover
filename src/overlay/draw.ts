@@ -818,6 +818,11 @@ export function measure(p: Painter, text: string, style: TextStyle): number {
   return p.ctx.measureText(caseOf(text, style)).width
 }
 
+/** The halo of the text in a style without panel (`fillText`): how far it spreads (u), its colour, how many times it is laid. */
+export const HALO_BLUR_U = 2.6
+const HALO_COLOR = 'rgba(0, 0, 0, 0.55)'
+export const HALO_PASSES = 2
+
 /** Text with its alphabetic baseline at y. */
 export function fillText(p: Painter, text: string, x: number, y: number, style: TextStyle, align: CanvasTextAlign = 'left'): void {
   const { ctx, theme } = p
@@ -834,7 +839,19 @@ export function fillText(p: Painter, text: string, x: number, y: number, style: 
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)'
     ctx.strokeText(caseOf(text, style), x, y)
   } else if (theme.textShadow) {
-    // shadow only: darker and wider than the soft shadow that accompanies the blurred backing
+    // halo: a wide soft shadow of the glyphs themselves, laid twice under the text (it hugs the words, where a darkened
+    // rectangle showed as a stain on the image); only the shadow lands in place, the text that casts it is drawn off the canvas
+    if (!theme.panel && (backing ?? DEFAULT_TEXT_BACKING) === 'blur') {
+      const away = 3 * p.size.width
+      const scale = typeof ctx.getTransform === 'function' ? Math.abs(ctx.getTransform().a) || p.px : p.px
+      ctx.shadowColor = HALO_COLOR
+      ctx.shadowBlur = HALO_BLUR_U * p.u * p.px
+      ctx.shadowOffsetX = away * scale
+      ctx.shadowOffsetY = 0
+      for (let i = 0; i < HALO_PASSES; i++) ctx.fillText(caseOf(text, style), x - away, y)
+      ctx.shadowOffsetX = 0
+    }
+    // shadow only: darker and wider than the soft shadow that accompanies the halo
     const alone = backing === 'shadow'
     ctx.shadowColor = alone ? 'rgba(0, 0, 0, 0.85)' : theme.textShadow.color
     ctx.shadowBlur = theme.textShadow.blur * (alone ? 1.5 : 1) * p.u * p.px
@@ -901,21 +918,8 @@ function glassEdge(ctx: OverlayContext2D, y: number, h: number, u: number, px: n
 function drawPanel(p: Painter, x: number, y: number, w: number, h: number, align: CanvasTextAlign = 'left'): void {
   const { ctx, theme, u } = p
   const panel = theme.panel
-  if (!panel) {
-    if ((theme.textBacking ?? DEFAULT_TEXT_BACKING) !== 'blur') return
-    // the rectangle is drawn off the canvas and only its blurred shadow lands in place (`ctx.filter` is missing in Safari)
-    const away = p.size.width + w + 10 * u
-    ctx.save()
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
-    ctx.shadowBlur = 4 * u * p.px
-    ctx.shadowOffsetX = away * p.px
-    ctx.shadowOffsetY = 0
-    ctx.fillStyle = '#000000'
-    roundedRect(ctx, x - away - 1.4 * u, y - 1 * u, w + 2.8 * u, h + 2 * u, 2.2 * u)
-    ctx.fill()
-    ctx.restore()
-    return
-  }
+  // a style without panel: nothing behind the widget, the text carries its own halo, shadow or outline (`fillText`)
+  if (!panel) return
   ctx.save()
   roundedRect(ctx, x, y, w, h, panel.radius * u)
   if (panel.shadow) {
