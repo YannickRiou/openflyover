@@ -1,12 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import type { ImagerySource, TileSourceBase } from '../core/types'
 import {
   IMAGERY_SOURCES,
   TERRAIN_SOURCES,
+  WORLD_IMAGERY_ID,
   buildTileUrl,
+  defaultImageryFor,
   getImagerySource,
   getTerrainSource,
   groupImagerySources,
+  loadCountryOutlines,
   maxRequestsFor,
   sourceCovers,
 } from './sources'
@@ -36,6 +39,11 @@ describe('buildTileUrl', () => {
     expect(buildTileUrl(tms, { z: 3, x: 0, y: 7 })).toBe('3/0/0')
     // 1 << 31 is negative in JS; 2 ** 31 - 1 - 0 = 2147483647
     expect(buildTileUrl(tms, { z: 31, x: 0, y: 0 })).toBe('31/0/2147483647')
+  })
+
+  it('expands {z-5} as the zoom minus 5 (the matrix ids of NRW)', () => {
+    expect(buildTileUrl(fakeSource('https://a/{z-5}/{x}/{y}'), CHAMONIX_Z12)).toBe('https://a/7/2126/1458')
+    expect(buildTileUrl(fakeSource('https://a/{z-5}/{z}'), { z: 20, x: 0, y: 0 })).toBe('https://a/15/20')
   })
 
   it('picks a deterministic subdomain for {s} based on the tile key', () => {
@@ -75,9 +83,13 @@ describe('getters', () => {
 })
 
 describe('maxRequestsFor', () => {
-  it('limits Esri to the 6 connections the browser gives an HTTP/1.1 server, not the others', () => {
+  it('limits the HTTP/1.1 servers to the 6 connections the browser gives them (Esri, NRW, ČÚZK, PDOK), EOX to 3, not the others', () => {
     const key = { z: 14, x: 8296, y: 5992 }
-    expect(maxRequestsFor(buildTileUrl(getImagerySource('arcgis-world-imagery'), key))).toBe(6)
+    for (const id of ['arcgis-world-imagery', 'nrw-dop', 'cuzk-ortofoto', 'pdok-luchtfoto']) {
+      expect(maxRequestsFor(buildTileUrl(getImagerySource(id), key)), id).toBe(6)
+    }
+    expect(maxRequestsFor(buildTileUrl(getImagerySource('eox-s2cloudless'), key))).toBe(3)
+    expect(maxRequestsFor(buildTileUrl(getImagerySource('pnoa-es'), key))).toBe(Infinity)
     expect(maxRequestsFor(buildTileUrl(getTerrainSource('mapterhorn'), key))).toBe(Infinity)
     expect(maxRequestsFor(buildTileUrl(getImagerySource('ign-ortho'), key))).toBe(Infinity)
   })
@@ -147,7 +159,8 @@ describe('catalogue integrity (values verified 2026-10-05, see docs/sources.md)'
     expect(s.minZoom).toBeGreaterThanOrEqual(0)
     expect(s.maxZoom).toBeGreaterThanOrEqual(s.minZoom)
     expect([256, 512]).toContain(s.tileSize)
-    for (const p of ['{z}', '{x}', '{y}']) expect(s.urlTemplate).toContain(p)
+    for (const p of ['{x}', '{y}']) expect(s.urlTemplate).toContain(p)
+    expect(s.urlTemplate).toMatch(/\{z(-\d+)?\}/)
     expect(s.urlTemplate).not.toContain('{-y}') // all catalogue sources are XYZ (y = 0 north)
     expect(s.urlTemplate.startsWith('https://') || s.urlTemplate.startsWith('/tiles/')).toBe(true)
     if (s.subdomains) expect(s.urlTemplate).toContain('{s}')
@@ -171,6 +184,14 @@ describe('catalogue integrity (values verified 2026-10-05, see docs/sources.md)'
         'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=12&TILEROW=1458&TILECOL=2126&FORMAT=image/png',
       'swisstopo-carte':
         'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/12/2126/1458.jpeg',
+      'eox-s2cloudless': 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/12/1458/2126.jpg',
+      'nrw-dop': 'https://www.wmts.nrw.de/geobasis/wmts_nw_dop/tiles/nw_dop/EPSG_3857_16/7/2126/1458',
+      'bayern-dop': 'https://wmtsod1.bayernwolke.de/wmts/by_dop/smerc/12/2126/1458',
+      'pnoa-es':
+        'https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=12&TileRow=1458&TileCol=2126&format=image/jpeg',
+      'cuzk-ortofoto': 'https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/12/1458/2126',
+      'pdok-luchtfoto': 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/12/2126/1458.jpeg',
+      'lu-ortho': 'https://wmts.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/12/2126/1458.jpeg',
       'basemap-at': 'https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/12/1458/2126.jpeg',
       'gsi-photo': 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/12/2126/1458.jpg',
       'usgs-imagery': 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/12/1458/2126',
@@ -194,6 +215,13 @@ describe('catalogue integrity (values verified 2026-10-05, see docs/sources.md)'
     expect(byId['ign-plan'].maxZoom).toBe(19)
     expect(byId['swisstopo-carte'].maxZoom).toBe(19)
     expect(byId['opentopomap'].maxZoom).toBe(17)
+    expect(byId['eox-s2cloudless']).toMatchObject({ minZoom: 0, maxZoom: 14 })
+    expect(byId['nrw-dop']).toMatchObject({ minZoom: 5, maxZoom: 20 })
+    expect(byId['bayern-dop']).toMatchObject({ minZoom: 0, maxZoom: 19 })
+    expect(byId['pnoa-es']).toMatchObject({ minZoom: 0, maxZoom: 19 })
+    expect(byId['cuzk-ortofoto']).toMatchObject({ minZoom: 0, maxZoom: 20 })
+    expect(byId['pdok-luchtfoto']).toMatchObject({ minZoom: 0, maxZoom: 20 })
+    expect(byId['lu-ortho']).toMatchObject({ minZoom: 0, maxZoom: 19 })
     expect(byId['basemap-at']).toMatchObject({ minZoom: 1, maxZoom: 19 })
     expect(byId['gsi-photo']).toMatchObject({ minZoom: 2, maxZoom: 18 })
     expect(byId['usgs-imagery']).toMatchObject({ minZoom: 0, maxZoom: 16 })
@@ -213,21 +241,26 @@ describe('catalogue integrity (values verified 2026-10-05, see docs/sources.md)'
 })
 
 describe('groupImagerySources (the imagery picker)', () => {
+  beforeAll(loadCountryOutlines)
+
   const ids = (at?: { lon: number; lat: number }) =>
     Object.fromEntries(groupImagerySources(at).map((g) => [g.kind, g.sources.map((s) => s.id)]))
 
   it('without a track: photos, then maps, every source', () => {
     expect(ids()).toEqual({
-      photos: ['ign-ortho', 'swisstopo', 'basemap-at', 'gsi-photo', 'usgs-imagery', 'arcgis-world-imagery'],
+      photos: [
+        'ign-ortho', 'swisstopo', 'nrw-dop', 'bayern-dop', 'pnoa-es', 'cuzk-ortofoto', 'pdok-luchtfoto', 'lu-ortho', 'basemap-at', 'gsi-photo', 'usgs-imagery',
+        'eox-s2cloudless', 'arcgis-world-imagery',
+      ],
       maps: ['ign-plan', 'swisstopo-carte', 'opentopomap'],
     })
   })
 
   it('in France: the French sources and the worldwide ones, swisstopo apart, even inside its box (Chamonix)', () => {
     const chamonix = ids({ lon: 6.869, lat: 45.924 })
-    expect(chamonix.photos).toEqual(['ign-ortho', 'arcgis-world-imagery'])
+    expect(chamonix.photos).toEqual(['ign-ortho', 'eox-s2cloudless', 'arcgis-world-imagery'])
     expect(chamonix.maps).toEqual(['ign-plan', 'opentopomap'])
-    expect(chamonix.elsewhere).toEqual(['swisstopo', 'basemap-at', 'gsi-photo', 'usgs-imagery', 'swisstopo-carte'])
+    expect(chamonix.elsewhere).toEqual(['swisstopo', 'nrw-dop', 'bayern-dop', 'pnoa-es', 'cuzk-ortofoto', 'pdok-luchtfoto', 'lu-ortho', 'basemap-at', 'gsi-photo', 'usgs-imagery', 'swisstopo-carte'])
   })
 
   it('in Switzerland: swisstopo first (Geneva, Zermatt)', () => {
@@ -235,5 +268,54 @@ describe('groupImagerySources (the imagery picker)', () => {
       expect(ids(at).photos[0]).toBe('swisstopo')
       expect(ids(at).maps[0]).toBe('swisstopo-carte')
     }
+  })
+})
+
+describe('defaultImageryFor (the photos picked for the country of the track)', () => {
+  beforeAll(loadCountryOutlines)
+  const at = (lon: number, lat: number) => ({ lon, lat })
+  // [place, source]: a mountain or a village well inside each country, then the border cases
+  const PLACES: [string, ReturnType<typeof at>, string][] = [
+    ['Chamonix', at(6.87, 45.92), 'ign-ortho'],
+    ['Zermatt', at(7.75, 46.02), 'swisstopo'],
+    ['Aneto, Spain', at(0.656, 42.631), 'pnoa-es'],
+    ['Teide, Canary Islands', at(-16.642, 28.272), 'pnoa-es'],
+    ['Sněžka, Czechia', at(15.74, 50.736), 'cuzk-ortofoto'],
+    ['Drachenfels, North Rhine-Westphalia', at(7.209, 50.666), 'nrw-dop'],
+    ['Zugspitze, Bavaria', at(10.986, 47.421), 'bayern-dop'],
+    ['Veluwe, Netherlands', at(5.8, 52.05), 'pdok-luchtfoto'],
+    ['Mersch, Luxembourg', at(6.1, 49.75), 'lu-ortho'],
+    ['Grossglockner, Austria', at(12.694, 47.074), 'basemap-at'],
+    ['Fuji, Japan', at(138.731, 35.361), 'gsi-photo'],
+    ['Yosemite, United States', at(-119.533, 37.746), 'usgs-imagery'],
+    ['Maui, Hawaii', at(-156.25, 20.71), 'usgs-imagery'],
+  ]
+  it.each(PLACES)('%s', (_name, place, id) => {
+    expect(defaultImageryFor(place)).toBe(id)
+  })
+
+  it('falls back to Esri World Imagery where no national source applies, never to EOX (chosen by hand only)', () => {
+    expect(WORLD_IMAGERY_ID).toBe('arcgis-world-imagery')
+    for (const place of [at(-123.1, 49.28) /* Vancouver */, at(86.92, 27.99) /* Everest */, at(-150, 63.07) /* Denali: Alaska is viewable only */, at(12.4, 41.9) /* Rome */, at(9.2, 45.46) /* Milan */, at(-8.6, 41.15) /* Porto */]) {
+      expect(defaultImageryFor(place)).toBe('arcgis-world-imagery')
+    }
+  })
+
+  it('a neighbour of a covered country gets its own photos or the worldwide ones, not a blank border strip', () => {
+    expect(defaultImageryFor(at(6.5, 44.9))).toBe('ign-ortho') // Écrins
+    expect(defaultImageryFor(at(11.35, 46.5))).toBe('arcgis-world-imagery') // Dolomites, Italy
+    expect(defaultImageryFor(at(7.8, 51.0))).toBe('nrw-dop') // Sauerland, not the Rhineland-Palatinate next door
+    expect(defaultImageryFor(at(8.2, 50.2))).toBe('arcgis-world-imagery') // Taunus, Hesse
+    expect(defaultImageryFor(at(5.98, 50.755))).toBe('nrw-dop') // Vaals, on the Dutch border: the region wins over the country
+  })
+
+  it('the picked source always covers the place', () => {
+    for (const [, place] of PLACES) expect(sourceCovers(getImagerySource(defaultImageryFor(place)), place)).toBe(true)
+  })
+
+  it('the picker lists the regions and countries that cover the track, and no neighbour', () => {
+    const photos = (place: ReturnType<typeof at>) => groupImagerySources(place).find((g) => g.kind === 'photos')!.sources.map((s) => s.id)
+    expect(photos(at(7.209, 50.666))).toEqual(['nrw-dop', 'eox-s2cloudless', 'arcgis-world-imagery'])
+    expect(photos(at(15.74, 50.736))).toEqual(['cuzk-ortofoto', 'eox-s2cloudless', 'arcgis-world-imagery'])
   })
 })

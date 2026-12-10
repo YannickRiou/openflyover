@@ -297,11 +297,12 @@ describe('serializeProject / parseProject', () => {
 
   it('opens a removed imagery source in its successor, without a warning', () => {
     const opened = (imagerySourceId: string) => sanitizeSettings({ imagerySourceId })
-    expect(opened('eox-s2cloudless')).toMatchObject({ invalid: [], settings: { imagerySourceId: 'arcgis-world-imagery' } })
     for (const id of ['ign-ortho-1950-1965', 'ign-ortho-1965-1980', 'ign-ortho-2000-2005']) {
       expect(opened(id)).toMatchObject({ invalid: [], settings: { imagerySourceId: 'ign-ortho' } })
     }
     expect(opened('swisstopo').settings.imagerySourceId).toBe('swisstopo')
+    // Sentinel-2 by EOX, removed in October and back as its 2016 layer under the same id: a project that used it opens with it again
+    expect(opened('eox-s2cloudless')).toMatchObject({ invalid: [], settings: { imagerySourceId: 'eox-s2cloudless' } })
     // an id that never existed is still refused
     expect(opened('nowhere').invalid).toEqual(['imagerySourceId'])
   })

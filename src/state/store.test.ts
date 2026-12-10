@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LonLatBounds, Track } from '../core/types'
 import { DEFAULT_OVERLAY } from '../overlay/settings'
+import { loadCountryOutlines } from '../terrain/sources'
 import { computeFrameOrigin, resetAppStore, unionBounds, useAppStore } from './store'
 
 function makeTrack(id: string, bounds: LonLatBounds): Track {
@@ -60,21 +61,30 @@ describe('addTracks', () => {
     expect(useAppStore.getState().frameOrigin).toBeNull()
   })
 
-  it('the first track picks the photos of its country, Esri where no open source covers it', () => {
-    useAppStore.getState().addTracks([FR])
-    expect(useAppStore.getState().settings.imagerySourceId).toBe('ign-ortho')
-    // Zermatt (inside Switzerland's outline), then Vancouver
+  it('the first track picks the photos of its country, Esri World Imagery where no national source covers it', async () => {
+    // Chamonix (France), Zermatt (inside Switzerland's outline), Aneto (Spain: an outline that loads on demand), Vancouver
     const zermatt = makeTrack('zermatt', { west: 7.7, south: 46.0, east: 7.8, north: 46.05 })
-    for (const [track, id] of [[zermatt, 'swisstopo'], [CA, 'arcgis-world-imagery']] as const) {
+    const aneto = makeTrack('aneto', { west: 0.6, south: 42.6, east: 0.7, north: 42.65 })
+    for (const [track, id] of [[FR, 'ign-ortho'], [zermatt, 'swisstopo'], [aneto, 'pnoa-es'], [CA, 'arcgis-world-imagery']] as const) {
       resetAppStore()
       useAppStore.getState().addTracks([track])
-      expect(useAppStore.getState().settings.imagerySourceId).toBe(id)
+      await vi.waitFor(() => expect(useAppStore.getState().settings.imagerySourceId).toBe(id))
     }
   })
 
-  it('a later track does not change the photos', () => {
+  it('does not take back a source chosen while the outlines were loading', async () => {
+    useAppStore.getState().addTracks([makeTrack('aneto', { west: 0.6, south: 42.6, east: 0.7, north: 42.65 })])
+    useAppStore.getState().setSetting('imagerySourceId', 'opentopomap')
+    await loadCountryOutlines()
+    await Promise.resolve()
+    expect(useAppStore.getState().settings.imagerySourceId).toBe('opentopomap')
+  })
+
+  it('a later track does not change the photos', async () => {
     useAppStore.getState().addTracks([FR])
     useAppStore.getState().addTracks([CH])
+    await loadCountryOutlines()
+    await Promise.resolve()
     expect(useAppStore.getState().settings.imagerySourceId).toBe('ign-ortho')
   })
 

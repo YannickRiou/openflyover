@@ -10,6 +10,8 @@ const messages: Messages['offline'] = {
   'policy.usgs': 'Public domain (NAIP) over the States, but the SPOT imagery of Alaska is viewable only: personal use, avoid downloading it.',
   'policy.mapterhorn': 'Open data; Mapterhorn itself offers area downloads',
   'policy.aws': 'Public AWS Open Data archive, made to be downloaded',
+  'policy.openData': 'Open licence: copying allowed with credit.',
+  'policy.openDataCareful': 'Open licence: copying allowed with credit; no rule on bulk downloads is published, personal use, keep the corridor short.',
   'policy.esri': 'Esri’s terms forbid downloading its map images outside its own tools.',
   'policy.opentopomap': 'Personal use: volunteer-run server, downloads capped at 2,000 map images per day.',
   'policy.unknown': 'Terms of this source not checked for offline use.',

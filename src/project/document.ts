@@ -170,7 +170,6 @@ export const SETTING_CHECKS: { [K in keyof Settings]?: (value: Settings[K]) => b
 
 /** Imagery sources taken out of the catalogue, and the source a saved project that used one opens with. */
 const REMOVED_IMAGERY_SOURCES: Readonly<Record<string, string>> = {
-  'eox-s2cloudless': 'arcgis-world-imagery',
   'ign-ortho-2000-2005': 'ign-ortho',
   'ign-ortho-1965-1980': 'ign-ortho',
   'ign-ortho-1950-1965': 'ign-ortho',
@@ -199,7 +198,7 @@ function withLookOfItsTime(raw: unknown): unknown {
  * validated (e.g. overlay widgets added since: older projects and presets keep loading).
  */
 export const SETTING_UPGRADES: { [K in keyof Settings]?: (raw: unknown) => unknown } = {
-  // a removed imagery source opens in its successor: Sentinel-2 (EOX) in Esri World Imagery, the historical IGN photos in IGN BD ORTHO
+  // a removed imagery source opens in its successor: the historical IGN photos in IGN BD ORTHO (Sentinel-2 by EOX came back as the 2016 layer, same id)
   imagerySourceId: (raw) => (typeof raw === 'string' ? (REMOVED_IMAGERY_SOURCES[raw] ?? raw) : raw),
   camera: withCameraDefaults,
   // a project saved before the second switch of « Nettoyer le relief en mer » had a partial object: it takes the defaults
