@@ -1472,7 +1472,7 @@ The interface and the texts drawn into the films and posters exist in **French**
 
 - **Settings** `settings.trackStyle { width, dash: 'plein' | 'tirets' | 'points', glow, glowIntensity, glowWidth, glowColor, drawOn (on by default since 7.2.1, in every interface mode: a saved project keeps its own value),
   smoothingM }` and `settings.marker { kind:
-  'boule' | 'figurine' | 'image', figure ('auto' | figure id), image, size, animated, color, ballStyle, figureColor, shape,
+  'boule' | 'figurine' | 'image', figure ('auto' | figure id), image, size, animated, color, ballStyle, figureColor, accentColor (`#DBE64C`: the tips of the 3D paraglider wing, `MarkerModel.setAccent`, shown in both colour modes), shape,
   label, labelText, stick }` (`src/scene/markerSettings.ts`, pure). `color` ('#rrggbb', '' = track colour, default
   white): ball, and edge of the figure / picture badges; `figureColor` (default ink): disc of a figure, or the figure
   itself with `shape: 'contour'`. Racers ignore both and keep their track colour (ink edge). `ballStyle`: `plat` (as

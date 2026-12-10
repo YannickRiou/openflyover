@@ -96,6 +96,8 @@ export default {
   'modelColors.track': 'De la trace',
   'section.color': 'Couleur',
   'section.figureColor': 'Couleur de la figurine',
+  'section.accentColor': "Couleur d'accent de la voile",
+  'section.accentColorReset': 'Par défaut',
   'section.discColor': 'Couleur du badge',
   'section.modelColor': 'Couleur du modèle',
   'section.racing': 'En parallèle, ce marqueur est celui de la trace suivie ; les autres traces gardent une boule de leur couleur.',

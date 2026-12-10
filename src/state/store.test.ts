@@ -192,6 +192,7 @@ describe('settings and misc', () => {
         color: '#FFFFFF',
         ballStyle: 'plat',
         figureColor: '#1C2A33',
+        accentColor: '#DBE64C',
         shape: 'rond',
         label: 'aucune',
         labelText: '',

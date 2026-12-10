@@ -66,6 +66,8 @@ export interface Animal {
 }
 
 export interface FigureSpec {
+  /** material of the model whose colour the user chooses (`MarkerModel.setAccent`) */
+  accent?: string
   /** the flat figure that stands in while the files load, and if one never does */
   stand: () => MarkerModel
   /** material in the colour of the track (the hull, the skis); the rider's jacket is a darker shade of it */
@@ -83,7 +85,7 @@ export interface FigureSpec {
 const AXIS_Y = new Vector3(0, 1, 0)
 
 /** A rider, the « Adventurer » (Quaternius, CC0), posed bone by bone, on a vehicle or with props. */
-export function createFigure({ stand: standIn, main, vehicle: vehicleSpec, hide = [], animal: animalSpec, setup }: FigureSpec): MarkerModel {
+export function createFigure({ stand: standIn, main, accent, vehicle: vehicleSpec, hide = [], animal: animalSpec, setup }: FigureSpec): MarkerModel {
   const stand = standIn()
   const root = new Group()
   root.add(stand.root)
@@ -282,6 +284,12 @@ export function createFigure({ stand: standIn, main, vehicle: vehicleSpec, hide 
       painter.setLight(r, g, b)
       painter.paint()
     },
+    setAccent: accent
+      ? (color) => {
+          painter.setBase(accent, color)
+          painter.paint()
+        }
+      : undefined,
     setNatural(natural) {
       vehicle?.setNatural?.(natural)
       painter.setNatural(natural)
@@ -647,6 +655,7 @@ export const paraglider = (stand: () => MarkerModel): MarkerModel => {
   const inner = createFigure({
     stand,
     main: WING_COLORS.sail[0],
+    accent: WING_COLORS.tip[0],
     hide: ['Backpack'],
     setup({ rig, parts }) {
       const seat = SEAT

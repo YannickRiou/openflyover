@@ -98,6 +98,8 @@ const messages: Messages['marker'] = {
   'modelColors.track': 'Track colour',
   'section.color': 'Colour',
   'section.figureColor': 'Figurine colour',
+  'section.accentColor': 'Wing accent colour',
+  'section.accentColorReset': 'Default',
   'section.discColor': 'Badge colour',
   'section.modelColor': 'Model colour',
   'section.racing': 'In parallel, this marker is the one of the track followed; the other tracks keep a ball of their colour.',

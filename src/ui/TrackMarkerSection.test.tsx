@@ -67,6 +67,18 @@ describe('MarkerSection', () => {
     await track.stop()
   })
 
+  it('offers the accent colour of the wing for the paraglider only, in both colour modes', async () => {
+    for (const [figure, shown] of [['parapente', true], ['randonneur', false]] as const) {
+      for (const modelColors of ['natural', 'track'] as const) {
+        const view = await show({ ...FIGURINE, figure, modelColors })
+        expect(view.text().includes(t('marker.section.accentColor' as never))).toBe(shown)
+        await view.stop()
+        resetAppStore()
+        document.body.innerHTML = ''
+      }
+    }
+  })
+
   it('draws a picture on each tile of the shape and style rails of the marker, which stay named by their word', async () => {
     const view = await show({ ...DEFAULT_MARKER })
     for (const [label, words] of [

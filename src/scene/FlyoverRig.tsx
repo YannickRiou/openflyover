@@ -316,6 +316,7 @@ export function FlyoverRig() {
         model.setColor(fill.r, fill.g, fill.b)
         // its own colours, or the colour of the track (or the figure colour chosen by hand) on its main part; the racers keep the colour of their track (RaceMarkers.tsx)
         model.setNatural?.(blend.to.modelColors === 'natural')
+        model.setAccent?.(blend.to.accentColor)
         if (model.setLight) {
           const light = litColor('#FFFFFF', exposureGain, modelFill)
           model.setLight(light.r, light.g, light.b)

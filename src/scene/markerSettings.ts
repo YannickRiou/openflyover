@@ -183,6 +183,8 @@ export interface MarkerSettings {
   ballStyle: MarkerBallStyle
   /** '#rrggbb' of the disc of a figure badge (of the figure itself with 'contour'), '' = the colour of the track */
   figureColor: string
+  /** '#rrggbb' of the accent of a 3D model that has one (the tips of the paraglider's wing), whatever `modelColors` is */
+  accentColor: string
   shape: MarkerShape
   label: MarkerLabelMode
   /** text of the 'texte' label, MARKER_LABEL_MAX_CHARS at most */
@@ -210,6 +212,7 @@ export const DEFAULT_MARKER: MarkerSettings = {
   color: '#FFFFFF',
   ballStyle: 'plat',
   figureColor: '#1C2A33',
+  accentColor: '#DBE64C',
   shape: 'rond',
   label: 'aucune',
   labelText: '',
@@ -456,6 +459,7 @@ export function isValidMarker(marker: MarkerSettings): boolean {
     isTrackOrHexColor(marker.color) &&
     oneOf(MARKER_BALL_STYLES, marker.ballStyle) &&
     isTrackOrHexColor(marker.figureColor) &&
+    isHexColor(marker.accentColor) &&
     oneOf(MARKER_SHAPES, marker.shape) &&
     typeof marker.model3d === 'boolean' &&
     oneOf(MARKER_MODEL_COLORS, marker.modelColors) &&
