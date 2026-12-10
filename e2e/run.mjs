@@ -107,8 +107,25 @@ async function skipActivity(page, press = (button) => button.click()) {
 }
 
 async function clickButton(page, text, timeout = STEP_MS) {
-  const button = await page.waitForSelector(`button::-p-text(${text})`, { visible: true, timeout })
-  await button.click()
+  await press(page, `button::-p-text(${text})`, (button) => button.click(), timeout)
+}
+
+/**
+ * Clicks (or taps) the element `selector` once it shows. An element that React draws again between the lookup and the
+ * click gives « Node is detached from document »: the click may have landed on the old one, so a second look is short
+ * and, if the element is gone, the step after it tells.
+ */
+async function press(page, selector, act = (element) => element.click(), timeout = STEP_MS) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const element = await page.waitForSelector(selector, { visible: true, timeout: attempt === 1 ? timeout : 3000 })
+      return await act(element)
+    } catch (error) {
+      if (attempt === 1 && /detached/.test(error.message)) continue
+      if (attempt > 1 && error.name === 'TimeoutError') return
+      throw error
+    }
+  }
 }
 
 /** The input of the switch labelled `text` in the tab panel `data-testid="tab-panel-<tab>"`. */
@@ -1151,7 +1168,7 @@ const SCENARIOS = [
         return { fps: settings.video.fps, quality: settings.video.quality, style: settings.camera.style }
       })
       await page.waitForSelector(H, { timeout: STEP_MS })
-      if (!(await page.$eval(H, (d) => d.open))) await page.click(`${H} > summary`)
+      if (!(await page.$eval(H, (d) => d.open))) await press(page, `${H} > summary`)
       await page.waitForSelector(`${H} [data-testid="history-item"]`, { visible: true })
       const names = await page.$$eval(`${H} [data-testid="history-name"]`, (els) => els.map((e) => e.textContent))
       assert(names.join() === 'Film B,Film A', `ordre de l’historique : ${names.join()}`)
@@ -1159,10 +1176,10 @@ const SCENARIOS = [
       assert(meta.includes('réussi') && meta.includes('1:32') && meta.includes('0,3\u00a0s\u00a0/\u00a0image'), `ligne de l’historique : ${meta}`)
       assert((await page.$eval(`${H} [data-testid="history-item"]:first-child [data-testid="history-meta"]`, (e) => e.textContent)).includes(fr('échoué : WebGL perdu')), 'erreur absente de la ligne')
       // detail of the old render, then its settings put back as one step
-      await page.click(`${H} [data-testid="history-item"]:last-child [data-testid="history-head"]`)
+      await press(page, `${H} [data-testid="history-item"]:last-child [data-testid="history-head"]`)
       await page.waitForSelector(`${H} [data-testid="history-item"]:last-child [data-testid="history-rows"]`, { visible: true })
       assert((await page.$eval(`${H} [data-testid="history-item"]:last-child [data-testid="history-body"]`, (e) => e.textContent)).includes('Du dessus'), 'détail : style de caméra absent')
-      await page.click(`${H} [data-testid="history-item"]:last-child [data-testid="history-body"] button::-p-text(Réutiliser ces réglages)`)
+      await press(page, `${H} [data-testid="history-item"]:last-child [data-testid="history-body"] button::-p-text(Réutiliser ces réglages)`)
       const reused = await page.evaluate(() => {
         const { settings } = window.__e2e.appStore.getState()
         return { fps: settings.video.fps, quality: settings.video.quality, style: settings.camera.style, shutter: settings.lens.shutter }
@@ -1177,11 +1194,11 @@ const SCENARIOS = [
       // delete one, then clear (confirmed)
       // centred first: scrolled to the top edge, the row would sit under the dock's sticky title and the click hit it
       await page.$eval(`${H} [data-testid="history-item"]:first-child [data-testid="history-head"]`, (el) => el.scrollIntoView({ block: 'center' }))
-      await page.click(`${H} [data-testid="history-item"]:first-child [data-testid="history-head"]`)
-      await (await page.waitForSelector(`${H} [data-testid="history-item"]:first-child [data-testid="history-body"] button::-p-text(Supprimer)`, { visible: true })).click()
+      await press(page, `${H} [data-testid="history-item"]:first-child [data-testid="history-head"]`)
+      await press(page, `${H} [data-testid="history-item"]:first-child [data-testid="history-body"] button::-p-text(Supprimer)`)
       await until(page, () => document.querySelectorAll('[data-testid="export-dock"] section:not([hidden]) [data-testid="history-item"]').length === 1)
       // inside the section: a toast has its own « Annuler »
-      const inHistory = async (text) => (await page.waitForSelector(`${H} button::-p-text(${text})`, { visible: true })).click()
+      const inHistory = (text) => press(page, `${H} button::-p-text(${text})`)
       await inHistory('Vider l’historique')
       await inHistory('Annuler')
       assert((await page.$$(`${H} [data-testid="history-item"]`)).length === 1, 'l’historique est vidé sans confirmation')
@@ -1206,20 +1223,7 @@ const SCENARIOS = [
         })
         await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
         await page.goto(url, { waitUntil: 'domcontentloaded', timeout: STEP_MS })
-        // a button that React draws again between the lookup and the touch gives « Node is detached from document »: the touch
-        // may have landed on the old one, so a second look is short and, if the button is gone, the step after it tells
-        const tap = async (selector) => {
-          for (let attempt = 1; ; attempt++) {
-            try {
-              const button = await page.waitForSelector(selector, { visible: true, timeout: attempt === 1 ? STEP_MS : 3000 })
-              return await button.tap()
-            } catch (error) {
-              if (attempt === 1 && /detached/.test(error.message)) continue
-              if (attempt > 1 && error.name === 'TimeoutError') return
-              throw error
-            }
-          }
-        }
+        const tap = (selector) => press(page, selector, (button) => button.tap())
         await tap("button::-p-text(Essayer avec l'exemple)")
         await skipActivity(page, (button) => button.tap())
         // the timeline is open under the preview, its playhead in the middle
