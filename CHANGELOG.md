@@ -5,7 +5,9 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **The photos of the track's country, and a caution on Esri**: Esri World Imagery was the default everywhere. Reading Esri's terms in full showed that nothing in them allows an application without an account, nor publishing a film. The default is now IGN, and the first track picks the photos of its country (IGN in France, swisstopo in Switzerland); elsewhere Esri stays for now, with a caution under « Imagerie ». A source you chose yourself is kept. « Film automatique » no longer switches the base map to Esri.
 - **A beacon while the view holds on the region**: during « Maintien » of a highlighted region, the dot that marks the outing is now in the colour of the track and sends out a ring about every 1.2 seconds, so you see where you are before the dive. It fades with the highlight, at the opening and at the closing, and it is drawn from the film time alone: the exported video shows the same pulses as the preview. No setting.
+
 
 ## 9.1.0 (December 2026)
 
