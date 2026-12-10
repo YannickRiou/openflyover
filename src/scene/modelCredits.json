@@ -1,18 +1,5 @@
 [
   {
-    "id": "parachute",
-    "title": "Parachute",
-    "author": "Poly by Google",
-    "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
-    "sourceUrl": "https://poly.pizza/m/3Z7vJ96JIEB",
-    "file": "models/parachute.glb",
-    "figures": [
-      "parapente"
-    ],
-    "modifications": "texture reduced to 512 px and 64 colours, centred and scaled, outline added"
-  },
-  {
     "id": "adventurer",
     "title": "Adventurer",
     "author": "Quaternius",
@@ -32,9 +19,10 @@
       "kayak",
       "nageur",
       "alpiniste",
-      "cavalier"
+      "cavalier",
+      "parapente"
     ],
-    "modifications": "Walk and Run animations only, geometry quantised, posed on the bikes, the skis, in the kayak, in the water, on the mountain and on the horse bone by bone, flat colours and outline added in the app"
+    "modifications": "Walk and Run animations only, geometry quantised, posed on the bikes, the skis, in the kayak, in the water, on the mountain and on the horse and in the paraglider's harness bone by bone, flat colours and outline added in the app"
   },
   {
     "id": "adventurer-f",

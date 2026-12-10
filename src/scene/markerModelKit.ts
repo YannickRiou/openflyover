@@ -31,6 +31,8 @@ export interface MarkerModel {
   setLight?(r: number, g: number, b: number): void
   /** `true`: a glTF model keeps its own colours, its main part too (`MarkerSettings.modelColors`); `false` (default): that part takes the colour of the track */
   setNatural?(natural: boolean): void
+  /** '#rrggbb' of the accent of the model (the tips of the paraglider's wing), taken in both colour modes */
+  setAccent?(color: string): void
 }
 
 export const UP = new Vector3(0, 1, 0)

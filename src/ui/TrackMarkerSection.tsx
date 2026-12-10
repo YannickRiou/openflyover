@@ -490,6 +490,27 @@ function MarkerColorRow({
   )
 }
 
+/** The accent colour of a 3D model that has one, as a row. */
+function AccentColorRow({ value, onChange }: { value: string; onChange(color: string): void }) {
+  const t = useT()
+  const id = useId()
+  const label = t('marker.section.accentColor')
+  return (
+    <SettingRow label={label} value={value.toUpperCase()} paths={['marker.accentColor']}>
+      <div className="field">
+        <label className="type-label" htmlFor={id}>
+          {label}
+        </label>
+        <ColorField id={id} label={label} value={value} onChange={onChange}>
+          <Button disabled={value.toUpperCase() === DEFAULT_MARKER.accentColor} onClick={() => onChange(DEFAULT_MARKER.accentColor)}>
+            {t('marker.section.accentColorReset')}
+          </Button>
+        </ColorField>
+      </div>
+    </SettingRow>
+  )
+}
+
 /**
  * « Marqueur » section of the Trace tab: ball (and its style), figurine or picture, its colours (fill, then edge or
  * outline) and its size; the badge shape, the label and the stick folded under « Plus d'options ».
@@ -588,6 +609,8 @@ export function MarkerSection({ hidden }: { hidden: boolean }) {
           onChange={(figureColor) => updateMarker({ figureColor })}
         />
       )}
+      {/* the paraglider's wing has an accent (its tips), whatever the colour mode */}
+      {model3dAlways && (marker.figure === 'auto' ? activityFigure : marker.figure) === 'parapente' && <AccentColorRow value={marker.accentColor} onChange={(accentColor) => updateMarker({ accentColor })} />}
       {marker.kind !== 'boule' && !model3dAlways && (
         <MarkerColorRow
           label={alone ? t('marker.section.outlineColor') : t('marker.section.edgeColor')}

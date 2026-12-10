@@ -38,6 +38,8 @@ describe('track style and marker settings', () => {
     expect(isValidTrackStyle({ ...DEFAULT_TRACK_STYLE, glowColor: '#FFD23F', glowIntensity: 1, glowWidth: 64 })).toBe(true)
     expect(isValidMarker({ ...DEFAULT_MARKER, figure: 'cheval' as never })).toBe(false)
     expect(isValidMarker({ ...DEFAULT_MARKER, size: 0 })).toBe(false)
+    expect(isValidMarker({ ...DEFAULT_MARKER, accentColor: '#2255CC' })).toBe(true)
+    expect(isValidMarker({ ...DEFAULT_MARKER, accentColor: '' })).toBe(false)
     expect(isValidMarker({ ...DEFAULT_MARKER, image: 'https://example.org/me.png' })).toBe(false)
     expect(isValidMarker({ ...DEFAULT_MARKER, image: 'data:image/png;base64,AAAA' })).toBe(true)
     expect(isValidMarker({ ...DEFAULT_MARKER, image: `data:image/png;base64,${'A'.repeat(MARKER_IMAGE_MAX_CHARS)}` })).toBe(false)

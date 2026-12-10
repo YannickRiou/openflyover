@@ -74,7 +74,7 @@ export function smoothNormals(geometry: BufferGeometry): BufferAttribute {
  * each part is that part's colour darkened (`OUTLINE_SHADE`).
  */
 export function createPainter({ main, shade, light: lighter, colors = {} }: { main: string; shade?: string; light?: string; colors?: Record<string, string> }) {
-  const parts: { material: MeshBasicMaterial; base: Color; role: 'main' | 'shade' | 'light' | 'fixed'; shells: MeshBasicMaterial[] }[] = []
+  const parts: { name: string; material: MeshBasicMaterial; base: Color; role: 'main' | 'shade' | 'light' | 'fixed'; shells: MeshBasicMaterial[] }[] = []
   const cache = new Map<Material, MeshBasicMaterial>()
   const track = new Color('#ffffff')
   const light = new Color('#ffffff')
@@ -94,6 +94,10 @@ export function createPainter({ main, shade, light: lighter, colors = {} }: { ma
     setNatural: (on: boolean) => {
       natural = on
     },
+    /** the own colour of the materials called `name` */
+    setBase: (name: string, color: string) => {
+      for (const part of parts) if (part.name === name) part.base.set(color)
+    },
     setTrack: (r: number, g: number, b: number) => track.setRGB(r, g, b),
     setLight: (r: number, g: number, b: number) => light.setRGB(r, g, b),
     /** the flat material standing for a material of the file (one per material) */
@@ -103,7 +107,7 @@ export function createPainter({ main, shade, light: lighter, colors = {} }: { ma
         flat = new MeshBasicMaterial({ map: source.map ?? null })
         cache.set(source, flat)
         // a file may carry no colour at all (white): `colors` gives the base colour of a material by name
-        parts.push({ material: flat, base: colors[source.name] ? new Color(colors[source.name]) : source.color.clone(), role: source.name === main ? 'main' : source.name === shade ? 'shade' : source.name === lighter ? 'light' : 'fixed', shells: [] })
+        parts.push({ name: source.name, material: flat, base: colors[source.name] ? new Color(colors[source.name]) : source.color.clone(), role: source.name === main ? 'main' : source.name === shade ? 'shade' : source.name === lighter ? 'light' : 'fixed', shells: [] })
       }
       return flat
     },

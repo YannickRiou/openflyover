@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { MARKER_FIGURES, DEFAULT_MARKER, figureStride, isValidMarker } from './markerSettings'
 import type { FigureClock } from './markerSettings'
 import { createMarkerModel, disposeMarkerModel, hasMarkerModel, joint, standModel } from './markerModels'
+import { createWing, wingPoint } from './markerParaglider'
 
 const clock = { totalTime: () => 10, progressAtTime: (t: number) => Math.min(Math.max(t / 10, 0), 1) } as FigureClock
 
@@ -52,6 +53,28 @@ describe('markerModels', () => {
   })
 })
 
+describe('paraglider wing', () => {
+  it('is a long arched wing with an upper and a lower surface, in the colours of its roles', () => {
+    const parts = createWing(new Vector3(0, 5, 0))
+    const box = new Box3()
+    for (const { geometry } of parts) {
+      geometry.computeBoundingBox()
+      box.union(geometry.boundingBox!)
+    }
+    const size = box.getSize(new Vector3())
+    // about 8 units of span (a real wing: 11 m, the pilot 1.7 units tall), a chord of about 2, tips well below the middle
+    expect(size.x).toBeGreaterThan(6.5)
+    expect(size.x).toBeLessThan(8.5)
+    expect(size.z).toBeLessThan(2.6)
+    expect(size.y).toBeGreaterThan(1.2)
+    expect(parts.map((p) => p.name).sort()).toEqual(['Edge', 'Intake', 'Sail', 'Tip', 'Under'])
+    for (const { geometry } of parts) expect(geometry.getAttribute('color').count).toBe(geometry.getAttribute('position').count)
+    // the lines leave the lower surface, under the upper one
+    const centre = new Vector3(0, 5, 0)
+    expect(wingPoint(centre, 0, 0.4).y).toBeLessThan(box.max.y)
+    expect(wingPoint(centre, 0.8, 0.4).y).toBeLessThan(wingPoint(centre, 0, 0.4).y - 0.5)
+  })
+})
 describe('figureStride', () => {
   it('starts at zero and never goes back', () => {
     expect(figureStride(clock, 0)).toBe(0)

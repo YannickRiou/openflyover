@@ -98,6 +98,8 @@ const messages: Messages['marker'] = {
   'modelColors.track': 'Farbe des Tracks',
   'section.color': 'Farbe',
   'section.figureColor': 'Farbe der Figur',
+  'section.accentColor': 'Akzentfarbe des Schirms',
+  'section.accentColorReset': 'Standard',
   'section.discColor': 'Badge-Farbe',
   'section.modelColor': 'Modellfarbe',
   'section.racing': 'Parallel ist dieser Marker der des verfolgten Tracks; die anderen Tracks behalten eine Kugel in ihrer Farbe.',
