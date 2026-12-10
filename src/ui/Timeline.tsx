@@ -13,7 +13,7 @@
  */
 import { errorMessage } from '../core/errors'
 import { isExportBusy, useExportStore } from '../export/store'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent, ReactNode, UIEvent } from 'react'
 import { materializeStops, stopAt, stopCandidates } from '../film/assemble'
 import { AUDIO_FILE_EXTENSIONS, fitFilmToMusic, isAudioFile, musicLengthS, readAudio, startMusicPreview, useMusicPreview, waveformPath } from '../film/audio'
@@ -75,6 +75,10 @@ import {
   snapper,
   syncClip,
   tickLabelFlips,
+  placeLabels,
+  labelRange,
+  type LabelSpan,
+  type LabelPlacement,
   timelineContentWidth,
   updateMedia,
   zoomAt,
@@ -188,6 +192,9 @@ const JUNCTION_KINDS_LOOK: Record<string, string> = {
 const GRIP =
   "absolute inset-y-0 z-1 w-2.5 cursor-ew-resize hover:bg-white/10 touch:w-4 after:absolute after:top-1/2 after:left-1/2 after:h-3 after:w-0.5 after:-translate-1/2 after:rounded-full after:bg-white after:opacity-0 after:content-[''] in-aria-pressed:after:opacity-100"
 const BLOCK_LABEL = 'pointer-events-none relative min-w-0 overflow-hidden whitespace-nowrap'
+/** The name of a block too narrow for it, drawn in the lane right after the block: always there, or (`_HOVER`) only while that block, its previous sibling, is hovered, focused or selected (`+`: a `peer` would show the names of every later block of the lane). */
+const OUTSIDE_LABEL = 'pointer-events-none absolute top-1/2 z-1 -translate-y-1/2 rounded-[2px] bg-ink/90 px-1 text-caption font-semibold whitespace-nowrap text-white'
+const OUTSIDE_LABEL_HOVER = 'invisible z-2 bg-ink [:hover+&]:visible [:focus+&]:visible [[aria-pressed=true]+&]:visible'
 /** Keys: a diamond on its lane (a dot for the marker keys, in the colour of the marker from there on); a larger target on touch. */
 const KEY =
   "absolute top-1/2 z-1 -mt-1.5 -ml-1.5 size-2.5 cursor-grab border before:absolute before:-inset-2 before:content-[''] touch:-mt-[9px] touch:-ml-[9px] touch:size-4"
@@ -230,6 +237,16 @@ const SNAP_PX = 8
 const HOVER_PLACE_PX = 12
 /** width of a character of a place name on the ruler (caption), to tell whether the name fits before the next place */
 const PLACE_CHAR_PX = 6.5
+/** width of a character of a block name (caption, semibold) */
+const BLOCK_CHAR_PX = 7
+/** a block is never narrower than this (`min-w-1.5`) */
+const BLOCK_MIN_PX = 6
+/** what a name needs inside a block besides its letters: the padding (`px-1.5`), the icon (12 px and its gap), the widest thumbnail (`max-w-8` and its gap) */
+const BLOCK_PAD_PX = 12
+const BLOCK_ICON_PX = 16
+const BLOCK_THUMB_PX = 36
+/** padding of the backing of a name drawn beside its block (`px-1`), added to its letters */
+const OUTSIDE_PAD_PX = 8
 /** Distance at which a caught target is let go (hysteresis: it does not flicker at the edge of its pull). */
 const RELEASE_PX = 14
 /** Narrowest a junction block is drawn, so that a plain cut can still be grabbed. */
@@ -1597,9 +1614,22 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     icon?: IconName,
     extra?: ReactNode,
     minPx = 0,
-  ) => (
+  ) => {
+    const left = xOf(startS) - Math.max(0, minPx - (endS - startS) * pxPerS) / 2
+    const width = Math.max(minPx, (endS - startS) * pxPerS)
+    // `withLabels` draws a lane twice: the first time only to collect the spans, the second with the names placed
+    const lead = (thumb ? BLOCK_THUMB_PX : 0) + (icon ? BLOCK_ICON_PX : 0)
+    const letters = label.length * BLOCK_CHAR_PX
+    const span: LabelSpan = { id: item, startPx: left, endPx: left + Math.max(width, BLOCK_MIN_PX), needPx: BLOCK_PAD_PX + lead + letters, labelPx: OUTSIDE_PAD_PX + letters }
+    // a block without a visible name (the « aucune » shots, the cut: transparent text) has nothing to place
+    const named = label !== '' && !className.includes('text-transparent')
+    if (named) pass.collected?.push(span)
+    const placement = (named && pass.placed?.get(item)) || 'inside'
+    const hover = placement.startsWith('hover')
+    const range = labelRange(span, placement)
+    return (
+    <Fragment key={item}>
     <div
-      key={item}
       role="button"
       tabIndex={0}
       aria-pressed={selected === item || group.includes(item)}
@@ -1610,8 +1640,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       data-lifted={item === liftedItem ? '' : undefined}
       className={`${BLOCK} ${className}${centred ? ' aria-pressed:touch-none' : ''}`}
       style={{
-        left: xOf(startS) - Math.max(0, minPx - (endS - startS) * pxPerS) / 2,
-        width: Math.max(minPx, (endS - startS) * pxPerS),
+        left,
+        width,
         ...(item === liftedItem && stageDrag ? { transform: `translateX(${stageDrag.dx}px)` } : {}),
       }}
       onPointerDown={(e) => {
@@ -1627,16 +1657,42 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     >
       {grips.includes('start') && <span className={`${GRIP} left-0`} onPointerDown={(e) => startGrip(e, item, 'start', grips)} />}
       {extra}
-      {thumb && <img className="pointer-events-none h-[18px] max-w-8 flex-none rounded-[2px] object-cover" src={thumb} alt="" draggable={false} />}
-      {icon && (
+      {thumb && (!range || width >= BLOCK_PAD_PX + BLOCK_THUMB_PX) && <img className="pointer-events-none h-[18px] max-w-8 flex-none rounded-[2px] object-cover" src={thumb} alt="" draggable={false} />}
+      {icon && (!range || width >= BLOCK_PAD_PX + BLOCK_ICON_PX) && (
         <span className="pointer-events-none relative inline-flex flex-none">
           <Icon name={icon} size={12} />
         </span>
       )}
-      <span className={BLOCK_LABEL}>{label}</span>
+      {!range && <span className={BLOCK_LABEL}>{label}</span>}
       {grips.includes('end') && <span className={`${GRIP} right-0`} onPointerDown={(e) => startGrip(e, item, 'end', grips)} />}
     </div>
-  )
+    {range && (
+      <span aria-hidden="true" data-testid="timeline-block-label" className={`${OUTSIDE_LABEL}${hover ? ` ${OUTSIDE_LABEL_HOVER}` : ''}`} style={{ left: range[0] }}>
+        {label}
+      </span>
+    )}
+    </Fragment>
+    )
+  }
+  /** Draws the blocks of one lane (`build` calls `block` for each) twice: first to measure them, then with each name placed by `placeLabels`. Returns what `build` made and the stretches of the lane the blocks and their always-visible names take. */
+  const pass: { collected?: LabelSpan[]; placed?: Map<string, LabelPlacement> } = {}
+  const withLabels = <T,>(build: () => T): { out: T; taken: [number, number][] } => {
+    const spans: LabelSpan[] = []
+    pass.collected = spans
+    pass.placed = undefined
+    build()
+    pass.collected = undefined
+    const placed = placeLabels(spans, 0, contentWidth)
+    pass.placed = placed
+    const out = build()
+    const taken = spans.flatMap((s): [number, number][] => {
+      const p = placed.get(s.id)
+      const beside = p === 'after' || p === 'before' ? labelRange(s, p) : null
+      return beside ? [[s.startPx, s.endPx], beside] : [[s.startPx, s.endPx]]
+    })
+    pass.placed = undefined
+    return { out, taken }
+  }
   const opening = shownFilm.opening
   const closing = shownFilm.closing
   const flightStart = shownClock.openingS
@@ -1725,6 +1781,33 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       )
     }),
   ]
+  /** « Plans »: the opening and closing shots around the flight bar, the stops and nights over it (their names are placed together) */
+  const cameraLane = plans
+    ? withLabels(() => ({
+        open: block(
+                  'opening',
+                  0,
+                  flightStart,
+                  opening.style === 'aucune' ? '' : t('timeline.shot.opening'),
+                  opening.style === 'aucune' ? t('timeline.shot.openingNone') : t('timeline.shot.opening'),
+                  opening.style === 'aucune' ? BLOCK_KINDS.shotNone : BLOCK_KINDS.shot,
+                  opening.style === 'aucune' ? [] : ['end'],
+                ),
+        holds: holdBlocks(),
+        close: block(
+                  'closing',
+                  flightEnd,
+                  total,
+                  closing.style === 'aucune' ? '' : t('timeline.shot.closing'),
+                  closing.style === 'aucune' ? t('timeline.shot.closingNone') : t('timeline.shot.closing'),
+                  closing.style === 'aucune' ? BLOCK_KINDS.shotNone : BLOCK_KINDS.shot,
+                  closing.style === 'aucune' ? [] : ['start'],
+                ),
+      }))
+    : null
+  const flightText = t('timeline.flight.label', { distance: formatDistance(lengthM) })
+  const flightFrom = xOf(flightStart) + BLOCK_PAD_PX / 2
+  const flightLabel = !cameraLane?.taken.some(([from, to]) => from < flightFrom + flightText.length * BLOCK_CHAR_PX && to > flightFrom - BLOCK_PAD_PX / 2)
   /** a parameter key ◆ on its lane: click goes to it, drag moves it, Delete removes it */
   const paramKeyDot = (k: FilmParamKey & { timeS: number }) => {
     const spec = PARAM_SPECS[k.param]
@@ -2144,21 +2227,13 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
 
               {sequence && (
                 <div data-testid="timeline-lane" {...laneProps('stages')} role="group" aria-label={t('timeline.lane.stages')}>
-                  {stageBlocks()}
+                  {withLabels(stageBlocks).out}
                 </div>
               )}
 
               {plans && (
               <div data-testid="timeline-lane" data-lane="camera" {...laneProps('shots', true)} role="group" aria-label={t('timeline.lane.shots')}>
-                {block(
-                  'opening',
-                  0,
-                  flightStart,
-                  opening.style === 'aucune' ? '' : t('timeline.shot.opening'),
-                  opening.style === 'aucune' ? t('timeline.shot.openingNone') : t('timeline.shot.opening'),
-                  opening.style === 'aucune' ? BLOCK_KINDS.shotNone : BLOCK_KINDS.shot,
-                  opening.style === 'aucune' ? [] : ['end'],
-                )}
+                {cameraLane?.out.open}
                 <div
                   className="absolute inset-y-0.5 box-border flex cursor-pointer items-center overflow-hidden rounded-[4px] bg-white/10 px-1.5 text-caption font-semibold"
                   style={{ left: xOf(flightStart), width: (flightEnd - flightStart) * pxPerS }}
@@ -2186,11 +2261,12 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                       )
                     })
                   ) : (
-                    <span className={BLOCK_LABEL}>{t('timeline.flight.label', { distance: formatDistance(lengthM) })}</span>
+                    // decoration: hidden once a stop, a night or a name beside one covers it
+                    flightLabel && <span className={BLOCK_LABEL}>{flightText}</span>
                   )}
                 </div>
                 {/* the stops and the nights, over the flight bar: where the flyover holds */}
-                {holdBlocks()}
+                {cameraLane?.out.holds}
                 {shownClock.cameraKeys.map((k) => (
                   <div
                     key={k.id}
@@ -2208,21 +2284,13 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                     onKeyDown={(e) => onBlockKeyDown(e, k.id)}
                   />
                 ))}
-                {block(
-                  'closing',
-                  flightEnd,
-                  total,
-                  closing.style === 'aucune' ? '' : t('timeline.shot.closing'),
-                  closing.style === 'aucune' ? t('timeline.shot.closingNone') : t('timeline.shot.closing'),
-                  closing.style === 'aucune' ? BLOCK_KINDS.shotNone : BLOCK_KINDS.shot,
-                  closing.style === 'aucune' ? [] : ['start'],
-                )}
+                {cameraLane?.out.close}
               </div>
               )}
 
               {plans && (
               <div data-testid="timeline-lane" data-lane="param:speed" {...laneProps('param:speed', true)} role="group" aria-label={PARAM_LANE_LABELS.speed}>
-                {shownClock.speeds.map((s) => {
+                {withLabels(() => shownClock.speeds.map((s) => {
                   const label = formatSpeedFactor(s.factor)
                   const speedKey = s.factor > 1 ? 'timeline.speed.fast' : s.factor < 1 ? 'timeline.speed.slow' : 'timeline.speed.normal'
                   return block(
@@ -2234,7 +2302,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                     s.factor < 1 ? BLOCK_KINDS.slow : BLOCK_KINDS.speed,
                     ['start', 'move', 'end'],
                   )
-                })}
+                })).out}
                 {keysOfParam(shownClock.paramKeys, 'speed').map(paramKeyDot)}
               </div>
               )}
@@ -2280,11 +2348,13 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
 
               {!plans && (
                 <div data-testid="timeline-lane" {...laneProps('holds')} role="group" aria-label={t('timeline.lane.holds')}>
-                  {holdBlocks()}
+                  {withLabels(holdBlocks).out}
                 </div>
               )}
 
               <div data-testid="timeline-lane" {...laneProps('texts')} role="group" aria-label={t('timeline.lane.texts')}>
+                {withLabels(() => (
+                  <>
                 {/* the opening title and the closing card (overlay settings): placed freely, edges and body */}
                 {shownCards(shownOverlay).map((card) => {
                   const { startS, endS } = cardWindow(shownOverlay, card, shownClock)
@@ -2315,10 +2385,12 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                     'end',
                   ]),
                 )}
+                  </>
+                )).out}
               </div>
 
               <div data-testid="timeline-lane" {...laneProps('media')} role="group" aria-label={t('timeline.lane.media')}>
-                {shownFilm.media.map((m) =>
+                {withLabels(() => shownFilm.media.map((m) =>
                   block(
                     m.id,
                     m.startS,
@@ -2341,7 +2413,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                       />
                     ) : undefined,
                   ),
-                )}
+                )).out}
               </div>
 
               <div data-testid="timeline-lane" {...laneProps('music')} role="group" aria-label={t('timeline.lane.music')}>
@@ -2350,7 +2422,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                     {t('timeline.music.empty')}
                   </span>
                 )}
-                {shownFilm.audio.map((a) => {
+                {withLabels(() => shownFilm.audio.map((a) => {
                   const sound = pictures[a.src]
                   const lengthS = musicLengthS(a, sound?.durationS)
                   const label = sound?.name ?? t('film.snap.music')
@@ -2372,7 +2444,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                       </svg>
                     ),
                   )
-                })}
+                })).out}
               </div>
 
               {/* a phone upright: under the lanes, a row in sight whatever the scroll, which opens « Ajouter » */}

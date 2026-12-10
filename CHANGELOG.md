@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **A short block no longer hides its name**: on the timeline, the name of a stop, a text, a photo or any block too short for it was cut ("Col d", "C"). It is now written whole beside the block, on its right (or its left when the next block is too close), and comes back inside the block as soon as you zoom in. When there is no room on either side, the name appears while you point at the block, move to it with the keyboard or select it. The flight bar's own label is hidden when a stop covers it.
+
 ## 9.0.0 (December 2026)
 
 - **« Nouveautés 9.0 »**: the new interface « Atelier », frosted glass cards in the film, the smooth track, flights drawn better, a cleaner start of the film.

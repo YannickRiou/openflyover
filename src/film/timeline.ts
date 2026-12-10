@@ -1460,3 +1460,46 @@ export function followStops(
   const media = after.media.map((m) => follow(m, before.media))
   return changed ? { ...after, texts, media } : after
 }
+
+/** A block of a lane, in pixels from the left of the content, for the placement of its name. `needPx`: width the name needs inside the block (padding and icon included); `labelPx`: width of the name drawn beside it (its backing included). */
+export interface LabelSpan {
+  id: string
+  startPx: number
+  endPx: number
+  needPx: number
+  labelPx: number
+}
+/** `inside`: the name fits in the block; `after` / `before`: drawn beside it, always; `hover` / `hover-before`: drawn beside it only while the block is hovered, focused or selected (no room at rest). */
+export type LabelPlacement = 'inside' | 'after' | 'before' | 'hover' | 'hover-before'
+/** Gap between a block and its name drawn beside it (pixels). */
+export const LABEL_GAP_PX = 4
+
+/** Where the name of a block is drawn: inside when it fits, else beside it, to the right if free, then to the left, else on hover. A name beside a block never covers another block of the lane or another name. */
+export function placeLabels(spans: readonly LabelSpan[], leftPx: number, rightPx: number): Map<string, LabelPlacement> {
+  const out = new Map<string, LabelPlacement>()
+  const taken: [number, number][] = []
+  const free = (a: number, b: number, own: string) => a >= leftPx && b <= rightPx && !taken.some(([s, e]) => a < e && b > s) && !spans.some((o) => o.id !== own && a < o.endPx && b > o.startPx)
+  for (const s of [...spans].sort((a, b) => a.startPx - b.startPx || a.endPx - b.endPx)) {
+    if (s.endPx - s.startPx >= s.needPx) {
+      out.set(s.id, 'inside')
+      continue
+    }
+    const right: [number, number] = [s.endPx + LABEL_GAP_PX, s.endPx + LABEL_GAP_PX + s.labelPx]
+    const left: [number, number] = [s.startPx - LABEL_GAP_PX - s.labelPx, s.startPx - LABEL_GAP_PX]
+    if (free(...right, s.id)) {
+      taken.push(right)
+      out.set(s.id, 'after')
+    } else if (free(...left, s.id)) {
+      taken.push(left)
+      out.set(s.id, 'before')
+    } else out.set(s.id, right[1] <= rightPx || left[0] < leftPx ? 'hover' : 'hover-before')
+  }
+  return out
+}
+
+/** The stretch of the lane (from, to) a name drawn beside its block takes, or null when it is inside it. */
+export function labelRange(s: LabelSpan, placement: LabelPlacement | undefined): [number, number] | null {
+  if (placement === 'after' || placement === 'hover') return [s.endPx + LABEL_GAP_PX, s.endPx + LABEL_GAP_PX + s.labelPx]
+  if (placement === 'before' || placement === 'hover-before') return [s.startPx - LABEL_GAP_PX - s.labelPx, s.startPx - LABEL_GAP_PX]
+  return null
+}
