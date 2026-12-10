@@ -385,6 +385,9 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
+/** Two colours of one hue, whatever their opacity (a glow is the accent, more or less transparent). */
+const sameHue = (a: string, b: string) => toHex(a) === toHex(b)
+
 /** Colour and opacity of the style's panel, '#rrggbb' and 0–1; null for a style without panel. */
 export function panelColorOf(theme: OverlayTheme): { color: string; opacity: number } | null {
   if (!theme.panel) return null
@@ -401,7 +404,7 @@ export function softTextOf(hex: string): string {
 
 /**
  * Theme drawn for a style and the user's overrides, the same for the preview and the export. The accent also
- * recolours what the style drew in its accent (profile, mini-map), the text colour the secondary text, and the
+ * recolours what the style drew in its accent (profile, mini-map, the glowing edge of the neon panels), the text colour the secondary text, and the
  * panel colour the photo cards' mat (styles with a panel only: a style without panel keeps its look).
  */
 export function resolveOverlayTheme(style: OverlayStyleId, overrides: OverlayOverrides | undefined): OverlayTheme {
@@ -414,6 +417,16 @@ export function resolveOverlayTheme(style: OverlayStyleId, overrides: OverlayOve
     theme.profile.played = accent
     theme.profile.marker = accent
     theme.minimap.covered = accent
+    // a style that edges and haloes its panels in its accent (the neon): the edge, the glow and the tinted profile follow
+    const follow = (css: string | undefined) => (css !== undefined && sameHue(css, base.accent) ? withAlpha(accent, parseColor(css)?.a ?? 1) : css)
+    const glow = <T extends { stroke?: string; shadow?: { color: string; blur: number; offsetY: number } }>(look: T): T => ({
+      ...look,
+      stroke: follow(look.stroke),
+      shadow: look.shadow && { ...look.shadow, color: follow(look.shadow.color) ?? look.shadow.color },
+    })
+    if (theme.panel) theme.panel = glow(theme.panel)
+    theme.photo = glow(theme.photo)
+    theme.profile.area = follow(theme.profile.area) ?? theme.profile.area
   }
   if (text) {
     theme.text = text
@@ -422,7 +435,7 @@ export function resolveOverlayTheme(style: OverlayStyleId, overrides: OverlayOve
   const stylePanel = panelColorOf(base)
   if (base.panel && stylePanel && (overrides.panel || overrides.panelOpacity !== undefined)) {
     const fill = withAlpha(overrides.panel ?? stylePanel.color, overrides.panelOpacity ?? stylePanel.opacity)
-    theme.panel = { ...base.panel, fill }
+    theme.panel = { ...(theme.panel ?? base.panel), fill }
     theme.photo.mat = fill
   }
   if (overrides.textBacking) theme.textBacking = overrides.textBacking
