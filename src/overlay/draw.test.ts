@@ -30,6 +30,7 @@ import {
   progressTime,
   titleCardOpacity,
   titleCardOpacityOf,
+  BACKING_OUTSET_X,
   FROST_BLUR_U,
   type FrostRect,
   titleCoverOf,
@@ -80,7 +81,7 @@ function fakeContext() {
   const images: { args: number[]; alpha: number }[] = []
   /** order of the texts, images and filled rectangles (`rect <fill> <opacity>`) drawn */
   const order: string[] = []
-  /** non-zero shadow offsets set: the halo of the texts of a style without panel, cast from off the canvas */
+  /** non-zero shadow offsets set: a shape drawn off the canvas, of which only the shadow lands in place */
   const offsets: number[] = []
   /** fill colour at each visible `fill()` */
   const fills: string[] = []
@@ -94,8 +95,6 @@ function fakeContext() {
     restore: () => Object.assign(state, stack.pop()),
     measureText: (text: string) => ({ width: text.length * fontPx() * 0.5 }),
     fillText: (text: string, x: number, y: number) => {
-      // a text drawn with a shadow offset is only the source of its halo, off the canvas
-      if (state.shadowOffsetX !== 0) return
       order.push('text')
       texts.push({ text, x, y, alpha: state.globalAlpha, font: state.font, color: String(target.fillStyle) })
     },
@@ -297,12 +296,12 @@ describe('fixed parts of the profile and the mini-map', () => {
 })
 
 describe('glass panels', () => {
-  it('give the page each panel to blur the view behind (the preview), in pixels of the canvas; a style without glass gives none', () => {
-    const rects = (style: OverlaySettings['style']) => {
+  it('give the page each panel to blur the view behind (the preview), in pixels of the canvas; a text without backing gives none', () => {
+    const rects = (style: OverlaySettings['style'], overrides?: OverlaySettings['overrides']) => {
       const fake = fakeContext()
       ;(fake.ctx as unknown as Record<string, unknown>).getTransform = () => ({ a: 2, b: 0, c: 0, d: 2, e: 0, f: 0 })
       const out: FrostRect[] = []
-      drawOverlay(fake.ctx, overlayFrameAt(track, 0.5), { ...TITLED, enabled: true, style }, SIZE, {}, { frost: (rect) => out.push(rect) })
+      drawOverlay(fake.ctx, overlayFrameAt(track, 0.5), { ...TITLED, enabled: true, style, ...(overrides ? { overrides } : {}) }, SIZE, {}, { frost: (rect) => out.push(rect) })
       return out
     }
     const glass = rects('broadcast')
@@ -312,7 +311,9 @@ describe('glass panels', () => {
       expect(r.x + r.width).toBeLessThanOrEqual(2 * SIZE.width)
       expect(r.blur).toBeCloseTo(FROST_BLUR_U * 2 * (Math.min(SIZE.width, SIZE.height) / 100), 6)
     }
-    expect(rects('editorial')).toEqual([])
+    // a style without panel: the glass frame behind its texts, none once the text keeps only its shadow
+    expect(rects('editorial').length).toBeGreaterThan(0)
+    expect(rects('editorial', { textBacking: 'shadow' })).toEqual([])
   })
 })
 
@@ -1000,12 +1001,14 @@ describe('mini-map', () => {
       for (const size of [1, 2]) {
         const { texts, points } = render(0.5, minimapOnly({ anchor, size }, style))
         expect(texts.map((t) => t.text)).toEqual(['N'])
+        // the glass frame of a style without panel reaches a little beyond its widget, into the margin
+        const slack = 1 + (OVERLAY_THEMES[style].panel ? 0 : BACKING_OUTSET_X * (Math.min(SIZE.width, SIZE.height) / 100))
         for (const pt of [...points, ...texts]) {
           const r = 'r' in pt ? (pt.r ?? 0) : 0
-          expect(pt.x - r).toBeGreaterThanOrEqual(SIZE.width * SAFE_MARGIN - 1)
-          expect(pt.x + r).toBeLessThanOrEqual(SIZE.width * (1 - SAFE_MARGIN) + 1)
-          expect(pt.y - r).toBeGreaterThanOrEqual(SIZE.height * SAFE_MARGIN - 1)
-          expect(pt.y + r).toBeLessThanOrEqual(SIZE.height * (1 - SAFE_MARGIN) + 1)
+          expect(pt.x - r).toBeGreaterThanOrEqual(SIZE.width * SAFE_MARGIN - slack)
+          expect(pt.x + r).toBeLessThanOrEqual(SIZE.width * (1 - SAFE_MARGIN) + slack)
+          expect(pt.y - r).toBeGreaterThanOrEqual(SIZE.height * SAFE_MARGIN - slack)
+          expect(pt.y + r).toBeLessThanOrEqual(SIZE.height * (1 - SAFE_MARGIN) + slack)
         }
       }
     }
@@ -1589,12 +1592,15 @@ describe('text backing of a style without panel', () => {
     return { strokes: calls.filter((c) => c.startsWith('strokeText')).length, offsets }
   }
 
-  it('is a halo of the text by default: cast by the text drawn off the canvas, no rectangle behind the widget', () => {
-    const { strokes, offsets } = run('editorial')
-    expect(offsets.length).toBeGreaterThan(0)
-    expect(offsets.every((o) => o > 0)).toBe(true)
-    expect(strokes).toBe(0)
-    expect(run('editorial', 'blur')).toEqual({ strokes, offsets })
+  it('is a frosted glass frame by default: a rounded panel filled and edged behind the widget, nothing drawn off the canvas', () => {
+    const fills = (backing?: (typeof TEXT_BACKINGS)[number]) => {
+      const { ctx, calls } = fakeContext()
+      drawOverlay(ctx, overlayFrameAt(track, 0.5), enabled({ style: 'editorial', ...(backing ? { overrides: { textBacking: backing } } : {}) }), SIZE)
+      return calls.filter((c) => c.startsWith('fill(') || c.startsWith('stroke(')).length
+    }
+    expect(run('editorial')).toEqual({ strokes: 0, offsets: [] })
+    expect(run('editorial', 'blur')).toEqual(run('editorial'))
+    expect(fills()).toBeGreaterThan(fills('shadow'))
   })
 
   it('is the shadow of the text only: no rectangle, no outline', () => {
@@ -1995,10 +2001,10 @@ describe('day card of a multi-day track', () => {
     expect(plain.texts.some((t) => t.color === '#123456')).toBe(false)
     expect(own.texts.some((t) => t.color === '#123456')).toBe(true)
     expect(own.texts.some((t) => t.font.includes('monospace'))).toBe(true)
-    // a style without panel: the blurred rectangle by default, the text's shadow alone when chosen
+    // a style without panel: the glass frame by default (its fill), the text's shadow alone when chosen
     const editorial = { ...off, style: 'editorial' as const }
-    expect(colours(day, editorial).offsets.length).toBeGreaterThan(0)
-    expect(colours({ ...day, overrides: { textBacking: 'shadow' } }, editorial).offsets).toEqual([])
+    expect(colours(day, editorial).fills.length).toBeGreaterThan(0)
+    expect(colours({ ...day, overrides: { textBacking: 'shadow' } }, editorial).fills).toEqual([])
   })
 })
 

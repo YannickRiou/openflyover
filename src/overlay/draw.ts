@@ -818,11 +818,6 @@ export function measure(p: Painter, text: string, style: TextStyle): number {
   return p.ctx.measureText(caseOf(text, style)).width
 }
 
-/** The halo of the text in a style without panel (`fillText`): how far it spreads (u), its colour, how many times it is laid. */
-export const HALO_BLUR_U = 2.6
-const HALO_COLOR = 'rgba(0, 0, 0, 0.55)'
-export const HALO_PASSES = 2
-
 /** Text with its alphabetic baseline at y. */
 export function fillText(p: Painter, text: string, x: number, y: number, style: TextStyle, align: CanvasTextAlign = 'left'): void {
   const { ctx, theme } = p
@@ -839,19 +834,7 @@ export function fillText(p: Painter, text: string, x: number, y: number, style: 
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)'
     ctx.strokeText(caseOf(text, style), x, y)
   } else if (theme.textShadow) {
-    // halo: a wide soft shadow of the glyphs themselves, laid twice under the text (it hugs the words, where a darkened
-    // rectangle showed as a stain on the image); only the shadow lands in place, the text that casts it is drawn off the canvas
-    if (!theme.panel && (backing ?? DEFAULT_TEXT_BACKING) === 'blur') {
-      const away = 3 * p.size.width
-      const scale = typeof ctx.getTransform === 'function' ? Math.abs(ctx.getTransform().a) || p.px : p.px
-      ctx.shadowColor = HALO_COLOR
-      ctx.shadowBlur = HALO_BLUR_U * p.u * p.px
-      ctx.shadowOffsetX = away * scale
-      ctx.shadowOffsetY = 0
-      for (let i = 0; i < HALO_PASSES; i++) ctx.fillText(caseOf(text, style), x - away, y)
-      ctx.shadowOffsetX = 0
-    }
-    // shadow only: darker and wider than the soft shadow that accompanies the halo
+    // shadow only: darker and wider than the soft shadow that accompanies the glass backing
     const alone = backing === 'shadow'
     ctx.shadowColor = alone ? 'rgba(0, 0, 0, 0.85)' : theme.textShadow.color
     ctx.shadowBlur = theme.textShadow.blur * (alone ? 1.5 : 1) * p.u * p.px
@@ -910,16 +893,37 @@ function glassEdge(ctx: OverlayContext2D, y: number, h: number, u: number, px: n
   ctx.stroke()
 }
 
+/** The glass behind a widget of a style without panel: how far it reaches beyond the text (u), its corners, its smoked fill. */
+export const BACKING_OUTSET_X = 2.6
+const BACKING_OUTSET_Y = 2
+const BACKING_RADIUS = 1.8
+export const BACKING_FILL = 'rgba(16, 25, 31, 0.42)'
+
 /**
  * Background of a widget: the style's panel (with an accent bar on the `align` side when the style has one),
- * or, for the styles without panel, a discreet blurred rounded rectangle that keeps light text readable on snow
+ * or, for the styles without panel, a light frame of frosted glass that keeps light text readable on snow
  * (none when the user chose the shadow or the outline of the text instead, see `fillText`).
  */
 function drawPanel(p: Painter, x: number, y: number, w: number, h: number, align: CanvasTextAlign = 'left'): void {
   const { ctx, theme, u } = p
   const panel = theme.panel
-  // a style without panel: nothing behind the widget, the text carries its own halo, shadow or outline (`fillText`)
-  if (!panel) return
+  if (!panel) {
+    if ((theme.textBacking ?? DEFAULT_TEXT_BACKING) !== 'blur') return
+    // frosted glass round the widget, as the panels of the other styles: the film blurred behind it, a light smoked fill,
+    // the edge catching the light and a soft drop shadow (it replaces a darkened blurred rectangle, which showed as a stain)
+    const [gx, gy, gw, gh, r] = [x - BACKING_OUTSET_X * u, y - BACKING_OUTSET_Y * u, w + 2 * BACKING_OUTSET_X * u, h + 2 * BACKING_OUTSET_Y * u, BACKING_RADIUS * u]
+    ctx.save()
+    roundedRect(ctx, gx, gy, gw, gh, r)
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)'
+    ctx.shadowBlur = 2.6 * u * p.px
+    ctx.shadowOffsetY = 0.6 * u * p.px
+    frost(p, gx, gy, gw, gh, r)
+    glassFill(ctx, BACKING_FILL, gy, gh)
+    ctx.shadowColor = 'transparent'
+    glassEdge(ctx, gy, gh, u, p.px)
+    ctx.restore()
+    return
+  }
   ctx.save()
   roundedRect(ctx, x, y, w, h, panel.radius * u)
   if (panel.shadow) {

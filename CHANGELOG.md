@@ -5,7 +5,7 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
-- **No more dark stain behind the titles**: in the styles that write straight on the image (« Éditorial », « Cinéma »), the title and closing cards, the counters and the texts sat on a darkened, blurred rectangle that showed as a smudge on the landscape. Each text now carries a soft halo that follows its letters: the words stay readable over snow as over forest, and the image around them stays clean. In « Fond du texte », « Rectangle arrondi flouté » becomes « Halo doux autour du texte »; a film set on it gets the halo, « Ombre du texte seulement » and « Contour du texte seulement » are unchanged.
+- **Frosted glass behind the titles**: in the styles that write straight on the image (« Éditorial », « Cinéma »), the title and closing cards, the counters and the texts sat on a darkened, blurred rectangle that showed as a smudge on the landscape. They now sit in a frame of frosted glass, like the panels of the other styles but lighter: the film is blurred behind it, a fine edge catches the light and a soft shadow lifts it off the image. In « Fond du texte », « Rectangle arrondi flouté » becomes « Cadre en verre dépoli »; « Ombre du texte seulement » and « Contour du texte seulement » are unchanged.
 
 ## 9.0.0 (December 2026)
 
