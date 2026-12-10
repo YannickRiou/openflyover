@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/interface.jpg" alt="The interface: top bar, tabs on the left, 3D view, timeline at the bottom" width="860">
+  <img src="docs/images/apercu.webp" alt="Animated preview: a flyover of the sample hike over the Pyrenees, rendered by OpenFlyover" width="720">
 </p>
 
 <p align="center">
@@ -46,6 +46,8 @@ application (Tauri). The interface and the texts of the films come in French, En
 - **Print a poster** of the outing in A4, A3 or square.
 - **Work offline** once the tiles of a track are downloaded.
 - **Race ghosts, chain stages.** Several tracks replayed together, or flown one after the other.
+
+![The interface: top bar, tabs on the left, 3D view, timeline at the bottom](docs/images/interface.jpg)
 
 | Edit on a timeline | Style the overlay |
 |---|---|
