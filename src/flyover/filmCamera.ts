@@ -170,6 +170,18 @@ export function regionHighlightOpacity(clock: Pick<FilmClock, 'stateAt' | 'openi
   return smootherstep((wide - from) / (to - from))
 }
 
+/** Period of the beacon on the highlighted region (scene/RegionHighlight.tsx), seconds of film time. */
+export const BEACON_PERIOD_S = 1.2
+
+/**
+ * The beacon's pulse at film time `timeS`: `grow` 0 → 1 is the ring leaving the dot (fast, then slowing), `alpha`
+ * 1 → 0 its fade; the same every `BEACON_PERIOD_S`, from the film time alone so the preview and the export agree.
+ */
+export function beaconPulse(timeS: number): { grow: number; alpha: number } {
+  const u = (((timeS / BEACON_PERIOD_S) % 1) + 1) % 1
+  return { grow: 1 - (1 - u) ** 2, alpha: (1 - u) ** 1.5 }
+}
+
 /** 0 → 1 → 0 over a stop window `lengthS` long, `localS` seconds into it (raised cosine: still at both ends). */
 export function stopBump(localS: number, lengthS: number): number {
   if (!(lengthS > 0)) return 0
