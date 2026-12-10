@@ -10,6 +10,7 @@ import { PLAIN_DAY, SUN_CHIP_LABELS, SUN_CHIPS, SUN_HOUR_RANGE, clockHourOfSolar
 import type { SolarDay } from '../flyover/sun'
 import { FOREST_DENSITY_RANGE } from '../osm/forest'
 import { getSettingsHistory } from '../project/history'
+import { chooseImagerySource } from '../project/imageryChoice'
 import { useFilmSequence, useFilmTrack, useKeyedValue } from '../scene/usePacing'
 import { DEFAULT_SETTINGS, useAppStore } from '../state/store'
 import type { Settings } from '../state/store'
@@ -763,7 +764,7 @@ export function MapSettings() {
               label: IMAGERY_GROUP_LABELS[group.kind],
               options: group.sources.map((source) => ({ value: source.id, label: source.name })),
             }))}
-            onChange={(source) => setSetting('imagerySourceId', source)}
+            onChange={chooseImagerySource}
           />
           <p className="type-hint">{t('light.map.imageryAuto')}</p>
           {settings.imagerySourceId === 'arcgis-world-imagery' && (

@@ -132,7 +132,7 @@ export default {
   'map.imagery': 'Imagerie',
   'map.imageryAuto': "À l’import : les photos ouvertes du pays de la trace, sinon Esri World Imagery.",
   'map.imageryEsriCaution': "Les conditions d’Esri réservent ces photos à ses clients. Préférez une source ouverte quand elle couvre votre trace.",
-  'map.imageryEoxCaution': "Photos satellite à 10 m par pixel : belles de loin, floues de près. À réserver aux vues lointaines.",
+  'map.imageryEoxCaution': "Photos satellite à 10 m par pixel : belles de loin, floues de près. La caméra passe en vue « Satellite ».",
   'map.vivid': 'Couleurs vives',
   'map.vividTip': 'Photos de l’IGN plus vives et plus contrastées, les herbes jaunes un peu plus vertes. 0\u00a0% :\u00a0les photos telles quelles.',
   'map.imageryDate': 'Date des photos',

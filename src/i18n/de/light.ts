@@ -134,7 +134,7 @@ const messages: Messages['light'] = {
   'map.imagery': 'Luftbilder',
   'map.imageryAuto': "Beim Import: die offenen Luftbilder des Landes der Strecke, sonst Esri World Imagery.",
   'map.imageryEsriCaution': "Die Bedingungen von Esri behalten diese Luftbilder seinen Kunden vor. Wählen Sie lieber eine offene Quelle, wenn eine Ihren Track abdeckt.",
-  'map.imageryEoxCaution': "Satellitenbilder mit 10 m pro Pixel: aus der Ferne schön, aus der Nähe unscharf. Nur für weite Ansichten.",
+  'map.imageryEoxCaution': "Satellitenbilder mit 10 m pro Pixel: aus der Ferne schön, aus der Nähe unscharf. Die Kamera wechselt in die Ansicht „Satellit“.",
   'map.vivid': 'Lebhafte Farben',
   'map.vividTip': 'IGN-Fotos lebendiger und kontrastreicher, gelbes Gras etwas grüner. 0 %: die Fotos unverändert.',
   'map.imageryDate': 'Aufnahmedatum',

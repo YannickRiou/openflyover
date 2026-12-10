@@ -306,7 +306,7 @@ All sources respond with a CORS header for the origin `http://127.0.0.1:5173`: *
 ### EOX Sentinel-2 cloudless 2016 (imagery, restored 2026-12-10, chosen by hand)
 
 Removed on 15 October 2026 (the 2025 layer, CC BY-NC-SA 4.0, images judged not good-looking enough), restored on 10 December 2026 as the
-**2016 layer** (`s2cloudless_3857`). The owner judged it too blurry up close (10 m per pixel) to be the automatic photos of a film, and pretty from afar: it stays in the list, **never picked by the import** (the world fallback is Esri), and a hint under the picker says to keep it for distant views (`light.map.imageryEoxCaution`).
+**2016 layer** (`s2cloudless_3857`). The owner judged it too blurry up close (10 m per pixel) to be the automatic photos of a film, and pretty from afar: it stays in the list, **never picked by the import** (the world fallback is Esri), and a hint under the picker says to keep it for distant views and that the camera switches to « Satellite » when it is chosen (`light.map.imageryEoxCaution`, `chooseImagerySource`).
 
 - Licence page, read on 10 December 2026 ([cloudless.eox.at/license-non-commercial](https://cloudless.eox.at/license-non-commercial)): "For the year 2016,
   EOxCloudless is licensed under the Creative Commons Attribution 4.0 International License." and "For the years 2018 to 2025, EOxCloudless WM(T)S

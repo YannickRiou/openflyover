@@ -134,7 +134,7 @@ const messages: Messages['light'] = {
   'map.imagery': 'Imágenes',
   'map.imageryAuto': "Al importar: las fotos abiertas del país del recorrido, si no Esri World Imagery.",
   'map.imageryEsriCaution': "Las condiciones de Esri reservan estas fotos a sus clientes. Es preferible una fuente abierta cuando cubre tu recorrido.",
-  'map.imageryEoxCaution': "Fotos de satélite a 10 m por píxel: bonitas de lejos, borrosas de cerca. Úsalas solo para vistas lejanas.",
+  'map.imageryEoxCaution': "Fotos de satélite a 10 m por píxel: bonitas de lejos, borrosas de cerca. La cámara pasa a la vista «Satélite».",
   'map.vivid': 'Colores vivos',
   'map.vividTip': 'Fotos del IGN más vivas y contrastadas, la hierba amarilla algo más verde. 0 %: las fotos tal cual.',
   'map.imageryDate': 'Fecha de las fotos',

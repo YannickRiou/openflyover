@@ -134,7 +134,7 @@ const messages: Messages['light'] = {
   'map.imagery': 'Imagery',
   'map.imageryAuto': "At import: the open photos of the track’s country, else Esri World Imagery.",
   'map.imageryEsriCaution': "Esri’s terms keep these photos for its customers. Prefer an open source when one covers your track.",
-  'map.imageryEoxCaution': "Satellite photos at 10 m per pixel: pretty from afar, blurry up close. Keep them for distant views.",
+  'map.imageryEoxCaution': "Satellite photos at 10 m per pixel: pretty from afar, blurry up close. The camera switches to the “Satellite” view.",
   'map.vivid': 'Vivid colours',
   'map.vividTip': 'IGN photos livelier and more contrasted, dry yellow grass a little greener. 0%: the photos as they are.',
   'map.imageryDate': 'Photo date',
