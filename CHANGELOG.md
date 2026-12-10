@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The neon in your colour**: the style « Néon nuit » glowed in cyan only. « Couleur du néon », under the style in « Habillage », now sets the colour of the glow and of the edge of its panels and photo cards, and with them the units, the profile and the mini-map. It is there in every mode; the cards and widgets that have their own « Accent » glow in it too. A film that never changed it stays cyan.
+
 ## 9.0.0 (December 2026)
 
 - **« Nouveautés 9.0 »**: the new interface « Atelier », frosted glass cards in the film, the smooth track, flights drawn better, a cleaner start of the film.
