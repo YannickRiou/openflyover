@@ -3,6 +3,8 @@ import { trackPathOf } from '../flyover/path'
 import { useT } from '../i18n'
 import { playsBilan, playsInSequence } from '../flyover/sequence'
 import { useAppStore } from '../state/store'
+import { hasParamKeys } from '../film/paramKeys'
+import { useKeyedValue } from '../scene/usePacing'
 import { PanelSection } from './PanelSection'
 import { openMeteoAttribution } from '../weather/openMeteo'
 import { summarizeOuting, weatherWidgetData } from '../weather/series'
@@ -43,6 +45,16 @@ export function WeatherPanel() {
   const bilan = useAppStore((s) => playsBilan(s.settings.race, s.tracks.length))
   const enabled = chosen && !bilan
   const setSetting = useAppStore((s) => s.setSetting)
+  // with « Météo » keys the switch shows and sets the key at the marker (0 or 1, made if needed), like the exposure slider
+  const keyed = useAppStore((s) => hasParamKeys(s.settings.film, ['weather']))
+  const [shown, setShown] = useKeyedValue('weather', 1, () => {})
+  const showsHere = enabled && shown >= 0.5
+  const toggle = (on: boolean) => {
+    if (!keyed) return setSetting('weather', { enabled: on })
+    setShown(on ? 1 : 0)
+    // a key at 1 shows nothing while the weather itself is off
+    if (on && !chosen) setSetting('weather', { enabled: true })
+  }
   const progress = useAppStore((s) => Math.round(s.playback.progress * PROGRESS_STEPS) / PROGRESS_STEPS)
   const status = useWeatherStore((s) => s.status)
   const message = useWeatherStore((s) => s.message)
@@ -71,11 +83,12 @@ export function WeatherPanel() {
 
   return (
     <section className="flex flex-col gap-3" aria-label={t('weather.panel.title')}>
-      <Switch id={`${id}-enabled`} checked={enabled} disabled={bilan} onChange={(on) => setSetting('weather', { enabled: on })}>{t('weather.panel.enable')}</Switch>
+      <Switch id={`${id}-enabled`} checked={showsHere} disabled={bilan} onChange={toggle}>{t('weather.panel.enable')}</Switch>
 
       <p className="type-hint" role="status" aria-live="polite">
         {bilan && t('weather.panel.bilanOff')}
         {!bilan && !enabled && t('weather.panel.off')}
+        {enabled && keyed && t('weather.panel.keyed')}
         {enabled && status === 'loading' && t('weather.panel.loading')}
         {enabled && (status === 'unavailable' || status === 'error') && message}
       </p>

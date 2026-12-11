@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **The weather switch follows its keyframes**: once « Météo » has keyframes, the switch « Météo du jour de la sortie » shows the weather at the playhead and turns the keyframe there to 0 % or 100 % (one is made if needed), like the sliders of the other keyed settings. It used to turn the weather of the whole film on or off and leave the keyframes as they were.
+
 ## 9.3.0 (December 2026)
 
 - **« Nouveautés 9.3 »**: from space down to the track; a day card after every night.
