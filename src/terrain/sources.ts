@@ -66,6 +66,7 @@ export const IMAGERY_SOURCES: ImagerySource[] = [
     // a plain WHITE 1.6 KB JPEG (border strip, e.g. Courmayeur, Genève, Basel) outside France.
     // The DROM-COM are not inside this single box.
     coverage: FRANCE_BOX,
+    worldwideMaxZoom: 12,
   },
   {
     kind: 'imagery',

@@ -397,7 +397,7 @@ export function createTerrainEngine(
       return { grid: built?.grid ?? io.decodeDem(bitmap, terrain.encoding, demClean, tileWidthM), arrays: built?.mesh, geometry }
     })
 
-    const wantsImagery = !imagery.coverage || boundsIntersect(imagery.coverage, node.bounds)
+    const wantsImagery = !imagery.coverage || imagery.worldwideMaxZoom !== undefined || boundsIntersect(imagery.coverage, node.bounds)
     const offset = imageryOffsetOf(node)
     node.imageryOffset = offset
     // an imagery failure is a transient failure of the node too (below): the parent keeps its imagery meanwhile
