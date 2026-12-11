@@ -2,6 +2,8 @@ export default {
   title: 'Nouveautés',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
+  'v921.sea.title': "Une mer lisse avec les photos IGN",
+  'v921.sea.text': "Les photos aériennes de l’IGN s’arrêtent à quelques kilomètres au large : la mer montrait des taches blanches et un escalier de couleur. Elle vient maintenant des images d’ensemble de l’IGN, lisses jusqu’au large, et les photos s’effacent doucement près du rivage. Vue de très haut, la région est complète jusque dans les coins.",
   'v92.photos.title': "Les photos du pays de votre trace",
   'v92.photos.text': "À l’import, OpenFlyover choisit les photos aériennes ouvertes du pays : IGN en France, swisstopo en Suisse, et maintenant l’Espagne, la Tchéquie, les Pays-Bas, le Luxembourg, l’Autriche, le Japon, les États-Unis et deux Länder allemands. Ailleurs, Esri, avec un avertissement sur ses conditions.",
   'v92.satellite.title': "Une vue satellite du monde entier",
