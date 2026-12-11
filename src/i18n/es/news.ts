@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'Novedades',
   hint: 'Lo que ha cambiado en OpenFlyover, versión tras versión.',
   version: 'Versión {version}',
+  'v921.sea.title': "Un mar liso con las fotos del IGN",
+  'v921.sea.text': "Las fotos aéreas del IGN terminan a pocos kilómetros de la costa: el mar mostraba manchas blancas y una escalera de otro color. Ahora procede de las imágenes de conjunto del IGN, lisas hasta mar adentro, y las fotos se desvanecen suavemente cerca de la orilla. Vista desde muy alto, la región está completa hasta las esquinas.",
   'v92.photos.title': "Las fotos del país de tu recorrido",
   'v92.photos.text': "Al importar, OpenFlyover elige las fotos aéreas abiertas del país: IGN en Francia, swisstopo en Suiza, y ahora España, Chequia, Países Bajos, Luxemburgo, Austria, Japón, Estados Unidos y dos Länder alemanes. En el resto, Esri, con un aviso sobre sus condiciones.",
   'v92.satellite.title': "Una vista satélite del mundo entero",

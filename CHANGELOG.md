@@ -3,8 +3,9 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
-## Unreleased
+## 9.2.1 (December 2026)
 
+- **« Nouveautés 9.2.1 »**: a smooth sea with the IGN photos.
 - **A smooth sea with the IGN photos**: IGN's aerial photos stop a few kilometres out at sea, in a staircase. Beyond them the tiles were white, and the haze turned them into pale patches on the water; and the photos' sea, darker or lighter than IGN's coarse tiles, drew a staircase of another colour. The sea is now drawn from IGN's coarse tiles (z12), smooth from the shore to the open sea, and the fine photos fade out within about 600 m of the shore; Mapterhorn's heights tell the sea (at most 0.5 m) from the land. A tile that is partly white keeps its photo and shows the coarse tile under its white part.
 - **The region view all around**: seen from very high, the corners of the frame beyond France's box (south of Corsica, for instance) were grey under the haze. IGN serves coarse tiles of the whole world up to z12; they are now drawn there too.
 
