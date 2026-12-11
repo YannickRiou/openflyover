@@ -21,6 +21,13 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '9.3',
+    items: [
+      { icon: 'orbit', get title() { return t('news.v93.globe.title') }, get text() { return t('news.v93.globe.text') } },
+      { icon: 'moon', get title() { return t('news.v93.days.title') }, get text() { return t('news.v93.days.text') } },
+    ],
+  },
+  {
     version: '9.2.1',
     items: [
       { icon: 'map', get title() { return t('news.v921.sea.title') }, get text() { return t('news.v921.sea.text') } },
