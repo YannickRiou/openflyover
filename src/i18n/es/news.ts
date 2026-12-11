@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'Novedades',
   hint: 'Lo que ha cambiado en OpenFlyover, versión tras versión.',
   version: 'Versión {version}',
+  'v931.weather.title': "El interruptor del tiempo sigue sus fotogramas clave",
+  'v931.weather.text': "En cuanto el tiempo tiene fotogramas clave, el interruptor «Meteorología del día de la salida» apaga o enciende el tiempo en el cabezal, con un fundido de un fotograma clave al siguiente. Antes apagaba el tiempo de toda la película.",
   'v93.globe.title': "Del espacio hasta la ruta",
   'v93.globe.text': "En el encuadre de «Depuis la région», la «Distancia» llega ahora hasta 12 000 km. A partir de 500 km se ve la Tierra redonda, y la película puede empezar desde el planeta entero, como una foto de satélite, y bajar hasta el marcador. Vista desde muy alto, la región ya no queda bajo un velo lechoso.",
   'v93.days.title': "Una tarjeta de día tras cada noche",
