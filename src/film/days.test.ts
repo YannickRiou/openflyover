@@ -63,6 +63,14 @@ describe('days of a track', () => {
     expect(trackDays(buildTrackPath(trek), 120).map((d) => d.date)).toEqual(['2026-06-01', '2026-06-02'])
   })
 
+  it('a race ridden through its nights: a day between each two nights, dated by the sunrise that opens it', () => {
+    // three days and two nights of non-stop riding, a point every 30 min; a 4 h stop in the afternoon opens no day
+    const race = buildTrack({ name: 'raid', source: 'gpx', segments: [{ points: [...ride(8, 14, 6.8), ...ride(18.5, 56, 7.2)] }] })
+    const days = trackDays(buildTrackPath(race), 120)
+    expect(days.map((d) => d.date)).toEqual(['2026-06-01', '2026-06-02', '2026-06-03'])
+    // a ride from 22:00 to 3:00 still stays one day (above)
+  })
+
   it('a single day, or no time: no split', () => {
     const one = buildTrack({ name: 'jour', source: 'gpx', segments: [{ points: day1 }] })
     expect(trackDays(buildTrackPath(one))).toHaveLength(1)

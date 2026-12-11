@@ -1,10 +1,11 @@
 /**
- * Days of a multi-day track and their cards (« Cartes de jour », Lumière tab): days split at every recording gap (4 h), dated by the
+ * Days of a multi-day track and their cards (« Cartes de jour », Lumière tab): days split at every night (`dayRuns`), dated by the
  * local calendar date of their first recorded time, and the figures of each day the card can show. The card itself is drawn from these at every frame
  * (overlay/data.ts `dayCardAt`), so it follows the track, the nights and the weather; earlier versions baked it into
  * the texts of the film (`day-n`), which `withoutDayCards` removes. Pure module (no DOM, React, Three or store).
  */
 import { trackNights } from '../flyover/nights'
+import { sunTimes } from '../flyover/sun'
 import type { TrackPath } from '../flyover/path'
 import type { WeatherSeries, WeatherSummary } from '../weather/series'
 import { summarizeOuting } from '../weather/series'
@@ -18,6 +19,7 @@ export interface TrackDay {
   endM: number
 }
 
+const DAY_MS = 86_400_000
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /**
@@ -33,49 +35,74 @@ export function localDate(ms: number, utcOffsetMin?: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-/** A recording gap from which a new day starts (ms): a night ride across midnight stays one day, a night's rest opens the next. */
+/** A recording gap from which a new day starts (ms) when a sunrise falls in it: the watch off for the night. */
 export const DAY_GAP_MS = 4 * 3_600_000
 
-/** A night with less distance than this between sunset and sunrise is a night of rest: the next day starts after it. */
-export const REST_NIGHT_M = 1_000
+/**
+ * Where the days of `path` start (`atMs`) and the time that dates them (`dateMs`): the middle of each of its nights,
+ * dated by its sunrise, and the end of each long gap over a sunrise.
+ */
+function dayCuts(path: TrackPath): { atMs: number; dateMs: number }[] {
+  const cuts = trackNights(path).map((night) => ({
+    atMs: (Math.max(night.fromMs, night.sunsetMs) + Math.min(night.toMs, night.sunriseMs)) / 2,
+    dateMs: night.sunriseMs,
+  }))
+  let last = -1
+  for (let i = 0; i < path.count; i++) {
+    const time = path.time[i]
+    if (Number.isNaN(time)) continue
+    if (last >= 0 && time - path.time[last] >= DAY_GAP_MS && sunriseWithin(path, last, path.time[last], time)) cuts.push({ atMs: time, dateMs: time })
+    if (last < 0 || time > path.time[last]) last = i
+  }
+  return cuts.sort((a, b) => a.atMs - b.atMs)
+}
+
+/** A sunrise at point `i` falls between `from` and `to` (ms). */
+function sunriseWithin(path: TrackPath, i: number, from: number, to: number): boolean {
+  const lat = path.lat[i]
+  const lon = path.lon[i]
+  for (let day = Math.floor(from / DAY_MS); day <= Math.floor(to / DAY_MS); day++) {
+    const sunrise = sunTimes(lat, lon, new Date(day * DAY_MS)).sunrise?.getTime()
+    if (sunrise !== undefined && sunrise > from && sunrise < to) return true
+  }
+  return false
+}
 
 /**
- * The days of `path` as point indices: its timed points cut at every recording gap of `DAY_GAP_MS` and in the middle of
- * every night of rest (`trackNights`, less than `REST_NIGHT_M` covered: a watch left recording at the hut), not by the
- * calendar date, so a ride through the night stays one day. Times that go back are ignored.
+ * The days of `path` as point indices: its timed points cut in the middle of every night (`trackNights`: sunset and
+ * sunrise both recorded), ridden or spent resting, so a race through several nights has a day between each two, and
+ * at a recording gap of `DAY_GAP_MS` over a sunrise (a night ride, then the watch off until the next day). A ride from
+ * 22:00 to 3:00 stays one day; a long stop in the day does not open one. Times that go back are ignored.
  */
-function dayRuns(path: TrackPath): { first: number; last: number }[] {
-  const cuts = trackNights(path)
-    .filter((night) => night.nightM < REST_NIGHT_M)
-    // the middle of the night: the pause of the film may sit in any stretch of it when the watch kept recording
-    .map((night) => (night.sunsetMs + night.sunriseMs) / 2)
-  const runs: { first: number; last: number }[] = []
+function dayRuns(path: TrackPath): { first: number; last: number; dateMs: number }[] {
+  const cuts = dayCuts(path)
+  const runs: { first: number; last: number; dateMs: number }[] = []
   let lastTime = Number.NaN
   let cut = 0
   for (let i = 0; i < path.count; i++) {
     const time = path.time[i]
     if (Number.isNaN(time) || time < lastTime) continue
-    let rested = false
-    while (cut < cuts.length && cuts[cut] <= time) {
-      if (cuts[cut] > lastTime) rested = true
+    let crossed: number | null = null
+    while (cut < cuts.length && cuts[cut].atMs <= time) {
+      if (cuts[cut].atMs > lastTime) crossed = cuts[cut].dateMs
       cut++
     }
     const run = runs[runs.length - 1]
-    if (run && !rested && time - lastTime < DAY_GAP_MS) run.last = i
-    else runs.push({ first: i, last: i })
+    if (run && crossed === null) run.last = i
+    else runs.push({ first: i, last: i, dateMs: run ? (crossed ?? time) : time })
     lastTime = time
   }
   return runs
 }
 
 /**
- * Days of `path` (`dayRuns`: cut at a recording gap or a night of rest), dated by the local date of their first
- * point (one day, or none without time, for a single-day track).
+ * Days of `path` (`dayRuns`: cut at every night), dated by the local date of the sunrise that opens them (the first
+ * day by its first point; one day, or none without time, for a single-day track).
  */
 export function trackDays(path: TrackPath, utcOffsetMin?: number): TrackDay[] {
   const runs = dayRuns(path)
   return runs.map((run, k) => ({
-    date: localDate(path.time[run.first], utcOffsetMin),
+    date: localDate(run.dateMs, utcOffsetMin),
     startM: k === 0 ? 0 : path.dist[run.first],
     endM: runs[k + 1] ? path.dist[runs[k + 1].first] : path.lengthM,
   }))
