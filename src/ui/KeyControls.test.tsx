@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { act, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { buildTrack } from '../import/stats'
 import { useKeyedValue } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { PanelKeys } from './KeyControls'
+import { WeatherPanel } from './WeatherPanel'
 
 describe('PanelKeys', () => {
   it('adds a key with the current value at the playhead, then goes from key to key', async () => {
@@ -107,5 +108,41 @@ describe('useKeyedValue', () => {
     expect(keys()).toHaveLength(2)
     expect(slider[0]).toBe(12)
     act(() => root.unmount())
+  })
+})
+
+describe('WeatherPanel', () => {
+  it('sets the « Météo » key at the playhead with its switch once the weather has keys', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    vi.stubGlobal('fetch', () => new Promise(() => {}))
+    const segments = [{ points: [6.8, 6.81, 6.82].map((lon, i) => ({ lon, lat: 45.9, ele: 1000 + i * 10, time: Date.UTC(2026, 5, 1, 8, i) })) }]
+    useAppStore.setState({ tracks: [buildTrack({ name: 'Sortie', source: 'gpx', segments })] })
+    const store = useAppStore.getState()
+    store.setSetting('film', { ...store.settings.film, paramKeys: [] })
+    store.setSetting('weather', { enabled: true })
+    store.setProgress(0.25)
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    await act(async () => root.render(<><WeatherPanel /><PanelKeys target={{ kind: 'param', param: 'weather' }} /></>))
+    const toggle = () => host.querySelector<HTMLInputElement>('input[type="checkbox"], [role="switch"]')!
+    const checked = () => toggle().getAttribute('aria-checked') === 'true' || (toggle() as HTMLInputElement).checked === true
+    const keys = () => useAppStore.getState().settings.film.paramKeys
+
+    await act(async () => void host.querySelector<HTMLButtonElement>('button[aria-label="Météo : ajouter une image clé"]')!.click())
+    expect(keys()).toMatchObject([{ param: 'weather', value: 1 }])
+    // on the key: the switch turns the key off, not the weather of the film
+    await act(async () => toggle().click())
+    expect(keys()).toMatchObject([{ param: 'weather', value: 0 }])
+    expect(useAppStore.getState().settings.weather.enabled).toBe(true)
+    expect(checked()).toBe(false)
+    // elsewhere and back: the switch shows the key
+    await act(async () => useAppStore.getState().setProgress(0.75))
+    await act(async () => useAppStore.getState().setProgress(0.25))
+    expect(checked()).toBe(false)
+    await act(async () => toggle().click())
+    expect(keys()).toMatchObject([{ param: 'weather', value: 1 }])
+    expect(checked()).toBe(true)
+    act(() => root.unmount())
+    vi.unstubAllGlobals()
   })
 })
