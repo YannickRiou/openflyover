@@ -131,6 +131,21 @@ describe('planImagerySubtiles', () => {
     expect(outside.canvasSize).toBe(512)
   })
 
+  it('outside the coverage, a source with coarse tiles the world over draws them (IGN to z12), cropped below it', () => {
+    const france = { west: -5.6, south: 41.2, east: 10.0, north: 51.3 }
+    const australia = lonLatToTileFrac(133, -25, 14)
+    const key = { z: 14, x: Math.floor(australia.x), y: Math.floor(australia.y) }
+    const plan = planImagerySubtiles(key, source({ coverage: france, worldwideMaxZoom: 12 }), 1)
+    // four z15 sub-tiles, each an eighth of their z12 ancestor
+    expect(plan.tiles).toHaveLength(4)
+    expect(plan.tiles.every((t) => t.key.z === 12 && t.key.x === key.x >> 2 && t.key.y === key.y >> 2)).toBe(true)
+    expect(plan.tiles.every((t) => t.sw === 32 && t.sh === 32)).toBe(true)
+    expect(plan.tiles[0]).toMatchObject({ sx: (key.x % 4) * 64, sy: (key.y % 4) * 64, dx: 0, dy: 0, dw: 256 })
+    // at z12 and coarser, the tiles themselves
+    const coarse = planImagerySubtiles({ z: 11, x: key.x >> 3, y: key.y >> 3 }, source({ coverage: france, worldwideMaxZoom: 12 }), 1)
+    expect(coarse.tiles.map((t) => [t.key.z, t.sw])).toEqual([[12, 256], [12, 256], [12, 256], [12, 256]])
+  })
+
   it('returns no tiles when the effective zoom is below minZoom', () => {
     const plan = planImagerySubtiles(KEY, source({ minZoom: 12 }), 1)
     expect(plan.tiles).toEqual([])
@@ -152,12 +167,17 @@ class FakeContext {
   imageSmoothingEnabled = false
   imageSmoothingQuality = 'low'
   fillRect = vi.fn()
-  /** the blank-tile probe reads back what it drew last: white for a bitmap flagged `white` */
-  lastDrawn: { white?: boolean } | undefined
-  drawImage = vi.fn((bitmap: { white?: boolean }, ..._rect: number[]) => {
+  /** the blank-tile probe reads back what it drew last: white for a bitmap flagged `white`, its first half for `partly` */
+  lastDrawn: { white?: boolean; partly?: boolean } | undefined
+  drawImage = vi.fn((bitmap: { white?: boolean; partly?: boolean }, ..._rect: number[]) => {
     this.lastDrawn = bitmap
   })
-  getImageData = vi.fn(() => ({ data: new Uint8ClampedArray(8 * 8 * 4).fill(this.lastDrawn?.white ? 255 : 90) }))
+  getImageData = vi.fn((_x: number, _y: number, w: number, h: number) => {
+    const data = new Uint8ClampedArray(w * h * 4).fill(this.lastDrawn?.white ? 255 : 90)
+    if (this.lastDrawn?.partly) data.fill(255, 0, data.length / 2)
+    return { data }
+  })
+  putImageData = vi.fn()
 }
 
 const OffscreenCanvasInstances: unknown[] = []
@@ -430,6 +450,43 @@ describe('loadImageryTexture', () => {
       expect(fetcher.calls.map((c) => c.url)).toContain('https://tiles.test/10/530/370.jpg')
       expect((texture.image as FakeOffscreenCanvas).ctx.drawImage).toHaveBeenCalledTimes(4)
       expect(texture.userData.incomplete).toBeUndefined()
+    })
+
+    it('a tile whose photos stop part way (IGN out at sea): its white part cut out, over the coarser tile', async () => {
+      const partly = (url: string) => Object.assign(bitmapFor(url), { partly: url.endsWith('/10/530/370.jpg') })
+      const fetcher = fakeFetcher((url) => Promise.resolve(partly(url)))
+      const texture = await load(KEY, covered(), fetcher, { zoomOffset: 0 })
+      expect(fetcher.calls.map((c) => c.url)).toEqual(['https://tiles.test/10/530/370.jpg', 'https://tiles.test/9/265/185.jpg'])
+      const calls = (texture.image as FakeOffscreenCanvas).ctx.drawImage.mock.calls
+      expect((calls[0][0] as { url: string }).url).toBe('https://tiles.test/9/265/185.jpg')
+      expect(calls[0].slice(1, 5)).toEqual([0, 0, 128, 128])
+      const cut = calls[1][0] as unknown as FakeOffscreenCanvas
+      expect(cut).toBeInstanceOf(FakeOffscreenCanvas)
+      const pixels = cut.ctx.putImageData.mock.calls[0][0] as { data: Uint8ClampedArray }
+      // the white half and one row past it are transparent, the photo fades in over 24 rows, the rest kept
+      const alpha = (row: number) => pixels.data[row * 256 * 4 + 3]
+      expect([alpha(0), alpha(128)]).toEqual([0, 0])
+      expect(alpha(129)).toBeLessThan(alpha(140))
+      expect(alpha(140)).toBeLessThan(90)
+      expect(alpha(160)).toBe(90)
+    })
+
+    it('the sea of a fine IGN photo comes from its z12 tile (the photos stop out at sea in a staircase)', async () => {
+      const ign = source({ coverage: { west: -5.6, south: 41.2, east: 10.0, north: 51.3 }, worldwideMaxZoom: 12 })
+      // the fake heights decode to far below sea level: all sea
+      const fetcher = fakeFetcher((url) => Promise.resolve(bitmapFor(url)))
+      const texture = await load({ z: 13, x: 4241, y: 2961 }, ign, fetcher, { zoomOffset: 0 })
+      const urls = fetcher.calls.map((c) => c.url)
+      expect(urls).toContain('https://tiles.mapterhorn.com/12/2120/1480.webp')
+      expect(urls.filter((u) => u.startsWith('https://tiles.mapterhorn.com/12/'))).toHaveLength(9)
+      const calls = (texture.image as FakeOffscreenCanvas).ctx.drawImage.mock.calls
+      // the z12 tile first (its south-east quarter), then the photo, transparent over the sea
+      expect((calls[0][0] as { url: string }).url).toBe('https://tiles.test/12/2120/1480.jpg')
+      expect(calls[0].slice(1, 5)).toEqual([128, 128, 128, 128])
+      const photo = calls[1][0] as unknown as FakeOffscreenCanvas
+      const pixels = photo.ctx.putImageData.mock.calls[0][0] as { data: Uint8ClampedArray }
+      expect(pixels.data[3]).toBe(0)
+      expect(pixels.data[(256 * 256 - 1) * 4 + 3]).toBe(0)
     })
 
     it('leaves a source without coverage alone', async () => {
