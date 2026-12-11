@@ -116,7 +116,26 @@ export type SituationFraming = Pick<FilmShot, 'tiltDeg' | 'distanceKm' | 'headin
 export const SITUATION_TILT_RANGE = { min: 1, max: 60, step: 1 } as const
 /** Tilt of the region view without a framing (flyover/filmCamera.ts `REGION_PITCH_DEG` = 90° − this above the horizon). */
 export const SITUATION_TILT_DEFAULT_DEG = 25
-export const SITUATION_DISTANCE_KM_RANGE = { min: 5, max: 400, step: 5 } as const
+export const SITUATION_DISTANCE_KM_RANGE = { min: 5, max: 12_000, step: 5 } as const
+/** Positions of the distance slider: 0 is « Auto », then SITUATION_DISTANCE_KM_RANGE on a logarithmic scale. */
+export const DISTANCE_SLIDER_STEPS = 200
+
+/** Distance (km) at a position of the slider, rounded to 2 significant figures (5, 12, 150, 1 200…); undefined at 0 (« Auto »). */
+export function distanceAtPosition(position: number): number | undefined {
+  if (position <= 0) return undefined
+  const { min, max } = SITUATION_DISTANCE_KM_RANGE
+  const km = min * (max / min) ** ((position - 1) / (DISTANCE_SLIDER_STEPS - 1))
+  const unit = 10 ** Math.max(0, Math.floor(Math.log10(km)) - 1)
+  return Math.min(max, Math.max(min, Math.round(km / unit) * unit))
+}
+
+/** Position of the slider nearest to a distance (km); 0 without one. */
+export function positionOfDistance(km: number | undefined): number {
+  if (km === undefined) return 0
+  const { min, max } = SITUATION_DISTANCE_KM_RANGE
+  const t = Math.log(Math.min(max, Math.max(min, km)) / min) / Math.log(max / min)
+  return 1 + Math.round(t * (DISTANCE_SLIDER_STEPS - 1))
+}
 export const SITUATION_BEARING_RANGE = { min: 0, max: 359, step: 1 } as const
 export const SITUATION_HEADROOM_RANGE = { min: 0, max: 30, step: 1 } as const
 
@@ -126,6 +145,14 @@ export type StartHeight = (typeof START_HEIGHTS)[number]
 export const START_HEIGHT_LABELS: Record<StartHeight, string> = {
   get region() { return t('film.startHeight.region') },
   get pays() { return t('film.startHeight.pays') },
+}
+
+/** From this distance (km) the region view sees the round Earth around the terrain (scene/GlobeSurface.tsx). */
+export const GLOBE_FROM_KM = 500
+
+/** The film opens or closes far enough to see the round Earth: only then are its images loaded. */
+export function usesGlobe(film: Pick<Film, 'opening' | 'closing'>): boolean {
+  return [film.opening, film.closing].some((shot) => shot.style === 'situation' && (shot.distanceKm ?? 0) >= GLOBE_FROM_KM)
 }
 
 /** The film opens or closes on a 'situation' shot that highlights the region (osm/region.ts is then asked for it). */

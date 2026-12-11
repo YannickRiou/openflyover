@@ -64,7 +64,7 @@ const messages: Messages['inspector'] = {
   'framing.distance': 'Distance',
   'framing.heightByDistance': 'Set by the “Distance” below; put it back to Auto to choose the height.',
   'framing.auto': 'Auto',
-  'framing.distanceTip': 'Distance from the camera to the centre of the view. Far left: automatic (the whole region, or according to the starting height).',
+  'framing.distanceTip': 'Distance from the camera to the centre of the view, up to 12,000 km. Far left: automatic (the whole region, or according to the starting height). From 500 km you see the round Earth, and from space the whole planet.',
   'framing.tilt': 'Angle from vertical',
   'framing.tiltTip': '0°: the map seen from above; larger: a lower, grazing view.',
   'framing.heading': 'Heading',

@@ -22,6 +22,7 @@ import type { Track } from '../core/types'
 import { samplePath, trackPathOf, type TrackPath } from '../flyover/path'
 import { filmSequenceOf, filmTrackOf, trackUnderMarker } from '../flyover/sequence'
 import { hasParamKeys, paramAt } from '../film/paramKeys'
+import { usesGlobe } from '../film/model'
 import { mslLocalToEcef } from '../geo/geoid'
 import { SHOT_DAYLIGHT_HOUR, junctionSunDate, nightSunDate, shotSunDate, solarHourToDate, sunDateAt, sunDayMs } from '../flyover/sun'
 import { useAppStore } from '../state/store'
@@ -31,14 +32,16 @@ import type { WeatherSeries } from '../weather/series'
 import { useWeatherStore, weatherSeriesOf } from '../weather/store'
 import { currentPreviewRung, shadowRefresh, usePreviewBudget, sceneBudget } from './previewQuality'
 import { createCloudNoiseTexture } from './cloudNoise'
-import { patchCloudShadow } from './cloudShaders'
+import { CLOUD_FADE_TO_M, aerialStrengthAt, cloudFadeAt, patchAerialStrength, patchCloudShadow } from './cloudShaders'
 import { CloudSeaSurface } from './CloudSeaSurface'
+import { GlobeSurface } from './GlobeSurface'
 import { CloudsLayer } from './CloudsLayer'
 import { DEFAULT_GROUND_HEIGHT_M } from './CameraRig'
 import { useGradingEffect } from './GradingComposer'
 import { useEffectPass, useLensEffects } from './useLensEffects'
 import { NEUTRAL_MARKER_LIGHT, markerLight, nightFillIntensity, sceneExposure, sunElevation } from './exposure'
 import { setMarkerLight } from './markerSprite'
+import { wakeScene } from './renderOnDemand'
 import { useTerrainContext } from './terrainContext'
 import { useFilmClock } from './usePacing'
 import { TerrainShadow } from './terrainShadow'
@@ -64,15 +67,17 @@ const _grey = new Color()
 
 /**
  * Cloud shadows on the terrain: the aerial perspective already reads the shadow map of the clouds, its shader patched
- * (`patchCloudShadow`) to dim the colour of the terrain by `strength`. Done on the first frame the effect exists (the
+ * (`patchCloudShadow`) to dim the colour of the terrain by `strength`, and weighted by `aerialStrength` (`patchAerialStrength`).
+ * Done on the first frame the effect exists (the
  * composer mounts it after this component).
  */
-function addCloudShadow(effect: AerialPerspectiveEffect, strength: Uniform<number>): void {
+function addCloudShadow(effect: AerialPerspectiveEffect, strength: Uniform<number>, aerialStrength: Uniform<number>): void {
   effect.uniforms.set('cloudShadowStrength', strength)
+  effect.uniforms.set('aerialStrength', aerialStrength)
   // 8 taps of the shadow map per pixel on a computer, 4 on a phone or tablet
   effect.shadowSampleCount = deviceBudget().kind === 'desktop' ? 8 : 4
   // setFragmentShader is protected
-  Reflect.set(effect, 'fragmentShader', patchCloudShadow(effect.getFragmentShader()))
+  Reflect.set(effect, 'fragmentShader', patchAerialStrength(patchCloudShadow(effect.getFragmentShader())))
   effect.dispatchEvent({ type: 'change' })
 }
 
@@ -91,12 +96,25 @@ export function AtmosphereLayer() {
   const exporting = useExportStore((s) => isExportBusy(s.phase))
   const { shadowMapSize } = sceneBudget(usePreviewBudget(), exporting)
   const track = useAppStore((s) => s.tracks[0])
+  const globe = useAppStore((s) => usesGlobe(s.settings.film))
   const gl = useThree((s) => s.gl)
   const camera = useThree((s) => s.camera)
+  // above CLOUD_FADE_TO_M the clouds are faded out: their layer is taken away (no cost, no pattern on the globe);
+  // back under 90 % of it, so a camera hovering at that height does not mount and unmount it
+  const [aboveClouds, setAboveClouds] = useState(() => camera.position.y > CLOUD_FADE_TO_M)
+  useFrame(({ camera }) => {
+    const y = camera.position.y
+    const above = aboveClouds ? y >= 0.9 * CLOUD_FADE_TO_M : y > CLOUD_FADE_TO_M
+    if (above === aboveClouds) return
+    setAboveClouds(above)
+    // a still view is not drawn again by itself: the frame drawn with the clouds would stay
+    wakeScene()
+  })
   const atmosphereRef = useRef<AtmosphereApi>(null)
   const aerialRef = useRef<AerialPerspectiveEffect>(null)
   /** strength of the cloud shadows on the terrain, a uniform of the aerial perspective (`patchCloudShadow`) */
   const cloudShadowRef = useRef(new Uniform(0))
+  const aerialStrengthRef = useRef(new Uniform(1))
   const nightFillRef = useRef<HemisphereLight>(null)
   /** frames drawn at rung 2: one in two draws the shadow map */
   const shadowFrame = useRef(0)
@@ -214,15 +232,21 @@ export function AtmosphereLayer() {
     if (skyLightRef.current) skyLightRef.current.intensity = weather.skyScale
     // cloud shadows on the terrain (`cloudShadows` setting): as strong as the weather lets the shadows be
     const aerial = aerialRef.current
-    if (aerial && !aerial.uniforms.has('cloudShadowStrength')) addCloudShadow(aerial, cloudShadowRef.current)
-    cloudShadowRef.current.value = cloudsOn && settings.cloudShadows ? weather.shadowStrength : 0
+    if (aerial && !aerial.uniforms.has('cloudShadowStrength')) addCloudShadow(aerial, cloudShadowRef.current, aerialStrengthRef.current)
+    // the haze of the whole column of air, thinner seen from very high (`aerialStrengthAt`)
+    aerialStrengthRef.current.value = aerialStrengthAt(camera.position.y)
+    // gone with the clouds seen from very high (`cloudFadeAt`): their dithered shadow taps would only add grain
+    cloudShadowRef.current.value = cloudsOn && settings.cloudShadows ? weather.shadowStrength * cloudFadeAt(camera.position.y) : 0
     // the export renders the same dither for the same frame, whatever the number of renders before it
     if (aerial && isExportBusy(useExportStore.getState().phase)) aerial.uniforms.get('frame').value = 0
+    const highFade = cloudFadeAt(camera.position.y)
     weatherEffect.setParams({
-      hazeExtinction: hazeExtinction(weather.hazeScale),
+      // gone with the clouds seen from very high: from space the depth is too coarse for a haze a few hundred metres
+      // thick near the ground, it drew a grid over the globe
+      hazeExtinction: hazeExtinction(weather.hazeScale) * highFade,
       hazeBaseY,
       hazeHeight: weather.hazeHeightM * settings.exaggeration,
-      skyVeil: weather.skyVeil * (cloudsOn ? CLOUDS_SKY_VEIL : 1),
+      skyVeil: weather.skyVeil * (cloudsOn ? CLOUDS_SKY_VEIL : 1) * highFade,
       desaturation: weather.desaturation,
     })
   }, -1)
@@ -305,9 +329,10 @@ export function AtmosphereLayer() {
         <SkyLight ref={skyLightRef} />
         <SunLight ref={setSun} />
       </group>
+      <GlobeSurface frame={frame} wanted={globe} />
       {seaSurface && <CloudSeaSurface sun={sun} sky={skyLightRef} nightFill={nightFillRef} marker={markerRef} />}
       <EffectComposer multisampling={0}>
-        {cloudsOn && <CloudsLayer date={dateRef} marker={markerRef} nightFill={nightFillRef} noise={noise} />}
+        {cloudsOn && !aboveClouds && <CloudsLayer date={dateRef} marker={markerRef} nightFill={nightFillRef} noise={noise} />}
         <AerialPerspective ref={aerialRef} stbnTexture={noise} />
         <primitive object={weatherEffect} mainCamera={camera} />
         <ToneMapping mode={ToneMappingMode.NEUTRAL} />

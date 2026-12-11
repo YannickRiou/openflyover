@@ -29,7 +29,8 @@ type OrbitControlsImpl = ComponentRef<typeof OrbitControls>
 // ---------------------------------------------------------------------------
 
 export const MIN_DISTANCE_M = 30
-export const MAX_DISTANCE_M = 400_000
+/** As far as the farthest region view (film/model.ts SITUATION_DISTANCE_KM_RANGE): the round Earth from space. */
+export const MAX_DISTANCE_M = 12_000_000
 /** 85° from the zenith: the camera never goes below the horizon. */
 export const MAX_POLAR_ANGLE_RAD = (85 * Math.PI) / 180
 export const DAMPING_FACTOR = 0.08

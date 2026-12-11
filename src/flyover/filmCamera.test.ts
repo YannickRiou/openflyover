@@ -430,14 +430,24 @@ describe('situation framing', () => {
     const v = view({ tiltDeg: 30, distanceKm: 40, heading: 'boussole', bearingDeg: 120 })
     expect(situationFramingOf(v.position, v.target)).toEqual({ tiltDeg: 30, distanceKm: 40, bearingDeg: 120 })
     // straight above: tilt at its minimum; far: distance at its maximum
-    const above = situationFramingOf(new Vector3(0, 1e6, 0), new Vector3())
-    expect(above).toMatchObject({ tiltDeg: 1, distanceKm: 400 })
+    const above = situationFramingOf(new Vector3(0, 1e8, 0), new Vector3())
+    expect(above).toMatchObject({ tiltDeg: 1, distanceKm: 12_000 })
   })
 
   it('the film view frames the shot’s region view', () => {
     const shot = { style: 'situation', durationS: 8, tiltDeg: 20, heading: 'boussole', bearingDeg: 45 } as const
     const clock = clockOf(shot, { style: 'aucune', durationS: 5 })
     expectSameView(computeFilmView(path, clock, 0, 0, frame, flat, options), view(shot))
+  })
+
+  it('from 500 km on, the chosen distance is kept whole: the round Earth shows beyond the terrain', () => {
+    const shot = { style: 'situation', durationS: 8, tiltDeg: 34, distanceKm: 12_000, heading: 'boussole', bearingDeg: 0 } as const
+    const clock = clockOf(shot, { style: 'aucune', durationS: 5 })
+    const v = computeFilmView(path, clock, 0, 0, frame, flat, options)
+    expect(v.position.distanceTo(v.target) / 1000).toBeCloseTo(12_000, 0)
+    // nearer, the view still keeps within the reach of the terrain
+    const near = view({ tiltDeg: 60, distanceKm: 450, heading: 'boussole', bearingDeg: 0 })
+    expect(near.position.distanceTo(near.target) / 1000).toBeLessThan(450)
   })
 })
 

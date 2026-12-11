@@ -24,6 +24,7 @@ import {
   STAGE_CARD_FIELDS,
 } from './model'
 import type { Film, FilmAudio, FilmCameraKey, FilmDayCards, FilmMedia, FilmShot, FilmSpeed, FilmStop, FilmText } from './model'
+import { DISTANCE_SLIDER_STEPS, distanceAtPosition, positionOfDistance } from './model'
 
 const stop = (id: string, patch: Partial<FilmStop> = {}): FilmStop => ({ id, atM: 1000, durationS: 3, camera: 'orbite', ...patch })
 const text = (id: string, patch: Partial<FilmText> = {}): FilmText => ({
@@ -48,6 +49,16 @@ const speed = (id: string, fromM: number, toM: number, factor = 2): FilmSpeed =>
 const film = (patch: Partial<Film>): Film => ({ ...DEFAULT_FILM, ...patch })
 
 const music = (id: string, patch: Partial<FilmAudio> = {}): FilmAudio => ({ id, src: 'audio-1', startS: 0, durationS: 30, inS: 0, ...AUDIO_DEFAULTS, ...patch })
+
+describe('distance slider', () => {
+  it('goes from « Auto » to 12 000 km on a logarithmic scale, in round figures, and back', () => {
+    expect(distanceAtPosition(0)).toBeUndefined()
+    expect(distanceAtPosition(1)).toBe(5)
+    expect(distanceAtPosition(DISTANCE_SLIDER_STEPS)).toBe(12_000)
+    for (const km of [5, 40, 150, 400, 1_200, 12_000]) expect(Math.abs(distanceAtPosition(positionOfDistance(km))! - km) / km).toBeLessThan(0.05)
+    expect(positionOfDistance(undefined)).toBe(0)
+  })
+})
 
 describe('film model', () => {
   it('defaults: overview opening and closing, generated stops, empty lanes, valid project setting', () => {
@@ -139,7 +150,7 @@ describe('film model', () => {
       { tiltDeg: 0 },
       { tiltDeg: 75 },
       { distanceKm: 2 },
-      { distanceKm: 500 },
+      { distanceKm: 12_005 },
       { heading: 'nord' as never },
       { bearingDeg: 360 },
       { headroomPct: -5 },

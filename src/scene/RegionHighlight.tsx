@@ -10,6 +10,7 @@
  * function of the film time (`regionHighlightOpacity`) so the preview and the export draw the same frames.
  * Hidden on the poster's overview still.
  */
+import { cloudFadeAt } from './cloudShaders'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
@@ -311,7 +312,8 @@ export function RegionHighlight() {
     if (!group.visible) return
     const gain = 1 / gl.toneMappingExposure
     dark.material.color.copy(DARK).multiplyScalar(gain)
-    dark.material.opacity = DARK_OPACITY * opacity
+    // seen from very high the darkened square around the region stood out on the round Earth: it fades like the clouds
+    dark.material.opacity = DARK_OPACITY * opacity * cloudFadeAt(camera.position.y)
     // the glow is blended by its maximum: faded through its colour
     glow.material.color.setScalar(gain * opacity)
     glow.material.linewidth = BORDER_GLOW_PX * renderScale

@@ -64,7 +64,7 @@ const messages: Messages['inspector'] = {
   'framing.distance': 'Abstand',
   'framing.heightByDistance': 'Durch den „Abstand“ unten festgelegt; stellen Sie ihn auf Auto zurück, um die Höhe zu wählen.',
   'framing.auto': 'Auto',
-  'framing.distanceTip': 'Abstand der Kamera zur Bildmitte. Ganz links: automatisch (die ganze Region, oder nach der Starthöhe).',
+  'framing.distanceTip': 'Abstand der Kamera zur Bildmitte, bis 12 000 km. Ganz links: automatisch (die ganze Region, oder nach der Starthöhe). Ab 500 km sieht man die runde Erde, aus dem All den ganzen Planeten.',
   'framing.tilt': 'Abweichung von der Senkrechten',
   'framing.tiltTip': '0°: die Karte von oben; größer: ein flacherer Blick.',
   'framing.heading': 'Kurs',

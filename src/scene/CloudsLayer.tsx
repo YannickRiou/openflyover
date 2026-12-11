@@ -52,7 +52,7 @@ import {
   zonedCloudsFrom,
 } from '../weather/sceneClouds'
 import type { MarkerTrack } from './AtmosphereLayer'
-import { patchRegionalCoverage } from './cloudShaders'
+import { cloudFadeAt, patchRegionalCoverage } from './cloudShaders'
 import { shutterSubFrame, subFrameSlices } from './lens'
 import { usePreviewBudget } from './previewQuality'
 import { previewCloudPass } from './renderOnDemand'
@@ -129,7 +129,7 @@ function addRegionalCoverage(effect: CloudsEffect) {
   texture.wrapS = ClampToEdgeWrapping
   texture.wrapT = ClampToEdgeWrapping
   texture.colorSpace = NoColorSpace
-  const uniforms = { regionalCoverage: new Uniform(texture), regionalFrame: new Uniform(new Vector3()), regionalAmount: new Uniform(0) }
+  const uniforms = { regionalCoverage: new Uniform(texture), regionalFrame: new Uniform(new Vector3()), regionalAmount: new Uniform(0), coverageFade: new Uniform(1) }
   for (const material of [effect.cloudsPass.currentMaterial, effect.shadowPass.currentMaterial]) {
     Object.assign(material.uniforms, uniforms)
     material.fragmentShader = patchRegionalCoverage(material.fragmentShader)
@@ -307,6 +307,7 @@ export function CloudsLayer({ date, marker, nightFill, noise }: CloudsLayerProps
       applied.current = field ? { field, texture: target.texture } : null
       target.regionalFrame.value.set(field?.centre[0] ?? 0, field?.centre[1] ?? 0, field?.invSpan ?? 0)
       target.regionalAmount.value = field && clouds ? 1 : 0
+      target.coverageFade.value = cloudFadeAt(camera.position.y)
     }
     effect.coverage = clouds?.coverage ?? 0
     // the « Météo » keys thin the clouds of the weather out (0: none), anchored in metres along the film track

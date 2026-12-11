@@ -64,7 +64,7 @@ const messages: Messages['inspector'] = {
   'framing.distance': 'Distancia',
   'framing.heightByDistance': 'Fijada por la «Distancia» de abajo; vuelva a ponerla en Auto para elegir la altura.',
   'framing.auto': 'Auto',
-  'framing.distanceTip': 'Distancia de la cámara al centro de la vista. Todo a la izquierda: automática (la región entera, o según la altura inicial).',
+  'framing.distanceTip': 'Distancia de la cámara al centro de la vista, hasta 12 000 km. Todo a la izquierda: automática (la región entera, o según la altura inicial). A partir de 500 km se ve la Tierra redonda, y desde el espacio el planeta entero.',
   'framing.tilt': 'Desvío de la vertical',
   'framing.tiltTip': '0°: el mapa visto desde arriba; mayor: una vista más rasante.',
   'framing.heading': 'Rumbo',

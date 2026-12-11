@@ -20,7 +20,9 @@ import {
   SHOT_TRANSITIONS,
   SHOT_TRANSITION_LABELS,
   SITUATION_BEARING_RANGE,
-  SITUATION_DISTANCE_KM_RANGE,
+  DISTANCE_SLIDER_STEPS,
+  distanceAtPosition,
+  positionOfDistance,
   SITUATION_HEADINGS,
   SITUATION_HEADING_LABELS,
   SITUATION_HEADROOM_RANGE,
@@ -276,11 +278,14 @@ function SituationFramingFields({
       <RangeField
         label={t('inspector.framing.distance')}
         min={0}
-        max={SITUATION_DISTANCE_KM_RANGE.max}
-        step={SITUATION_DISTANCE_KM_RANGE.step}
-        value={shot.distanceKm ?? 0}
-        format={(km) => (km === 0 ? t('inspector.framing.auto') : `${formatNumber(km)} km`)}
-        onChange={(km) => onChange({ distanceKm: km === 0 ? undefined : Math.max(km, SITUATION_DISTANCE_KM_RANGE.min) })}
+        max={DISTANCE_SLIDER_STEPS}
+        step={1}
+        value={positionOfDistance(shot.distanceKm)}
+        format={(position) => {
+          const km = distanceAtPosition(position)
+          return km === undefined ? t('inspector.framing.auto') : `${formatNumber(km)} km`
+        }}
+        onChange={(position) => onChange({ distanceKm: distanceAtPosition(position) })}
         tip={t('inspector.framing.distanceTip')}
       />
       <RangeField
