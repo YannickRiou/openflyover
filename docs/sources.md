@@ -224,6 +224,15 @@ All sources respond with a CORS header for the origin `http://127.0.0.1:5173`: *
   and back with the level of detail in an export); it now recognises a plain white sub-tile of a source with a `coverage` and
   draws the coarser tile's picture instead (`isBlank`). Real tiles are still the better choice where they exist: swisstopo for a
   cross-border track. The French border tiles (Annecy, Menton, Mulhouse, Ouessant, Dunkerque, Bastia, Bonifacio) are real.
+- **Sea edge (December 2026)**: the aerial photos (z13 and finer) stop a few kilometres out at sea in a staircase; the rest of the
+  tile is the same plain white (partly white tiles, off eastern Corsica at z13, then wholly white tiles and 404 farther out). The
+  coarse tiles (z ≤ 12) show the sea smoothly, a satellite mosaic from the shore to the open sea (off Biarritz, z9 to z12), of
+  another colour than the photos' sea. `imagery.ts` therefore draws the sea of an IGN tile finer than z12 from its z12 ancestor
+  (`withoutSea`): Mapterhorn's z12 heights, with the eight neighbouring tiles so that no tile edge shows, give the share of land
+  around each place (land above 0.5 m), and the photo fades out within about 600 m of the shore. Low land at sea level (the
+  Camargue) shows the coarse tile too. A partly white tile is cut (`cutWhite`) over the first coarser tile without white.
+- **Outside the box**: z ≤ 12 tiles exist the world over (z12 → 200, z13 → 404 at Sardinia, Rome, Madrid); `worldwideMaxZoom: 12`
+  lets the plan draw them outside `coverage` (the corners of a region view seen from very high).
 - CORS: `access-control-allow-origin: *` (+ `allow-credentials: true`). `Fees: none`, `AccessConstraints` → terms of use `https://cartes.gouv.fr/cgu`.
   BD ORTHO is distributed under the Etalab Open Licence 2.0 (IGN data open since 2021); credit "© IGN".
 
