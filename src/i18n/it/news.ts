@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'Novità',
   hint: 'Cosa è cambiato in OpenFlyover, versione dopo versione.',
   version: 'Versione {version}',
+  'v931.weather.title': "L’interruttore del meteo segue i suoi keyframe",
+  'v931.weather.text': "Appena il meteo ha dei keyframe, l’interruttore «Meteo del giorno dell’uscita» spegne o riaccende il meteo alla testina, con una dissolvenza da un keyframe all’altro. Prima spegneva il meteo di tutto il film.",
   'v93.globe.title': "Dallo spazio fino alla traccia",
   'v93.globe.text': "Nell’inquadratura di «Depuis la région», la «Distanza» arriva ora a 12 000 km. Da 500 km si vede la Terra rotonda, e il film può partire dal pianeta intero, come una foto satellitare, per scendere fino al marcatore. Vista da molto in alto, la regione non è più coperta da un velo lattiginoso.",
   'v93.days.title': "Una scheda del giorno dopo ogni notte",

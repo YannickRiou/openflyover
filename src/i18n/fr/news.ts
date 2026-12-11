@@ -2,6 +2,8 @@ export default {
   title: 'Nouveautés',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
+  'v931.weather.title': "L’interrupteur météo suit les images clés",
+  'v931.weather.text': "Dès que la météo a des images clés, l’interrupteur « Météo du jour de la sortie » coupe ou rallume la météo à la tête de lecture, en fondu d’une image clé à l’autre. Avant, il coupait la météo de tout le film.",
   'v93.globe.title': "De l’espace jusqu’à la trace",
   'v93.globe.text': "Dans le cadrage de « Depuis la région », la « Distance » va maintenant jusqu’à 12 000 km. Dès 500 km, on voit la Terre ronde, et le film peut partir de la planète entière, comme une photo satellite, pour plonger jusqu’au marqueur. Vue de très haut, la région n’est plus noyée dans un voile laiteux.",
   'v93.days.title': "Une carte de jour après chaque nuit",

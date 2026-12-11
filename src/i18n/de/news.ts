@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'Neuheiten',
   hint: 'Was sich in OpenFlyover geändert hat, Version für Version.',
   version: 'Version {version}',
+  'v931.weather.title': "Der Wetterschalter folgt seinen Keyframes",
+  'v931.weather.text': "Sobald das Wetter Keyframes hat, schaltet der Schalter „Wetter am Tag der Tour“ das Wetter am Abspielkopf aus oder ein, mit einer Überblendung von Keyframe zu Keyframe. Vorher schaltete er das Wetter des ganzen Films aus.",
   'v93.globe.title': "Aus dem All bis zur Spur",
   'v93.globe.text': "Im Bildausschnitt von „Depuis la région“ reicht der „Abstand“ jetzt bis 12 000 km. Ab 500 km sieht man die runde Erde, und der Film kann beim ganzen Planeten beginnen, wie ein Satellitenfoto, und bis zur Markierung hinabtauchen. Aus großer Höhe liegt die Region nicht mehr unter einem milchigen Schleier.",
   'v93.days.title': "Eine Tageskarte nach jeder Nacht",

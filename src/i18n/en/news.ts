@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'What’s new',
   hint: 'What changed in OpenFlyover, version after version.',
   version: 'Version {version}',
+  'v931.weather.title': "The weather switch follows its keyframes",
+  'v931.weather.text': "Once the weather has keyframes, the switch “Weather on the day of the outing” turns the weather off or on at the playhead, fading from one keyframe to the next. It used to turn off the weather of the whole film.",
   'v93.globe.title': "From space down to the track",
   'v93.globe.text': "In the framing of « Depuis la région », the « Distance » now goes up to 12,000 km. From 500 km the round Earth shows, and the film can start from the whole planet, like a satellite photo, and dive down to the marker. Seen from very high, the region is no longer drowned in a milky veil.",
   'v93.days.title': "A day card after every night",
