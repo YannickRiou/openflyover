@@ -63,7 +63,7 @@ const AtmosphereLayer = lazy(() => import('./AtmosphereLayer').then((m) => ({ de
 const GradingComposer = lazy(() => import('./GradingComposer').then((m) => ({ default: m.GradingComposer })))
 
 /** Camera spot before the first fit (the rig snaps to the tracks as soon as they exist). */
-const CAMERA = { fov: CAMERA_FOV_DEG, near: 1, far: 5e6, position: [0, 2000, 3000] as [number, number, number] }
+const CAMERA = { fov: CAMERA_FOV_DEG, near: 1, far: 4e7, position: [0, 2000, 3000] as [number, number, number] }
 /** `high-performance`: on a machine with two GPUs (laptops), ask for the discrete one for the scene and the export. */
 const GL = { logarithmicDepthBuffer: true, alpha: true, powerPreference: 'high-performance' as const }
 

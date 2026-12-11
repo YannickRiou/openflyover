@@ -33,6 +33,7 @@ import { loadFrameMedia, overlayExtras, releaseFrameMedia, sceneHiddenAt } from 
 import { filmViewAt } from '../scene/filmView'
 import { adaptiveShutterSamples, sameShot, setShutterSubFrame, shutterSamples } from '../scene/lens'
 import { markerKeysMoveWithTime } from '../film/markerKeys'
+import { globePending } from '../scene/GlobeSurface'
 import { lastShadowPass, resetShadowPass } from '../scene/terrainShadow'
 import { whenMarkerModelsLoaded } from '../scene/markerGlbKit'
 import { useTerrainContext } from '../scene/terrainContext'
@@ -527,7 +528,7 @@ export async function runExport(request: ExportRequest, deps: RunDeps): Promise<
     },
     pendingTiles: () => {
       const stats = deps.engine()?.stats
-      return stats ? (stats.pendingVisibleTiles ?? stats.pendingTiles) : 0
+      return (stats ? (stats.pendingVisibleTiles ?? stats.pendingTiles) : 0) + globePending()
     },
     missingTiles: () => deps.engine()?.stats.missingVisibleTiles ?? 0,
     flushDrapes: () => {

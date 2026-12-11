@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **From space down to the track**: the « Distance » of a region view goes up to 12,000 km, on a logarithmic slider (fine steps near, big ones far). From 500 km the round Earth shows around the terrain, drawn with EOX's cloudless Sentinel-2 mosaic (2016; under 180 tiles, loaded once and only when the camera goes that high or the film starts that far); the dive goes from the whole planet down to the marker. The globe looks like a satellite photo: always day around the track, a blue rim of atmosphere; from 1,500 km up it covers the square of terrain, which no longer stands out. The free camera zooms out as far. EOX is credited when the film uses the globe.
+- **Less milky from very high**: seen from 100 to 400 km up, the haze of the whole column of air laid a milky blue veil over the region. The aerial perspective now thins out above 20 km, to half from 300 km, and is off from 1,000 km. The clouds, their shadows, the weather haze and the darkening around the region fade out between 250 and 800 km: from space they drew a white sheet and a grid over the planet.
+
 ## 9.2.1 (December 2026)
 
 - **« Nouveautés 9.2.1 »**: a smooth sea with the IGN photos.

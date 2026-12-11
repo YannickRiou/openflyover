@@ -10,7 +10,7 @@ import type { Track } from '../core/types'
 import { dayFigures, trackDays } from '../film/days'
 import type { DayFigures } from '../film/days'
 import { junctionsDipAt } from '../film/junctions'
-import { clipTimeS, transitionDipAt } from '../film/model'
+import { clipTimeS, transitionDipAt, usesGlobe } from '../film/model'
 import type { FilmMedia, TransitionDip } from '../film/model'
 import type { DrawOverlay } from '../export/capture'
 import { getMediaBitmaps, mediaToLoad, useMediaStore } from '../film/media'
@@ -111,6 +111,7 @@ export function currentCreditSources(): CreditSources {
     forests,
     glaciers,
     models: modelCreditsInUse(settings.marker, useAppStore.getState().tracks).map((credit) => ({ ...credit, required: needsAttribution(credit) })),
+    globe: usesGlobe(settings.film),
   }
 }
 

@@ -22,7 +22,14 @@ uniform float weatherHazeExtinction;
 uniform float weatherHazeBaseY;
 uniform float weatherHazeHeight;
 uniform float weatherSkyVeil;
+#define WEATHER_EARTH_RADIUS 6371000.0
 uniform float weatherDesaturation;
+
+// height above the round Earth of a world point (the local frame is tangent at its origin): far points of the
+// region view and of the globe lie hundreds of kilometres under the plane y = 0, not under the ground
+float weatherHeightOf(const in vec3 p) {
+  return length(p + vec3(0.0, WEATHER_EARTH_RADIUS, 0.0)) - WEATHER_EARTH_RADIUS;
+}
 
 // relative haze density at world height y (exponent clamped against overflow)
 float weatherHazeDensity(const in float y) {
@@ -37,7 +44,8 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     vec3 viewRay = nearPoint.xyz / nearPoint.w;
     viewRay /= -viewRay.z;
     vec3 direction = normalize(mat3(weatherCameraMatrixWorld) * viewRay);
-    float cameraY = weatherCameraMatrixWorld[3].y;
+    vec3 weatherEye = weatherCameraMatrixWorld[3].xyz;
+    float cameraY = weatherHeightOf(weatherEye);
     float a0 = weatherHazeDensity(cameraY);
     float rawDepth = texture2D(depthBuffer, uv).r;
     float opticalDepth;
@@ -51,7 +59,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
       float viewDepth = -getViewZ(depth);
       #endif
       float distance = viewDepth * length(viewRay);
-      float dy = direction.y * distance;
+      float dy = weatherHeightOf(weatherEye + direction * distance) - cameraY;
       // under a cloud deck the distance turns grey, not blue: the clear-sky inscatter of the aerial
       // perspective is neutralised with the veil, more so far away (20 km scale)
       float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));

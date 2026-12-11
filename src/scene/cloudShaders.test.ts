@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AerialPerspectiveEffect } from '@takram/three-atmosphere'
 import { CloudsEffect } from '@takram/three-clouds'
-import { patchCloudShadow, patchRegionalCoverage } from './cloudShaders'
+import { aerialStrengthAt, cloudFadeAt, patchAerialStrength, patchCloudShadow, patchRegionalCoverage } from './cloudShaders'
 
 // the patches rewrite the text of the libraries' shaders: these tests fail when an upgrade moves that text
 
@@ -41,5 +41,39 @@ describe('patchCloudShadow', () => {
 
   it('leaves another shader alone', () => {
     expect(patchCloudShadow('void main() {}')).toBe('void main() {}')
+  })
+})
+
+describe('patchAerialStrength', () => {
+  const source = new AerialPerspectiveEffect().getFragmentShader()
+
+  it('weights the transmittance and the inscatter of the aerial perspective, once', () => {
+    const patched = patchAerialStrength(patchCloudShadow(source))
+    expect(patched).toContain('uniform float aerialStrength;')
+    expect(patched).toContain('radiance = radiance * mix(vec3(1.0), transmittance, aerialStrength);')
+    expect(patched).toContain('radiance = radiance + inscatter * aerialStrength;')
+    expect(patchAerialStrength(patched)).toBe(patched)
+  })
+
+  it('keeps all of it in flight, half of it from 300 km up, none from 1 000 km', () => {
+    expect(aerialStrengthAt(3_000)).toBe(1)
+    expect(aerialStrengthAt(20_000)).toBe(1)
+    expect(aerialStrengthAt(80_000)).toBeGreaterThan(0.5)
+    expect(aerialStrengthAt(80_000)).toBeLessThan(1)
+    expect(aerialStrengthAt(400_000)).toBe(0.5)
+    expect(aerialStrengthAt(600_000)).toBe(0.5)
+    expect(aerialStrengthAt(1_000_000)).toBe(0)
+    expect(aerialStrengthAt(12_000_000)).toBe(0)
+  })
+})
+
+describe('cloudFadeAt', () => {
+  it('keeps the clouds up to 250 km, none from 800 km (the globe)', () => {
+    expect(cloudFadeAt(10_000)).toBe(1)
+    expect(cloudFadeAt(250_000)).toBe(1)
+    expect(cloudFadeAt(450_000)).toBeGreaterThan(0)
+    expect(cloudFadeAt(450_000)).toBeLessThan(1)
+    expect(cloudFadeAt(800_000)).toBe(0)
+    expect(cloudFadeAt(12_000_000)).toBe(0)
   })
 })

@@ -62,7 +62,7 @@ export default {
   'framing.distance': 'Distance',
   'framing.heightByDistance': 'Fixée par la « Distance » ci-dessous ; remettez-la sur Auto pour choisir la hauteur.',
   'framing.auto': 'Auto',
-  'framing.distanceTip': 'Distance de la caméra au centre de la vue. Tout à gauche : automatique (la région entière, ou selon la hauteur de départ).',
+  'framing.distanceTip': 'Distance de la caméra au centre de la vue, jusqu’à 12 000 km. Tout à gauche : automatique (la région entière, ou selon la hauteur de départ). À partir de 500 km, on voit la Terre ronde, et depuis l’espace la Terre entière.',
   'framing.tilt': 'Écart à la verticale',
   'framing.tiltTip': '0° : la carte vue d’au-dessus ; plus grand : une vue plus rasante.',
   'framing.heading': 'Cap',

@@ -17,14 +17,15 @@ const FACTOR = 'vec4 factor = 1.0 - coverage * heightScale;'
 
 /**
  * Cloud or shadow fragment shader reading the coverage of each layer from `regionalCoverage` (RGBA8, one layer per
- * channel, 255 = MAX_COVERAGE; `regionalFrame` = centre UV, 1 / width) where `regionalAmount` is 1.
+ * channel, 255 = MAX_COVERAGE; `regionalFrame` = centre UV, 1 / width) where `regionalAmount` is 1; all of it scaled
+ * by `coverageFade` (`cloudFadeAt`).
  */
 export function patchRegionalCoverage(source: string): string {
   if (!source.includes(LOCAL_WEATHER_OFFSET) || !source.includes(FACTOR) || source.includes('regionalCoverage')) return source
   return source
     .replace(
       LOCAL_WEATHER_OFFSET,
-      `${LOCAL_WEATHER_OFFSET}\nuniform sampler2D regionalCoverage;\nuniform vec3 regionalFrame;\nuniform float regionalAmount;`,
+      `${LOCAL_WEATHER_OFFSET}\nuniform sampler2D regionalCoverage;\nuniform vec3 regionalFrame;\nuniform float regionalAmount;\nuniform float coverageFade;`,
     )
     .replace(
       FACTOR,
@@ -33,6 +34,7 @@ export function patchRegionalCoverage(source: string): string {
     vec2 regionalUv = (uv - regionalFrame.xy) * regionalFrame.z + 0.5;
     localCoverage = mix(localCoverage, textureLod(regionalCoverage, regionalUv, 0.0) * ${MAX_COVERAGE.toFixed(2)}, regionalAmount);
   }
+  localCoverage *= coverageFade;
   vec4 factor = 1.0 - localCoverage * heightScale;`,
     )
 }
@@ -79,4 +81,62 @@ export function patchCloudShadow(source: string): string {
   #endif // HAS_SHADOW
   #endif // defined(SUN_LIGHT) || defined(SKY_LIGHT)`,
     )
+}
+
+const APPLY = 'void applyTransmittanceInscatter('
+const TRANSMITTANCE = 'radiance = radiance * transmittance;'
+const INSCATTER = 'radiance = radiance + inscatter;'
+
+/**
+ * Aerial perspective weighted by `aerialStrength` (1: Takram's own, 0: none): seen from very high (a region or country
+ * view, 100 to 400 km up), the whole column of air laid a milky blue veil over the ground. The transmittance tends to 1
+ * and the inscatter to 0 together, so the haze thins out without darkening. `aerialStrengthAt` sets it from the height.
+ */
+export function patchAerialStrength(source: string): string {
+  if (!source.includes(APPLY) || !source.includes(TRANSMITTANCE) || !source.includes(INSCATTER) || source.includes('aerialStrength')) {
+    return source
+  }
+  return source
+    .replace(APPLY, `uniform float aerialStrength;\n${APPLY}`)
+    .replace(TRANSMITTANCE, 'radiance = radiance * mix(vec3(1.0), transmittance, aerialStrength);')
+    .replace(INSCATTER, 'radiance = radiance + inscatter * aerialStrength;')
+}
+
+/**
+ * Aerial perspective kept, all of it up to `AERIAL_FULL_M` above the ground, down to `AERIAL_HIGH_SHARE` from
+ * `AERIAL_HIGH_M`, then to `AERIAL_SPACE_SHARE` from `AERIAL_SPACE_M` (each on the log of the height). From space
+ * the effect reads the position of each pixel from a depth too coarse at thousands of kilometres: its haze turned
+ * into grain and a pink veil over the globe, which draws its own rim of atmosphere (scene/GlobeSurface.tsx).
+ */
+export const AERIAL_FULL_M = 20_000
+export const AERIAL_HIGH_M = 300_000
+export const AERIAL_HIGH_SHARE = 0.5
+export const AERIAL_SPACE_FROM_M = 600_000
+export const AERIAL_SPACE_M = 1_000_000
+export const AERIAL_SPACE_SHARE = 0
+
+/** Smoothstep of the log of `heightM` between `from` and `to`. */
+function logStep(heightM: number, from: number, to: number): number {
+  if (!(heightM > from)) return 0
+  const t = Math.min(1, Math.log(heightM / from) / Math.log(to / from))
+  return t * t * (3 - 2 * t)
+}
+
+export function aerialStrengthAt(heightM: number): number {
+  const high = 1 - (1 - AERIAL_HIGH_SHARE) * logStep(heightM, AERIAL_FULL_M, AERIAL_HIGH_M)
+  return high - (AERIAL_HIGH_SHARE - AERIAL_SPACE_SHARE) * logStep(heightM, AERIAL_SPACE_FROM_M, AERIAL_SPACE_M)
+}
+
+/**
+ * Share of the cloud cover kept seen from `heightM` up: all of it up to CLOUD_FADE_FROM_M, none from CLOUD_FADE_TO_M.
+ * Beyond the weather of the outing the cover of the library spreads over the whole planet: from space it laid one
+ * white sheet over the round Earth (scene/GlobeSurface.tsx).
+ */
+export const CLOUD_FADE_FROM_M = 250_000
+export const CLOUD_FADE_TO_M = 800_000
+
+export function cloudFadeAt(heightM: number): number {
+  if (!(heightM > CLOUD_FADE_FROM_M)) return 1
+  const t = Math.min(1, Math.log(heightM / CLOUD_FADE_FROM_M) / Math.log(CLOUD_FADE_TO_M / CLOUD_FADE_FROM_M))
+  return 1 - t * t * (3 - 2 * t)
 }

@@ -17,7 +17,7 @@ import { Vector3, type PerspectiveCamera } from 'three'
 import { clamp, smootherstep } from '../core/math'
 import type { LocalFrame, LonLat } from '../core/types'
 import type { ClockDay, ClockStop, FilmClock, FilmState } from '../film/clock'
-import { CAMERA_KEY_RANGES, SITUATION_DISTANCE_KM_RANGE, SITUATION_TILT_DEFAULT_DEG, SITUATION_TILT_RANGE, shotCuts, situationTiming } from '../film/model'
+import { CAMERA_KEY_RANGES, GLOBE_FROM_KM, SITUATION_DISTANCE_KM_RANGE, SITUATION_TILT_DEFAULT_DEG, SITUATION_TILT_RANGE, shotCuts, situationTiming } from '../film/model'
 import type { FilmCameraKey, FilmShot, ShotStyle, SituationFraming, StartHeight } from '../film/model'
 import type { HeightSampler } from '../scene/trackLineSet'
 import {
@@ -358,7 +358,8 @@ export interface RegionFrame {
  * Distance of the region view of a 'situation' shot: from the track's box `diagonal` long, or fitting the `region`
  * box; × COUNTRY_DISTANCE_FACTOR for « Pays »; or the distance chosen (`chosenM`, as is). Its frame, `pitchDeg`
  * above the horizon, reaches no farther than REGION_REACH_M beyond the track's box (`halfSideM` = its smaller half
- * side, `offsetM` = distance from the region's centre to the track's); never nearer than the overview.
+ * side, `offsetM` = distance from the region's centre to the track's), unless a distance of GLOBE_FROM_KM or more is
+ * chosen; never nearer than the overview.
  */
 export function regionDistanceM(
   diagonal: number,
@@ -375,6 +376,8 @@ export function regionDistanceM(
     ? (REGION_FIT_MARGIN * Math.max(region.widthM, region.heightM)) / (2 * TAN_HALF_FOV)
     : clamp(REGION_DISTANCE_FACTOR * diagonal, REGION_MIN_DISTANCE_M, REGION_MAX_DISTANCE_M)
   const wanted = chosenM ?? regional * portraitFactor(aspect) * (height === 'pays' ? COUNTRY_DISTANCE_FACTOR : 1)
+  // from GLOBE_FROM_KM the round Earth (scene/GlobeSurface.tsx) shows beyond the terrain: no reach to keep within
+  if (chosenM !== undefined && chosenM >= GLOBE_FROM_KM * 1000) return Math.max(overview, chosenM)
   const reachM = halfSideM + REGION_REACH_M - offsetM
   return Math.max(overview, Math.min(wanted, reachM / groundReach(pitchDeg, aspect)))
 }

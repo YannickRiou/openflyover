@@ -553,6 +553,8 @@ export interface CreditSources {
   forests?: boolean
   /** OpenStreetMap glaciers are drawn */
   glaciers?: boolean
+  /** the film starts or ends far enough to see the round Earth, drawn with EOX's mosaic (scene/GlobeSurface.tsx) */
+  globe?: boolean
   /** the glTF models of the figurines in the film (`scene/modelCredits.ts`); `required`: the licence asks for the credit (CC BY), the others are cited in the end credits and the description only */
   models?: readonly { title: string; author: string; license: string; sourceUrl: string; required: boolean }[]
 }
@@ -608,11 +610,17 @@ export function creditEntries(sources: CreditSources): CreditEntry[] {
   return [
     { line: t('overlay.draw.credits.relief', { source: terrain.attribution }), url: SOURCE_PAGES[terrain.id] ?? '' },
     { line: t('overlay.draw.credits.imagery', { source: imagery.attribution }), url: SOURCE_PAGES[imagery.id] ?? '' },
+    ...(globeCredited(sources) ? [{ line: t('overlay.draw.credits.imagery', { source: getImagerySource(GLOBE_SOURCE_ID).attribution }), url: SOURCE_PAGES[GLOBE_SOURCE_ID] }] : []),
     ...(sources.weather ? [{ line: openMeteoAttribution(), url: OPEN_METEO_PAGE }] : []),
     ...(sources.landmarks ? [{ line: osmCreditLine(sources), url: OSM_PAGE }] : []),
     ...(sources.models ?? []).map((model) => ({ line: t('overlay.draw.credits.model', { title: model.title, author: model.author, license: model.license }), url: model.sourceUrl })),
   ]
 }
+
+/** Source of the round Earth seen from space (scene/GlobeSurface.tsx). */
+const GLOBE_SOURCE_ID = 'eox-s2cloudless'
+/** The globe is in the film, drawn with another source than the imagery's. */
+const globeCredited = (sources: CreditSources): boolean => sources.globe === true && sources.imagerySourceId !== GLOBE_SOURCE_ID
 
 /** The full credits: one sentence per source. */
 export const overlayCredits = (sources: CreditSources): string[] => creditEntries(sources).map((entry) => entry.line)
@@ -649,6 +657,7 @@ export function overlayShortCredits(sources: CreditSources): string[] {
   const items = [
     SHORT_CREDITS[imagery.id] ?? imagery.attribution,
     SHORT_CREDITS[terrain.id] ?? terrain.attribution,
+    ...(globeCredited(sources) ? [getImagerySource(GLOBE_SOURCE_ID).attribution] : []),
     ...(sources.landmarks ? [OSM_SHORT] : []),
     ...(sources.weather ? [OPEN_METEO_SHORT] : []),
     ...(sources.models ?? []).filter((model) => model.required).map((model) => t('overlay.draw.credits.model', { title: model.title, author: model.author, license: model.license })),

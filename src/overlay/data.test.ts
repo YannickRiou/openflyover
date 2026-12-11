@@ -21,6 +21,7 @@ import {
   miniMapOutline,
   creditsDescription,
   overlayCredits,
+  creditEntries,
   overlayShortCredits,
   overlayFilmFrameAt,
   overlayFrameAt,
@@ -223,6 +224,13 @@ describe('overlayShortCredits', () => {
     expect(overlayShortCredits(sources)).toEqual(['© IGN', '© Mapterhorn'])
     expect(overlayShortCredits({ ...sources, weather: true, landmarks: true })).toEqual(['© IGN', '© Mapterhorn', '© OpenStreetMap', 'Open-Meteo.com'])
     expect(overlayShortCredits({ ...sources, imagerySourceId: 'swisstopo' })[0]).toBe('© swisstopo')
+  })
+
+  it('credits EOX once when the film sees the round Earth', () => {
+    const eox = getImagerySource('eox-s2cloudless').attribution
+    expect(overlayShortCredits({ ...sources, globe: true })).toEqual(['© IGN', '© Mapterhorn', eox])
+    expect(overlayShortCredits({ ...sources, imagerySourceId: 'eox-s2cloudless', globe: true }).filter((c) => c === eox)).toHaveLength(1)
+    expect(creditEntries({ ...sources, globe: true }).some((entry) => entry.url === 'https://cloudless.eox.at/license-non-commercial')).toBe(true)
   })
 
   it('keeps what the terms of a source ask for', () => {
