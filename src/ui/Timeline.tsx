@@ -76,6 +76,7 @@ import {
   syncClip,
   tickLabelFlips,
   placeFlags,
+  stackRows,
   type FlagPlace,
   type LabelSpan,
   timelineContentWidth,
@@ -142,6 +143,8 @@ const LANE = 'relative border-b border-white/5 odd:bg-white/3'
 const KEYED_HEIGHT = 'h-11.5 touch:h-13.5'
 /** A folded lane: a thin strip, its name and the button that unfolds it. */
 const FOLDED_HEIGHT = 'h-4'
+/** a lane with blocks on several rows (`--lane-rows`): a row as tall as a plain lane's (h-7, h-10 by touch) each */
+const STACKED_HEIGHT = 'h-[calc(var(--lane-rows)*1.75rem)] touch:h-[calc(var(--lane-rows)*2.5rem)]'
 /** A lane with nothing on it: a thin strip too, its name and its « + » (taller on a touch screen, for the target). */
 const EMPTY_HEIGHT = 'h-4 touch:h-8'
 /** The fold and lock buttons of a lane's head. */
@@ -1615,9 +1618,14 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     ...(shownFilm.audio.length === 0 ? ['music'] : []),
   ])
   /** the room a lane (and its header) leaves above itself for its rows of flags */
-  const railStyle = (id: string): CSSProperties | undefined => (rail[id] ? { marginTop: rail[id] * FLAG_ROW_PX + FLAG_STEM_PX } : undefined)
+  const railStyle = (id: string): CSSProperties | undefined =>
+    rail[id] || (laneRows[id] ?? 1) > 1
+      ? { ...(rail[id] ? { marginTop: rail[id] * FLAG_ROW_PX + FLAG_STEM_PX } : {}), ...((laneRows[id] ?? 1) > 1 ? { ['--lane-rows' as string]: laneRows[id] } : {}) }
+      : undefined
+  /** a lane's height (and its header's): one row, or as many as its stacked blocks need */
+  const rowsHeight = (id: string) => ((laneRows[id] ?? 1) > 1 ? STACKED_HEIGHT : 'h-7 touch:h-10')
   const laneProps = (id: string, keyed = false) => ({
-    className: `${LANE} ${centred ? 'h-9' : isFolded(id) ? FOLDED_HEIGHT : emptyLanes.has(id) ? EMPTY_HEIGHT : keyed ? KEYED_HEIGHT : 'h-7 touch:h-10'}${isFolded(id) || (!centred && emptyLanes.has(id)) ? ' [&>*]:invisible' : ''}${isLocked(id) ? ' opacity-60' : ''}${centred && emptyLanes.has(id) ? ' hidden' : ''}`,
+    className: `${LANE} ${centred ? 'h-9' : isFolded(id) ? FOLDED_HEIGHT : emptyLanes.has(id) ? EMPTY_HEIGHT : keyed ? KEYED_HEIGHT : rowsHeight(id)}${isFolded(id) || (!centred && emptyLanes.has(id)) ? ' [&>*]:invisible' : ''}${isLocked(id) ? ' opacity-60' : ''}${centred && emptyLanes.has(id) ? ' hidden' : ''}`,
     inert: isFolded(id) || isLocked(id),
     style: railStyle(id),
     'data-lane-id': id,
@@ -1644,6 +1652,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     // a block without a visible name (the « aucune » shots, the cut: transparent text) has nothing to show
     const named = label !== '' && !className.includes('text-transparent')
     if (named) pass.collected?.push(span)
+    pass.boxes?.push({ id: item, startPx: left, endPx: left + shown })
+    const row = pass.rows?.get(item) ?? 0
     const fits = !named || shown >= span.needPx
     const flag = fits ? undefined : pass.placed?.get(item)
     // the thumbnail or the icon stays in the block when it has the room
@@ -1667,6 +1677,8 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       style={{
         left,
         width,
+        // a stacked lane: its share of the lane's height (`inset-y-0.5` otherwise)
+        ...(pass.rowCount > 1 ? { top: `calc(${row} * 100% / ${pass.rowCount} + 2px)`, bottom: 'auto', height: `calc(100% / ${pass.rowCount} - 4px)` } : {}),
         ...(item === liftedItem && stageDrag ? { transform: `translateX(${stageDrag.dx}px)` } : {}),
       }}
       onPointerDown={(e) => {
@@ -1720,20 +1732,32 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
    * `placeFlags` (none on the phone's centred timeline, whose lanes keep one height, nor on a folded lane). Returns what `build`
    * made and the stretches of the lane its blocks take; the rows of flags of the lane go to `rail`.
    */
-  const pass: { collected?: LabelSpan[]; placed?: Map<string, FlagPlace> } = {}
+  const pass: { collected?: LabelSpan[]; placed?: Map<string, FlagPlace>; boxes?: { id: string; startPx: number; endPx: number }[]; rows?: Map<string, number>; rowCount: number } = { rowCount: 1 }
+  /** rows of blocks of the stacked lanes (`withLabels` with `stack`) */
+  const laneRows: Record<string, number> = {}
   /** rows of flags over each lane, counted by `withLabels` */
   const rail: Record<string, number> = {}
-  const withLabels = <T,>(id: string, build: () => T): { out: T; taken: [number, number][] } => {
+  const withLabels = <T,>(id: string, build: () => T, stack = false): { out: T; taken: [number, number][] } => {
     const spans: LabelSpan[] = []
+    const boxes: { id: string; startPx: number; endPx: number }[] = []
     pass.collected = spans
+    pass.boxes = stack && !centred ? boxes : undefined
     pass.placed = undefined
     build()
     pass.collected = undefined
+    pass.boxes = undefined
+    // blocks at the same moment go on rows of their own, the lane taller (not on the phone's centred timeline: one height)
+    const stacked = stackRows(boxes)
+    laneRows[id] = stacked.count
+    pass.rows = stacked.rows
+    pass.rowCount = stacked.count
     const placed = centred || isFolded(id) ? new Map<string, FlagPlace>() : placeFlags(spans, 0, contentWidth)
     rail[id] = Math.max(0, ...[...placed.values()].map((f) => f.row + 1))
     pass.placed = placed
     const out = build()
     pass.placed = undefined
+    pass.rows = undefined
+    pass.rowCount = 1
     return { out, taken: spans.map((s) => [s.startPx, s.endPx]) }
   }
   const opening = shownFilm.opening
@@ -1963,7 +1987,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                   ]),
                 )}
                   </>
-                )).out
+                ), true).out
   const mediaLane = withLabels('media', () => shownFilm.media.map((m) =>
                   block(
                     m.id,
@@ -1987,7 +2011,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
                       />
                     ) : undefined,
                   ),
-                )).out
+                ), true).out
   const musicLane = withLabels('music', () => shownFilm.audio.map((a) => {
                   const sound = pictures[a.src]
                   const lengthS = musicLengthS(a, sound?.durationS)
@@ -2257,7 +2281,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
               return (
                 <div
                   key={lane.id}
-                  className={`${HEAD} group relative ${folded ? `${FOLDED_HEIGHT} items-center` : empty ? `${EMPTY_HEIGHT} items-center` : lane.keys ? `${KEYED_HEIGHT} flex-col items-start justify-center gap-px` : 'h-7 items-center touch:h-10'}`}
+                  className={`${HEAD} group relative ${folded ? `${FOLDED_HEIGHT} items-center` : empty ? `${EMPTY_HEIGHT} items-center` : lane.keys ? `${KEYED_HEIGHT} flex-col items-start justify-center gap-px` : `${rowsHeight(lane.id)} items-center`}`}
                   data-testid="timeline-head"
                   style={railStyle(lane.id)}
                 >

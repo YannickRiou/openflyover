@@ -66,6 +66,7 @@ import {
   FLAG_GAP_PX,
   FLAG_ROWS,
   placeFlags,
+  stackRows,
   tickLabelFlips,
   timelineContentWidth,
   updateCameraKey,
@@ -1218,6 +1219,17 @@ describe('blocks as a group', () => {
     expect(pasteBlocks(film, clip, 0)!.ids).toHaveLength(2)
     expect(pasteBlocks(film, clip, 0, (src) => src !== 'src-media-1')!.ids).toHaveLength(1)
     expect(pasteBlocks(film, copyBlocks(film, ['media-1'])!, 0, () => false)).toBeNull()
+  })
+
+  describe('stackRows', () => {
+    const span = (id: string, startPx: number, endPx: number) => ({ id, startPx, endPx })
+    it('keeps blocks one after the other on one row, puts those at the same moment on rows of their own', () => {
+      expect(stackRows([])).toEqual({ rows: new Map(), count: 1 })
+      expect(stackRows([span('a', 0, 10), span('b', 10, 20)])).toEqual({ rows: new Map([['a', 0], ['b', 0]]), count: 1 })
+      const { rows, count } = stackRows([span('c', 30, 40), span('b', 5, 25), span('a', 0, 20)])
+      expect(count).toBe(2)
+      expect(rows).toEqual(new Map([['a', 0], ['b', 1], ['c', 0]]))
+    })
   })
 
   describe('placeFlags', () => {

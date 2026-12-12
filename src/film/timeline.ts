@@ -1474,6 +1474,22 @@ export interface FlagPlace {
   leftPx: number
   row: number
 }
+/**
+ * Rows of a lane whose blocks overlap (texts, media at the same moment): each block takes the first row free at its start,
+ * so none hides another. `count` is at least 1.
+ */
+export function stackRows(spans: readonly { id: string; startPx: number; endPx: number }[]): { rows: Map<string, number>; count: number } {
+  const ends: number[] = []
+  const rows = new Map<string, number>()
+  for (const s of [...spans].sort((a, b) => a.startPx - b.startPx || a.endPx - b.endPx)) {
+    let row = ends.findIndex((end) => s.startPx >= end)
+    if (row < 0) row = ends.push(0) - 1
+    ends[row] = s.endPx
+    rows.set(s.id, row)
+  }
+  return { rows, count: Math.max(1, ends.length) }
+}
+
 /** Rows of flags over a lane, and the gap kept between two flags of a row (pixels). */
 export const FLAG_ROWS = 2
 export const FLAG_GAP_PX = 4
