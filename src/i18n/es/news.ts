@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'Novedades',
   hint: 'Lo que ha cambiado en OpenFlyover, versión tras versión.',
   version: 'Versión {version}',
+  'v95.guides.title': "Guías para alinear los gráficos",
+  'v95.guides.text': "Al arrastrar un elemento en la vista previa, se imanta al centro de la imagen, a los bordes de la zona de seguridad y a los demás elementos, y una línea de puntos muestra la alineación. El botón imán de la línea de tiempo vale para ambos; Alt lo invierte durante el arrastre.",
   'v94.place.title': "Coloca los gráficos con el ratón",
   'v94.place.text': "Con la película en pausa, toma un logo, un texto, una foto o un contador directamente en la imagen y arrástralo. El punto blanco de la esquina lo agranda o lo reduce. Los textos y fotos de la línea de tiempo también tienen «Posición libre»: varias fotos donde quieras sobre la tarjeta de cierre.",
   'v94.rows.title': "Filas en la línea de tiempo",

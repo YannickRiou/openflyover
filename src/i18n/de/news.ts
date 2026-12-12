@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'Neuheiten',
   hint: 'Was sich in OpenFlyover geändert hat, Version für Version.',
   version: 'Version {version}',
+  'v95.guides.title': "Hilfslinien zum Ausrichten des Overlays",
+  'v95.guides.text': "Ziehen Sie ein Element in der Vorschau, rastet es an der Bildmitte, den Rändern des sicheren Bereichs und den anderen Elementen ein, und eine gestrichelte Linie zeigt die Ausrichtung. Die Magnet-Schaltfläche der Zeitleiste gilt für beides; Alt kehrt sie beim Ziehen um.",
   'v94.place.title': "Das Overlay mit der Maus platzieren",
   'v94.place.text': "Bei angehaltenem Film greifen Sie ein Logo, einen Text, ein Foto oder einen Zähler direkt im Bild und ziehen es. Der weiße Punkt an der Ecke vergrößert oder verkleinert es. Texte und Fotos der Zeitleiste haben jetzt auch eine „Freie Position“: mehrere Fotos, wo Sie wollen, über der Schlusskarte.",
   'v94.rows.title': "Reihen in der Zeitleiste",

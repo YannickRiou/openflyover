@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'Novità',
   hint: 'Cosa è cambiato in OpenFlyover, versione dopo versione.',
   version: 'Versione {version}',
+  'v95.guides.title': "Guide per allineare l’overlay",
+  'v95.guides.text': "Trascinando un elemento sull’anteprima, si aggancia al centro dell’immagine, ai bordi dell’area di sicurezza e agli altri elementi, e una linea tratteggiata mostra l’allineamento. Il pulsante calamita della timeline vale per entrambi; Alt lo inverte durante il trascinamento.",
   'v94.place.title': "Posiziona l’overlay con il mouse",
   'v94.place.text': "A film in pausa, prendi un logo, un testo, una foto o un contatore direttamente sull’immagine e trascinalo. Il punto bianco nell’angolo lo ingrandisce o lo rimpicciolisce. Anche i testi e le foto della timeline hanno una «Posizione libera»: più foto dove vuoi sulla scheda di chiusura.",
   'v94.rows.title': "Righe nella timeline",
