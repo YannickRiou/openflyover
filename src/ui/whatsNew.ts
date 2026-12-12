@@ -21,6 +21,14 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '9.4',
+    items: [
+      { icon: 'maximize', get title() { return t('news.v94.place.title') }, get text() { return t('news.v94.place.text') } },
+      { icon: 'layers', get title() { return t('news.v94.rows.title') }, get text() { return t('news.v94.rows.text') } },
+      { icon: 'sparkles', get title() { return t('news.v94.stripes.title') }, get text() { return t('news.v94.stripes.text') } },
+    ],
+  },
+  {
     version: '9.3.1',
     items: [
       { icon: 'cloud-sun', get title() { return t('news.v931.weather.title') }, get text() { return t('news.v931.weather.text') } },
