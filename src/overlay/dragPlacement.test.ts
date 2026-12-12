@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boxAt, DRAGGABLE_ID, offsetFor, resizedBox } from './dragPlacement'
+import { boxAt, offsetFor, resizedBox } from './dragPlacement'
 import { layoutWidgets, SAFE_MARGIN } from './draw'
 import { OVERLAY_ANCHORS } from './settings'
 
@@ -12,19 +12,12 @@ describe('boxAt', () => {
   const boxes = [
     { id: 'media:a', x: 0, y: 0, w: 100, h: 100 },
     { id: 'text:b', x: 50, y: 50, w: 100, h: 100 },
-    { id: 'weather', x: 0, y: 0, w: 1000, h: 600 },
+    { id: 'stage', x: 0, y: 0, w: 1000, h: 600 },
   ]
   it('picks the box drawn last where they overlap, and ignores the widgets of the settings', () => {
     expect(boxAt(boxes, 70, 70)?.id).toBe('text:b')
     expect(boxAt(boxes, 10, 10)?.id).toBe('media:a')
     expect(boxAt(boxes, 500, 500)).toBeUndefined()
-  })
-})
-
-describe('DRAGGABLE_ID', () => {
-  it('names the cards, texts and logos, not the other widgets', () => {
-    expect(['media:a', 'text:b', 'logo0', 'logo12'].every((id) => DRAGGABLE_ID.test(id))).toBe(true)
-    expect(['weather', 'text', 'logo', 'title'].some((id) => DRAGGABLE_ID.test(id))).toBe(false)
   })
 })
 

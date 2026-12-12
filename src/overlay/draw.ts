@@ -2441,8 +2441,8 @@ export function drawOverlay(
     const legends = [legend, extras.ribbonLegend].flatMap((l) => (l ? [trackLegendWidget(p, l, live)] : []))
     // at a free position the two legends move together, one above the other
     const free = legend?.free ?? extras.ribbonLegend?.free
-    if (free && legends.length > 0) add({ ...stackedWidget(legends, 2 * p.u), offset: { x: free.x * safe.w, y: free.y * safe.h } })
-    else legends.forEach(add)
+    if (free && legends.length > 0) add({ ...stackedWidget(legends, 2 * p.u), hit: 'legend', offset: { x: free.x * safe.w, y: free.y * safe.h } })
+    else legends.forEach((w, i) => add(i === 0 ? { ...w, hit: 'legend' } : w))
   }
   // photo cards after the widgets of their anchor; the caption of a full-screen photo is drawn like a text
   for (const { item, opacity, image } of photos) {
@@ -2505,7 +2505,8 @@ export function drawOverlay(
       ctx.restore()
     }
   }
-  // the card of a day, laid out on its own like a stage's
+  // the card of a day, laid out on its own like a stage's (its box goes to the preview with the widgets')
+  const dayBoxes: DrawnWidget[] = []
   if (day && dayOpacity > 0.001) {
     const widget = dayWidget(day.overrides ? { ...p, theme: resolveOverlayTheme(settings.style, { ...settings.overrides, ...day.overrides }) } : p, day, dayOpacity)
     const card = day.free ? { ...widget, offset: { x: day.free.x * safe.w, y: day.free.y * safe.h } } : widget
@@ -2514,6 +2515,7 @@ export function drawOverlay(
     ctx.globalAlpha = card.opacity
     card.draw(at.x, at.y)
     ctx.restore()
+    dayBoxes.push({ id: 'day', area, x: at.x, y: at.y, w: card.width, h: card.height })
   }
   if (weatherShown || (endOpacity > 0 && settings.end.showWeather && frame.track.stats.weather)) {
     // required by the Open-Meteo licence: with the other credits (in every mode, even « à la fin seulement »)
@@ -2539,5 +2541,5 @@ export function drawOverlay(
     drawEndSources(p, sources, endSources, clear.vertical ? clear.area : structure?.area, obstacles)
   }
   ctx.restore()
-  return widgets.flatMap((w, i) => (w.id || w.hit ? [{ id: (w.id || w.hit)!, area, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : []))
+  return widgets.flatMap((w, i) => (w.id || w.hit ? [{ id: (w.id || w.hit)!, area, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : [])).concat(dayBoxes)
 }

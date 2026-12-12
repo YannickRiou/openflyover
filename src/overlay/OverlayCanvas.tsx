@@ -5,21 +5,23 @@ import { isExportBusy, useExportStore } from '../export/store'
 import { useMusicPreview } from '../film/audio'
 import { getMediaBitmaps, mediaToLoad } from '../film/media'
 import type { FilmMedia } from '../film/model'
-import { clipRateAt, updateMedia, updateText } from '../film/timeline'
+import { clipRateAt } from '../film/timeline'
 import { getPreviewVideos } from '../film/video'
 import { useRegionStore } from '../osm/region'
 import { getSettingsHistory } from '../project/history'
 import { editFilm } from '../scene/usePacing'
+import type { Settings } from '../state/store'
 import { useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useFilmClock } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { useWeatherStore } from '../weather/store'
 import { createCardImages, createLogos, loadOverlayFonts } from './assets'
 import { overlayFilmFrameAt } from './data'
-import { boxAt, DRAGGABLE_ID, offsetFor, resizedBox } from './dragPlacement'
+import { boxAt, offsetFor, resizedBox } from './dragPlacement'
 import { drawOverlay, overlayTime, type DrawnWidget, type FrostRect } from './draw'
 import { createOverlayFilmCache, overlayExtras, photoAssets } from './exportOverlay'
-import { EDGE_MARGIN, SAFE_MARGIN, withWidgetOffset, type OverlayAnchor, type WidgetOffset } from './settings'
+import { placementOf, withPlacementPatch, type Placement, type PlacementPatch } from './placements'
+import { EDGE_MARGIN, SAFE_MARGIN, type OverlayAnchor } from './settings'
 import type { Rect } from './structures'
 
 /**
@@ -71,8 +73,8 @@ function OverlayPreview() {
     const frosted: FrostRect[] = []
     /** boxes of the last frame drawn: what the pointer can pick up */
     let boxes: DrawnWidget[] = []
-    // placing a photo card or a text of the timeline with the pointer: moving it (a press on its box, the 3D view keeps
-    // every other press) and resizing it (a handle on the selected one, a DOM element: it never reaches an export)
+    // placing the cards, texts, logos and widgets with the pointer: moving (a press on a box; the 3D view keeps every
+    // other press) and resizing (the handle on the selected one). These are DOM elements over the canvas: no export sees them.
     const stage = canvas.parentElement
     const pointAt = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect()
@@ -80,52 +82,42 @@ function OverlayPreview() {
       return { x: (e.clientX - r.left) * (canvas.clientWidth / r.width), y: (e.clientY - r.top) * (canvas.clientHeight / r.height) }
     }
     type Point = { x: number; y: number }
-    /** a logo pressed on the preview: it has no place on the timeline, the handle follows it until something else is pressed or selected */
-    let selectedLogo: string | null = null
-    const LOGO_ID = /^logo\d+$/
-    const idOf = (box: DrawnWidget) => box.id.slice(box.id.indexOf(':') + 1)
-    /** the item of the film behind a box, and how to edit it as one step of the gesture running */
-    const itemOf = (box: DrawnWidget) => {
-      const { film, overlay } = useAppStore.getState().settings
-      if (LOGO_ID.test(box.id)) {
-        const index = Number(box.id.slice(4))
-        const logo = overlay.logos[index]
-        if (!logo) return null
-        // logos live in the overlay settings, not in the film
-        const patch = (p: { free?: WidgetOffset; size?: number }) => {
-          const current = useAppStore.getState().settings.overlay
-          const moved = p.free ? withWidgetOffset(current, 'logo', p.free, index) : current
-          const size = p.size
-          useAppStore.getState().setSetting('overlay', size === undefined ? moved : { ...moved, logos: moved.logos.map((l, i) => (i === index ? { ...l, size } : l)) })
-        }
-        return { item: logo, patch }
-      }
-      const text = box.id.startsWith('text:') ? film.texts.find((t) => t.id === idOf(box)) : undefined
-      const item = text ?? film.media.find((m) => m.id === idOf(box))
-      if (!item) return null
-      const patch = (p: { free?: WidgetOffset; size?: number }) => editFilm((f) => ({ film: text ? updateText(f, text.id, p) : updateMedia(f, item.id, p) }), { step: false })
-      return { item, patch }
+    /** during a gesture nothing is written to the store (the film clock, timeline, inspector and history would all recompute): the preview draws this on top of the settings, and the end of the gesture writes it once */
+    let override: { id: string; patch: PlacementPatch } | null = null
+    /** the box pressed on the preview; absent, the item selected on the timeline */
+    let selectedId: string | null = null
+    const selectedBox = () => {
+      const { filmSelection } = useAppStore.getState()
+      if (selectedId) return boxes.find((b) => b.id === selectedId)
+      return filmSelection === null ? undefined : boxes.find((b) => (b.id === `media:${filmSelection}` || b.id === `text:${filmSelection}`))
     }
-    /** the offset of a box moved to (x, y) or resized, measured from the area the layout placed it in */
+    /** the offset of a box moved or resized, measured from the area the layout placed it in */
     const offsetOf = (anchor: OverlayAnchor, box: DrawnWidget, moved: Rect) => {
       const margin = useAppStore.getState().settings.video.margins === false ? EDGE_MARGIN : SAFE_MARGIN
       const safe = { w: canvas.clientWidth * (1 - 2 * margin), h: canvas.clientHeight * (1 - 2 * margin) }
       return offsetFor(anchor, canvas.clientWidth, box.area, safe, moved)
     }
+    // the app's own selection look (the timeline's selected block): a thin ring round the box, a round handle at its corner
+    const ring = document.createElement('div')
+    Object.assign(ring.style, { position: 'absolute', display: 'none', boxSizing: 'border-box', border: '1.5px solid var(--color-accent-light)', borderRadius: '4px', pointerEvents: 'none' })
+    // a 24 px hit area for touch round a 10 px dot
     const handle = document.createElement('div')
-    Object.assign(handle.style, { position: 'absolute', display: 'none', width: '14px', height: '14px', boxSizing: 'border-box', background: '#DBE64C', border: '2px solid #113B54', borderRadius: '3px', cursor: 'nwse-resize', touchAction: 'none' })
+    Object.assign(handle.style, { position: 'absolute', display: 'none', width: '24px', height: '24px', cursor: 'nwse-resize', touchAction: 'none' })
+    const dot = document.createElement('div')
+    Object.assign(dot.style, { position: 'absolute', inset: '7px', boxSizing: 'border-box', borderRadius: '50%', background: '#fff', border: '1.5px solid var(--color-accent-light)', boxShadow: 'var(--shadow-pop)' })
+    handle.appendChild(dot)
+    ring.setAttribute('aria-hidden', 'true')
     handle.setAttribute('aria-hidden', 'true')
-    stage?.appendChild(handle)
-    const selectedBox = () => {
-      const { filmSelection } = useAppStore.getState()
-      return selectedLogo ? boxes.find((b) => b.id === selectedLogo) : filmSelection === null ? undefined : boxes.find((b) => DRAGGABLE_ID.test(b.id) && !LOGO_ID.test(b.id) && idOf(b) === filmSelection)
-    }
-    /** the handle sits on the bottom-right corner of the selected card or text, while the film is paused */
+    stage?.append(ring, handle)
+    /** the ring and the handle follow the selected box while the film is paused; no handle for what has no size (the track legend) */
     const syncHandle = () => {
-      const { playback } = useAppStore.getState()
-      const box = playback.playing || exporting() ? undefined : selectedBox()
-      handle.style.display = box ? 'block' : 'none'
-      if (box) Object.assign(handle.style, { left: `${box.x + box.w - 7}px`, top: `${box.y + box.h - 7}px` })
+      const box = useAppStore.getState().playback.playing || exporting() ? undefined : selectedBox()
+      const resizable = box !== undefined && placementOf(box.id, useAppStore.getState().settings)?.size !== undefined
+      ring.style.display = box ? 'block' : 'none'
+      handle.style.display = resizable ? 'block' : 'none'
+      if (!box) return
+      Object.assign(ring.style, { left: `${box.x - 3}px`, top: `${box.y - 3}px`, width: `${box.w + 6}px`, height: `${box.h + 6}px` })
+      Object.assign(handle.style, { left: `${box.x + box.w - 12}px`, top: `${box.y + box.h - 12}px` })
     }
     /** The blurred elements follow the panels of the frame just drawn (none: all removed). */
     const syncFrost = (scale: number) => {
@@ -169,7 +161,9 @@ function OverlayPreview() {
       for (const id of mediaToLoad(settings.film.media, time.timeS, PHOTO_AHEAD_S)) bitmaps.get(id)
       const sound = { ...playback, muted: useMusicPreview.getState().muted }
       const video = (item: FilmMedia, clipS: number) => videos.frame(item, clipS, sound, clipRateAt(item, data.whole.path, clockRef.current, time.timeS))
-      boxes = drawOverlay(ctx, frame, overlay, { width, height }, { logos: logos.logos(), ...photoAssets(), video, cardImage }, { ...overlayExtras(time, playback.progress), frost: (rect) => frosted.push(rect) })
+      // a box being dragged or resized is drawn at its provisional place, over the settings
+      const shown = withPlacementPatch(override, overlay, overlayExtras(time, playback.progress))
+      boxes = drawOverlay(ctx, frame, shown.overlay, { width, height }, { logos: logos.logos(), ...photoAssets(), video, cardImage }, { ...shown.extras, frost: (rect) => frosted.push(rect) })
       syncFrost(pixelW / width)
       // clips not drawn by this frame are paused
       videos.settle()
@@ -196,109 +190,92 @@ function OverlayPreview() {
 
     scheduleRef.current = schedule
 
-    // each write of the film re-renders the timeline and the inspector: at most one per frame, the latest pointer position
-    let write: (() => void) | null = null
-    let writeRaf = 0
-    const flush = () => {
-      cancelAnimationFrame(writeRaf)
-      writeRaf = 0
-      const run = write
-      write = null
-      run?.()
-    }
-    const queue = (run: () => void) => {
-      write = run
-      writeRaf ||= requestAnimationFrame(flush)
-    }
     const pickable = (e: PointerEvent) => {
       if (useAppStore.getState().playback.playing || exporting()) return undefined
       const at = pointAt(e)
       return boxAt(boxes, at.x, at.y)
     }
-    let drag: { pointerId: number; from: Point; box: DrawnWidget; end(): void } | null = null
+    let gesture: { kind: 'move' | 'resize'; pointerId: number; target: HTMLElement; from: Point; box: DrawnWidget; placement: Placement } | null = null
+    const begin = (e: PointerEvent, kind: 'move' | 'resize', box: DrawnWidget, target: HTMLElement) => {
+      const placement = placementOf(box.id, useAppStore.getState().settings)
+      if (!placement) return
+      e.stopPropagation()
+      e.preventDefault()
+      target.setPointerCapture(e.pointerId)
+      gesture = { kind, pointerId: e.pointerId, target, from: pointAt(e), box, placement }
+    }
     const onDown = (e: PointerEvent) => {
-      if (e.button !== 0 || !stage || e.target === handle) return
+      if (e.button !== 0 || !stage || e.target === handle || e.target === dot) return
       const box = pickable(e)
       if (!box) {
-        if (selectedLogo) {
-          selectedLogo = null
+        if (selectedId) {
+          selectedId = null
           syncHandle()
         }
         return
       }
-      const logo = LOGO_ID.test(box.id)
-      useAppStore.getState().setFilmSelection(logo ? null : idOf(box))
-      selectedLogo = logo ? box.id : null
+      // media and texts are also selected on the timeline; the subscription below clears the box pressed before
+      useAppStore.getState().setFilmSelection(/^(media|text):/.test(box.id) ? box.id.slice(box.id.indexOf(':') + 1) : null)
+      selectedId = box.id
       syncHandle()
-      e.stopPropagation()
-      e.preventDefault()
-      stage.setPointerCapture(e.pointerId)
-      // one undo step for the whole drag
-      drag = { pointerId: e.pointerId, from: pointAt(e), box, end: getSettingsHistory().beginGesture() }
+      begin(e, 'move', box, stage)
+    }
+    const onHandleDown = (e: PointerEvent) => {
+      const box = e.button === 0 ? selectedBox() : undefined
+      if (box) begin(e, 'resize', box, handle)
     }
     const onMove = (e: PointerEvent) => {
       if (!stage) return
-      if (!drag) {
+      if (!gesture) {
         stage.style.cursor = pickable(e) ? 'move' : ''
         return
       }
-      if (e.pointerId !== drag.pointerId) return
-      const { box, from } = drag
+      if (e.pointerId !== gesture.pointerId) return
+      const { kind, box, from, placement } = gesture
       const at = pointAt(e)
-      queue(() => {
-        const found = itemOf(box)
-        if (found) found.patch({ free: offsetOf(found.item.anchor, box, { ...box, x: box.x + at.x - from.x, y: box.y + at.y - from.y }) })
-      })
+      if (kind === 'move') {
+        override = { id: box.id, patch: { free: offsetOf(placement.anchor, box, { ...box, x: box.x + at.x - from.x, y: box.y + at.y - from.y }) } }
+      } else {
+        // the corner stays where it is: the box is taken to scale with its size
+        const next = placement.size === undefined ? null : resizedBox(placement.size, box, from, at)
+        if (next) override = { id: box.id, patch: { size: next.size, free: offsetOf(placement.anchor, box, { x: box.x, y: box.y, w: next.w, h: next.h }) } }
+      }
+      schedule()
+    }
+    /** the end of a gesture: the final value written once, one undo step (nothing when cancelled or never moved) */
+    const finish = (commit: boolean) => {
+      if (!gesture) return
+      const { target, pointerId } = gesture
+      if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId)
+      const done = override
+      gesture = null
+      override = null
+      if (commit && done) {
+        const edit = placementOf(done.id, useAppStore.getState().settings)?.edit(done.patch)
+        if (edit && 'film' in edit) editFilm((f) => ({ film: edit.film(f) }))
+        else if (edit) getSettingsHistory().transaction(() => Object.entries(edit.settings).forEach(([key, value]) => useAppStore.getState().setSetting(key as keyof Settings, value as never)))
+      }
+      schedule()
     }
     const onUp = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.pointerId) return
-      stage?.releasePointerCapture(e.pointerId)
-      flush()
-      drag.end()
-      drag = null
+      if (e.pointerId === gesture?.pointerId) finish(e.type === 'pointerup')
     }
-    // the handle: the size follows the distance from the box's top-left corner, which stays where it is
-    let resize: { pointerId: number; from: Point; box: DrawnWidget; size0: number; end(): void } | null = null
-    const onHandleDown = (e: PointerEvent) => {
-      if (e.button !== 0) return
-      const box = selectedBox()
-      const found = box && itemOf(box)
-      if (!box || !found) return
-      e.stopPropagation()
-      e.preventDefault()
-      handle.setPointerCapture(e.pointerId)
-      resize = { pointerId: e.pointerId, from: pointAt(e), box, size0: found.item.size, end: getSettingsHistory().beginGesture() }
-    }
-    const onHandleMove = (e: PointerEvent) => {
-      if (!resize || e.pointerId !== resize.pointerId) return
-      const { box, from, size0 } = resize
-      const at = pointAt(e)
-      queue(() => {
-        const found = itemOf(box)
-        const next = found && resizedBox(size0, box, from, at)
-        if (found && next) found.patch({ size: next.size, free: offsetOf(found.item.anchor, box, { x: box.x, y: box.y, w: next.w, h: next.h }) })
-      })
-    }
-    const onHandleUp = (e: PointerEvent) => {
-      if (!resize || e.pointerId !== resize.pointerId) return
-      handle.releasePointerCapture(e.pointerId)
-      flush()
-      resize.end()
-      resize = null
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && gesture) finish(false)
     }
 
     stage?.addEventListener('pointerdown', onDown, { capture: true })
-    stage?.addEventListener('pointermove', onMove)
-    stage?.addEventListener('pointerup', onUp)
-    stage?.addEventListener('pointercancel', onUp)
     handle.addEventListener('pointerdown', onHandleDown)
-    handle.addEventListener('pointermove', onHandleMove)
-    handle.addEventListener('pointerup', onHandleUp)
-    handle.addEventListener('pointercancel', onHandleUp)
+    for (const element of [stage, handle]) {
+      element?.addEventListener('pointermove', onMove)
+      element?.addEventListener('pointerup', onUp)
+      element?.addEventListener('pointercancel', onUp)
+    }
+    window.addEventListener('keydown', onKey)
 
     const unsubscribe = useAppStore.subscribe((state, prev) => {
-      // selecting something on the timeline leaves the logo
-      if (state.filmSelection !== prev.filmSelection) selectedLogo = null
+      // selecting something on the timeline leaves the box pressed on the preview
+      if (state.filmSelection !== prev.filmSelection) selectedId = null
       if (
         state.playback.progress !== prev.playback.progress ||
         state.playback.timeS !== prev.playback.timeS ||
@@ -355,9 +332,9 @@ function OverlayPreview() {
       stage?.removeEventListener('pointermove', onMove)
       stage?.removeEventListener('pointerup', onUp)
       stage?.removeEventListener('pointercancel', onUp)
-      cancelAnimationFrame(writeRaf)
-      drag?.end()
-      resize?.end()
+      window.removeEventListener('keydown', onKey)
+      finish(false)
+      ring.remove()
       handle.remove()
       if (stage) stage.style.cursor = ''
       unsubscribe()

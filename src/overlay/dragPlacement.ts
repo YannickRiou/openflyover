@@ -2,11 +2,9 @@
  * Placing a photo card or a text of the timeline with the mouse on the preview: what is under the pointer, and the
  * « Position libre » that puts a box where the pointer leaves it. Pure; `OverlayCanvas` wires the pointer to it.
  */
+import { DRAGGABLE_ID } from './placements'
 import { WIDGET_SIZE_MAX, WIDGET_SIZE_MIN, type OverlayAnchor, type WidgetOffset } from './settings'
 import type { Rect } from './structures'
-
-/** The ids of the draggable boxes: `media:<id>` (a photo card), `text:<id>` (a text of the timeline), `logo<n>` (a logo of the overlay). */
-export const DRAGGABLE_ID = /^(media:|text:|logo\d+$)/
 
 /** The draggable box under the point: the last one drawn when several overlap. */
 export function boxAt<B extends Rect & { id: string }>(boxes: readonly B[], x: number, y: number): B | undefined {
