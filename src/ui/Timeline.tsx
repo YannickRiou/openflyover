@@ -122,6 +122,9 @@ const PHONE_SHEET =
   'phone-any:absolute phone-any:inset-x-0 phone-any:bottom-0 phone-any:z-7 phone-any:max-h-[85%] phone-landscape:max-h-[72%] phone-any:overflow-y-auto phone-any:overscroll-contain phone-any:border-t phone-any:border-white/10 phone-any:shadow-pop'
 /** Once the height was dragged (`data-timeline-sized` on the view, see TimelineResizer), the lanes scroll inside it. */
 const SIZED_BODY = 'timeline-sized-body:min-h-0 timeline-sized-body:flex-auto timeline-sized-body:overflow-y-auto'
+/** At its own height, at most what the drag allows (`STAGE_MIN_RATIO` of the view kept for the 3D view), the lanes scrolling inside. */
+const WIDE_MAX = 'timeline-wide:max-h-[65%]'
+const WIDE_BODY = 'timeline-wide-body:min-h-0 timeline-wide-body:overflow-y-auto'
 const TIME = 'min-w-[15ch] text-body tabular-nums whitespace-nowrap'
 const READOUT = 'tabular-nums whitespace-nowrap text-glacier'
 /** The play button: white on a veil of its own (the other buttons of the bar are `btn-chrome`, glacier). */
@@ -2015,7 +2018,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       data-centred={centred || undefined}
       data-timeline=""
       data-folded={collapsed || undefined}
-      className={`${ROOT} ${centred ? 'min-h-0 flex-auto' : 'flex-none'}${!collapsed && !centred ? ` ${PHONE_SHEET} timeline-sized:h-(--timeline-h)` : ''}`}
+      className={`${ROOT} ${centred ? 'min-h-0 flex-auto' : 'flex-none'}${!collapsed && !centred ? ` ${PHONE_SHEET} ${WIDE_MAX} timeline-sized:h-(--timeline-h)` : ''}`}
       role="group"
       aria-label={t('timeline.aria', { name: track.name })}
       onDragOver={(e) => {
@@ -2228,7 +2231,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
 
       {!collapsed && (
         <div
-          className={`flex border-t border-white/10 ${SIZED_BODY}${centred ? ` relative min-h-0 flex-auto ${CENTRE_PLAYHEAD}` : ''}`}
+          className={`flex border-t border-white/10 ${SIZED_BODY}${centred ? ` relative min-h-0 flex-auto ${CENTRE_PLAYHEAD}` : ` ${WIDE_BODY}`}`}
           id={`${id}-lanes`}
         >
           {/* centred (portrait phone): no column of headers (the lanes take the whole width); the name of each lane floats over its left end */}
