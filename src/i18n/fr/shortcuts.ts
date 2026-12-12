@@ -23,7 +23,7 @@ export default {
   'label.undo': 'Annuler',
   'label.redo': 'Rétablir',
   'label.nudge': 'Décaler le bloc sélectionné d’une seconde (Maj : d’un dixième)',
-  'label.magnet': 'Inverser l’aimantation de la timeline pendant un glissement',
+  'label.magnet': 'Inverser l’aimantation pendant un glissement (timeline et aperçu)',
   'label.marquee': 'Sélectionner plusieurs images clés : Ctrl + glisser sur le fond des pistes (Ctrl + clic sur une image clé : l’ajouter ou la retirer), puis les déplacer ou les supprimer ensemble',
   'label.add-stop': 'Ajouter un arrêt à la position du marqueur',
   'label.add-text': 'Ajouter un texte à la tête de lecture',

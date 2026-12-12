@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boxAt, offsetFor, resizedBox } from './dragPlacement'
+import { boxAt, guidesOf, offsetFor, resizedBox, snapBox } from './dragPlacement'
 import { layoutWidgets, SAFE_MARGIN } from './draw'
 import { OVERLAY_ANCHORS } from './settings'
 
@@ -53,5 +53,23 @@ describe('resizedBox', () => {
   })
   it('does nothing from a degenerate start', () => {
     expect(resizedBox(1, box, { x: 100, y: 100 }, corner)).toBeNull()
+  })
+})
+
+describe('snapBox', () => {
+  const guides = guidesOf(size, { x: 50, y: 30, w: 900, h: 540 }, [{ x: 600, y: 100, w: 100, h: 40 }])
+  it('pulls the nearest edge or centre onto a guide within a few pixels, each axis on its own', () => {
+    // centre 4 px left of the frame's centre line, top 3 px under the other box's top
+    const snapped = snapBox({ x: 446, y: 103, w: 100, h: 50 }, guides)
+    expect(snapped.x).toBe(450)
+    expect(snapped.y).toBe(100)
+    expect(snapped.touched.x).toEqual([500])
+    expect(snapped.touched.y).toEqual([100])
+  })
+  it('lands on the safe area edge', () => {
+    expect(snapBox({ x: 54, y: 200, w: 80, h: 80 }, guides).x).toBe(50)
+  })
+  it('leaves a box far from every guide where it is, with no guide shown', () => {
+    expect(snapBox({ x: 200, y: 220, w: 60, h: 20 }, guides)).toEqual({ x: 200, y: 220, touched: { x: [], y: [] } })
   })
 })
