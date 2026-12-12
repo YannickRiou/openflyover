@@ -1490,6 +1490,24 @@ export function stackRows(spans: readonly { id: string; startPx: number; endPx: 
   return { rows, count: Math.max(1, ends.length) }
 }
 
+/** Shift of a flag per row under it in a stacked lane (pixels): flags of blocks at the same moment do not cover each other's stems. */
+export const STACKED_FLAG_SHIFT_PX = 14
+
+/**
+ * The flags of a stacked lane (`stackRows`): the flag of a block on row r hangs on row r of flags, so the nearest flags
+ * belong to the top row of blocks, and is shifted right by STACKED_FLAG_SHIFT_PX per row below r, so the stem of a higher
+ * flag passes left of the lower flags. A flag that would cover another of its row is left out (its name shows on hover).
+ */
+export function placeStackedFlags(spans: readonly LabelSpan[], rows: ReadonlyMap<string, number>, count: number, leftPx: number, rightPx: number): Map<string, FlagPlace> {
+  const out = new Map<string, FlagPlace>()
+  for (let row = 0; row < count; row++) {
+    const shift = (count - 1 - row) * STACKED_FLAG_SHIFT_PX
+    const group = spans.filter((s) => (rows.get(s.id) ?? 0) === row).map((s) => ({ ...s, startPx: s.startPx + shift }))
+    for (const [id, flag] of placeFlags(group, leftPx, rightPx)) if (flag.row === 0) out.set(id, { leftPx: flag.leftPx, row })
+  }
+  return out
+}
+
 /** Rows of flags over a lane, and the gap kept between two flags of a row (pixels). */
 export const FLAG_ROWS = 2
 export const FLAG_GAP_PX = 4

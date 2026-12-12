@@ -76,6 +76,7 @@ import {
   syncClip,
   tickLabelFlips,
   placeFlags,
+  placeStackedFlags,
   stackRows,
   type FlagPlace,
   type LabelSpan,
@@ -144,7 +145,7 @@ const KEYED_HEIGHT = 'h-11.5 touch:h-13.5'
 /** A folded lane: a thin strip, its name and the button that unfolds it. */
 const FOLDED_HEIGHT = 'h-4'
 /** a lane with blocks on several rows (`--lane-rows`): a row as tall as a plain lane's (h-7, h-10 by touch) each */
-const STACKED_HEIGHT = 'h-[calc(var(--lane-rows)*1.75rem)] touch:h-[calc(var(--lane-rows)*2.5rem)]'
+const STACKED_HEIGHT = 'h-[calc(var(--lane-rows)*var(--row-h))] [--row-h:1.75rem] touch:[--row-h:2.5rem]'
 /** A lane with nothing on it: a thin strip too, its name and its « + » (taller on a touch screen, for the target). */
 const EMPTY_HEIGHT = 'h-4 touch:h-8'
 /** The fold and lock buttons of a lane's head. */
@@ -199,11 +200,13 @@ const GRIP =
 const BLOCK_LABEL = 'pointer-events-none relative min-w-0 overflow-hidden whitespace-nowrap'
 /**
  * The name of a block too narrow for it hangs on a flag over the lane (`FLAG`): a small tag over the start of the block, tied
- * to it by a stem (`--stem-x`, `--stem-h`); the lane makes room above itself for its rows of flags (`FLAG_ROW_PX` each). The
+ * to it by a stem (`STEM`); the lane makes room above itself for its rows of flags (`FLAG_ROW_PX` each). The
  * block itself keeps the length of what it times and shows no cut text.
  */
 const FLAG =
-  "pointer-events-none absolute z-1 rounded-[4px] bg-chrome-raised px-1.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-white shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent-light)_55%,transparent)] after:absolute after:top-full after:left-(--stem-x) after:h-(--stem-h) after:w-0.5 after:bg-accent-light after:content-['']"
+  "pointer-events-none absolute z-1 rounded-[4px] bg-chrome-raised px-1.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-white shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent-light)_55%,transparent)]"
+/** The stem of a flag, its own element under every flag (`FLAG` is z-1): a higher flag's stem never crosses a lower flag's name. */
+const STEM = 'pointer-events-none absolute w-0.5 bg-accent-light'
 /** Keys: a diamond on its lane (a dot for the marker keys, in the colour of the marker from there on); a larger target on touch. */
 const KEY =
   "absolute top-1/2 z-1 -mt-1.5 -ml-1.5 size-2.5 cursor-grab border before:absolute before:-inset-2 before:content-[''] touch:-mt-[9px] touch:-ml-[9px] touch:size-4"
@@ -1692,32 +1695,24 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       {fits && <span className={BLOCK_LABEL}>{label}</span>}
       {grips.includes('end') && <span className={`${GRIP} right-0`} onPointerDown={(e) => startGrip(e, item, 'end', grips)} />}
     </div>
-    {!fits && pass.rowCount > 1 && (
+    {flag && (
       <span
         aria-hidden="true"
-        data-testid="timeline-block-label"
-        className="pointer-events-none absolute flex items-center truncate text-[11px] font-semibold text-white/85"
+        className={STEM}
         style={{
-          left: left + shown + 4,
-          maxWidth: Math.max(0, (pass.nextStart?.get(item) ?? contentWidth) - (left + shown) - 8),
-          top: `calc(${row} * 100% / ${pass.rowCount})`,
-          height: `calc(100% / ${pass.rowCount})`,
+          left: Math.max(left, flag.leftPx),
+          top: -(flag.row * FLAG_ROW_PX + FLAG_STEM_PX),
+          // stacked: the stem goes on down to its block's row (`--row-h`)
+          height: pass.rowCount > 1 ? `calc(${flag.row * FLAG_ROW_PX + FLAG_STEM_PX}px + ${row} * var(--row-h) + 2px)` : flag.row * FLAG_ROW_PX + FLAG_STEM_PX,
         }}
-      >
-        {label}
-      </span>
+      />
     )}
     {flag && (
       <span
         aria-hidden="true"
         data-testid="timeline-block-label"
         className={FLAG}
-        style={{
-          left: flag.leftPx,
-          bottom: `calc(100% + ${flag.row * FLAG_ROW_PX + FLAG_STEM_PX}px)`,
-          ['--stem-x' as string]: `${Math.max(0, left - flag.leftPx)}px`,
-          ['--stem-h' as string]: `${flag.row * FLAG_ROW_PX + FLAG_STEM_PX}px`,
-        }}
+        style={{ left: flag.leftPx, bottom: `calc(100% + ${flag.row * FLAG_ROW_PX + FLAG_STEM_PX}px)` }}
       >
         {label}
       </span>
@@ -1730,7 +1725,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
    * `placeFlags` (none on the phone's centred timeline, whose lanes keep one height, nor on a folded lane). Returns what `build`
    * made and the stretches of the lane its blocks take; the rows of flags of the lane go to `rail`.
    */
-  const pass: { collected?: LabelSpan[]; placed?: Map<string, FlagPlace>; boxes?: { id: string; startPx: number; endPx: number }[]; rows?: Map<string, number>; rowCount: number; nextStart?: Map<string, number> } = { rowCount: 1 }
+  const pass: { collected?: LabelSpan[]; placed?: Map<string, FlagPlace>; boxes?: { id: string; startPx: number; endPx: number }[]; rows?: Map<string, number>; rowCount: number } = { rowCount: 1 }
   /** rows of blocks of the stacked lanes (`withLabels` with `stack`) */
   const laneRows: Record<string, number> = {}
   /** rows of flags over each lane, counted by `withLabels` */
@@ -1749,21 +1744,17 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     laneRows[id] = stacked.count
     pass.rows = stacked.rows
     pass.rowCount = stacked.count
-    // where the next block of the same row starts: the room for a name beside its block
-    pass.nextStart = new Map()
-    const byRow = [...boxes].sort((x, y) => x.startPx - y.startPx)
-    for (const box of byRow) {
-      const next = byRow.find((other) => other !== box && stacked.rows.get(other.id) === stacked.rows.get(box.id) && other.startPx >= box.endPx)
-      pass.nextStart.set(box.id, next ? next.startPx : contentWidth)
-    }
-    // stacked: no flags over the lane (two at the same moment could not be told apart), each name beside its block
-    const placed = centred || isFolded(id) || stacked.count > 1 ? new Map<string, FlagPlace>() : placeFlags(spans, 0, contentWidth)
+    const placed =
+      centred || isFolded(id)
+        ? new Map<string, FlagPlace>()
+        : stacked.count > 1
+          ? placeStackedFlags(spans, stacked.rows, stacked.count, 0, contentWidth)
+          : placeFlags(spans, 0, contentWidth)
     rail[id] = Math.max(0, ...[...placed.values()].map((f) => f.row + 1))
     pass.placed = placed
     const out = build()
     pass.placed = undefined
     pass.rows = undefined
-    pass.nextStart = undefined
     pass.rowCount = 1
     return { out, taken: spans.map((s) => [s.startPx, s.endPx]) }
   }
