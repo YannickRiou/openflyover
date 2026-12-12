@@ -5,6 +5,8 @@ Notable changes to OpenFlyover. The desktop installers of each version are on th
 
 ## Unreleased
 
+- **Timeline: blocks at the same moment, and it scrolls**: two texts or two media at the same moment were drawn one over the other, and only the top one could be taken. Their track now opens on as many rows as needed, the flags shifted a little row by row, each stem going down to its own block. The timeline takes at most two thirds of the view (as when its height is dragged), its tracks scrolling inside: a tall « Textes » track no longer pushes « Médias » and « Musique » out of the window. A block no longer unfolds when pointed at.
+
 - **No more stripes in the haze**: seen from high up with the camera tilted, the atmosphere drew pale horizontal stripes across the sea and the land, faint lower down too. The aerial perspective worked out the distance of each pixel from a depth that kept it only to about 2 % from 400 km up (steps of some 10 km), and its haze changed by steps. It now reads the distance straight from the depth buffer, exact at any height.
 
 ## 9.3.1 (December 2026)

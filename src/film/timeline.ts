@@ -1474,6 +1474,40 @@ export interface FlagPlace {
   leftPx: number
   row: number
 }
+/**
+ * Rows of a lane whose blocks overlap (texts, media at the same moment): each block takes the first row free at its start,
+ * so none hides another. `count` is at least 1.
+ */
+export function stackRows(spans: readonly { id: string; startPx: number; endPx: number }[]): { rows: Map<string, number>; count: number } {
+  const ends: number[] = []
+  const rows = new Map<string, number>()
+  for (const s of [...spans].sort((a, b) => a.startPx - b.startPx || a.endPx - b.endPx)) {
+    let row = ends.findIndex((end) => s.startPx >= end)
+    if (row < 0) row = ends.push(0) - 1
+    ends[row] = s.endPx
+    rows.set(s.id, row)
+  }
+  return { rows, count: Math.max(1, ends.length) }
+}
+
+/** Shift of a flag per row under it in a stacked lane (pixels): flags of blocks at the same moment do not cover each other's stems. */
+export const STACKED_FLAG_SHIFT_PX = 14
+
+/**
+ * The flags of a stacked lane (`stackRows`): the flag of a block on row r hangs on row r of flags, so the nearest flags
+ * belong to the top row of blocks, and is shifted right by STACKED_FLAG_SHIFT_PX per row below r, so the stem of a higher
+ * flag passes left of the lower flags. A flag that would cover another of its row is left out (its name shows on hover).
+ */
+export function placeStackedFlags(spans: readonly LabelSpan[], rows: ReadonlyMap<string, number>, count: number, leftPx: number, rightPx: number): Map<string, FlagPlace> {
+  const out = new Map<string, FlagPlace>()
+  for (let row = 0; row < count; row++) {
+    const shift = (count - 1 - row) * STACKED_FLAG_SHIFT_PX
+    const group = spans.filter((s) => (rows.get(s.id) ?? 0) === row).map((s) => ({ ...s, startPx: s.startPx + shift }))
+    for (const [id, flag] of placeFlags(group, leftPx, rightPx)) if (flag.row === 0) out.set(id, { leftPx: flag.leftPx, row })
+  }
+  return out
+}
+
 /** Rows of flags over a lane, and the gap kept between two flags of a row (pixels). */
 export const FLAG_ROWS = 2
 export const FLAG_GAP_PX = 4

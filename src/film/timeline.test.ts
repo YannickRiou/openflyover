@@ -66,6 +66,9 @@ import {
   FLAG_GAP_PX,
   FLAG_ROWS,
   placeFlags,
+  placeStackedFlags,
+  STACKED_FLAG_SHIFT_PX,
+  stackRows,
   tickLabelFlips,
   timelineContentWidth,
   updateCameraKey,
@@ -1218,6 +1221,27 @@ describe('blocks as a group', () => {
     expect(pasteBlocks(film, clip, 0)!.ids).toHaveLength(2)
     expect(pasteBlocks(film, clip, 0, (src) => src !== 'src-media-1')!.ids).toHaveLength(1)
     expect(pasteBlocks(film, copyBlocks(film, ['media-1'])!, 0, () => false)).toBeNull()
+  })
+
+  describe('stackRows', () => {
+    const span = (id: string, startPx: number, endPx: number) => ({ id, startPx, endPx })
+    it('keeps blocks one after the other on one row, puts those at the same moment on rows of their own', () => {
+      expect(stackRows([])).toEqual({ rows: new Map(), count: 1 })
+      expect(stackRows([span('a', 0, 10), span('b', 10, 20)])).toEqual({ rows: new Map([['a', 0], ['b', 0]]), count: 1 })
+      const { rows, count } = stackRows([span('c', 30, 40), span('b', 5, 25), span('a', 0, 20)])
+      expect(count).toBe(2)
+      expect(rows).toEqual(new Map([['a', 0], ['b', 1], ['c', 0]]))
+    })
+  })
+
+  describe('placeStackedFlags', () => {
+    it('hangs the flag of each row of blocks on its own row, the higher ones further left', () => {
+      const label = (id: string, startPx: number) => ({ id, startPx, endPx: startPx + 20, needPx: 100, labelPx: 60 })
+      const rows = new Map([['a', 0], ['b', 1]])
+      const flags = placeStackedFlags([label('a', 50), label('b', 50)], rows, 2, 0, 1000)
+      expect(flags.get('a')).toEqual({ leftPx: 50 + STACKED_FLAG_SHIFT_PX, row: 0 })
+      expect(flags.get('b')).toEqual({ leftPx: 50, row: 1 })
+    })
   })
 
   describe('placeFlags', () => {

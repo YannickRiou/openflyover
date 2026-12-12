@@ -375,6 +375,27 @@
   }
 }
 
+/*
+ * The film timeline at its own height (wide layouts, not folded): never more than the share of the view the drag allows
+ * (`STAGE_MIN_RATIO` of it kept for the 3D view, layoutSize.ts), its lanes scroll inside it. Without it a tall lane of
+ * texts pushed the lanes under it out of the window, with no way to scroll down to them.
+ */
+@custom-variant timeline-wide {
+  @media (min-width: 700px) and (min-height: 500px) {
+    &:not([data-folded]) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant timeline-wide-body {
+  @media (min-width: 700px) and (min-height: 500px) {
+    :not([data-folded]) > & {
+      @slot;
+    }
+  }
+}
+
 @custom-variant timeline-sized-body {
   @media (min-width: 700px) and (min-height: 500px) {
     [data-timeline-sized] > :not([data-folded]) > & {
