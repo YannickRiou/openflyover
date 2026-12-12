@@ -1480,6 +1480,14 @@ describe('timeline photos', () => {
     expect(render(noCredits, [{ ...full, kind: 'video' }], 50).calls).toEqual([])
   })
 
+  it('card: at a free position, a share of the safe area from its anchor, like the other widgets', () => {
+    const corner = (free: FilmMedia['free']) => render(noCredits, [{ ...card, anchor: 'top-left', caption: undefined, free }], 50).images[0].args.slice(0, 2)
+    const [x0, y0] = corner({ x: 0, y: 0 })
+    const [x1, y1] = corner({ x: 0.1, y: 0.05 })
+    expect(x1 - x0).toBeCloseTo(0.1 * SIZE.width * (1 - 2 * SAFE_MARGIN), 6)
+    expect(y1 - y0).toBeCloseTo(0.05 * SIZE.height * (1 - 2 * SAFE_MARGIN), 6)
+  })
+
   it('video: the frame at its time in the file, full screen without Ken Burns or as a card', () => {
     const asked: number[] = []
     const frame = { image: {} as CanvasImageSource, width: 1920, height: 1080 }

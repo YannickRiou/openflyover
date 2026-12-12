@@ -2441,7 +2441,10 @@ export function drawOverlay(
   // photo cards after the widgets of their anchor; the caption of a full-screen photo is drawn like a text
   for (const { item, opacity, image } of photos) {
     const caption = item.caption?.trim()
-    if (item.layout === 'carte') add(photoCardWidget(p, item, image, opacity))
+    if (item.layout === 'carte') {
+      const card = photoCardWidget(p, item, image, opacity)
+      add(card && item.free ? { ...card, offset: { x: item.free.x * safe.w, y: item.free.y * safe.h } } : card)
+    }
     else if (caption) texts.push({ item: { ...item, text: caption }, opacity })
   }
   // texts after the widgets of their anchor

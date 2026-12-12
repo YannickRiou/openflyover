@@ -252,6 +252,8 @@ export interface FilmMedia {
   layout: MediaLayout
   /** card placement (one of the nine anchors) and size multiplier; the caption of a full-screen photo goes there too */
   anchor: OverlayAnchor
+  /** a framed photo: free position from the anchor (« Position libre », share of the safe area); absent: at the anchor */
+  free?: WidgetOffset
   size: number
   /** slow zoom and pan over a full-screen photo (not used by a video) */
   kenBurns: boolean
@@ -841,6 +843,7 @@ export function isValidMedia(media: unknown): media is FilmMedia {
     isId(media.src) &&
     oneOf(MEDIA_LAYOUTS, media.layout) &&
     oneOf(OVERLAY_ANCHORS, media.anchor) &&
+    isValidOffset(media.free) &&
     within(media.size, WIDGET_SIZE_MIN, WIDGET_SIZE_MAX) &&
     typeof media.kenBurns === 'boolean' &&
     optionalString(media.caption) &&
