@@ -1236,17 +1236,14 @@ describe('Timeline: the modes of the interface', () => {
     expect(names()).toContain('Col du Grand Saint-Florent')
     expect(host.querySelector('[data-testid="timeline-block-label"]')?.getAttribute('aria-hidden')).toBe('true')
     expect(block().getAttribute('title')).toBe('Col du Grand Saint-Florent')
-    // the lane leaves the room for its row of flags, and the block has its unfolded twin right after it, with its length
+    // the lane leaves the room for its row of flags
     expect(block().closest<HTMLElement>('[data-testid="timeline-lane"]')!.style.marginTop).not.toBe('')
-    expect(block().nextElementSibling?.getAttribute('data-testid')).toBe('timeline-block-loupe')
-    expect(block().nextElementSibling?.textContent).toMatch(/^Col du Grand Saint-Florent\d.* s$/)
     // zoomed in, the block is wide enough: the name goes back inside
     const zoomIn = host.querySelector<HTMLElement>('button[aria-label="Zoom avant"]')!
     for (let i = 0; i < 12; i++) await act(async () => zoomIn.click())
     expect(block().textContent).toBe('Col du Grand Saint-Florent')
     expect(names()).not.toContain('Col du Grand Saint-Florent')
     expect(block().closest<HTMLElement>('[data-testid="timeline-lane"]')!.style.marginTop).toBe('')
-    expect(host.querySelector('[data-testid="timeline-block-loupe"]')).toBeNull()
     act(() => root.unmount())
     useAppStore.getState().setSetting('film', settings.film)
   })

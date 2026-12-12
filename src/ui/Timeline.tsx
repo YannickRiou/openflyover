@@ -204,13 +204,6 @@ const BLOCK_LABEL = 'pointer-events-none relative min-w-0 overflow-hidden whites
  */
 const FLAG =
   "pointer-events-none absolute z-1 rounded-[4px] bg-chrome-raised px-1.5 text-[11px] leading-4 font-semibold whitespace-nowrap text-white shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-accent-light)_55%,transparent)] after:absolute after:top-full after:left-(--stem-x) after:h-(--stem-h) after:w-0.5 after:bg-accent-light after:content-['']"
-/**
- * The same block unfolded over its neighbours, with its whole name and how long it lasts: shown while the block, its previous
- * sibling, is hovered or reached with the keyboard (`+`: a `peer` would unfold every later block of the lane). Presses go
- * through it to the block and its grips.
- */
-const LOUPE =
-  'pointer-events-none invisible absolute inset-y-0 z-3 box-border flex items-center gap-1.5 rounded-[6px] bg-[color-mix(in_srgb,var(--clip-bg)_35%,var(--color-chrome))] px-1.5 text-caption font-semibold whitespace-nowrap text-white shadow-pop ring-2 ring-accent-light [:focus-visible+&]:visible [:hover+&]:visible'
 /** Keys: a diamond on its lane (a dot for the marker keys, in the colour of the marker from there on); a larger target on touch. */
 const KEY =
   "absolute top-1/2 z-1 -mt-1.5 -ml-1.5 size-2.5 cursor-grab border before:absolute before:-inset-2 before:content-[''] touch:-mt-[9px] touch:-ml-[9px] touch:size-4"
@@ -1658,10 +1651,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     const flag = fits ? undefined : pass.placed?.get(item)
     // the thumbnail or the icon stays in the block when it has the room
     const leadShown = fits || width >= BLOCK_PAD_PX + lead
-    // unfolded, the block takes its colour and opens to the left when it would leave the content
-    const tint = /\[--clip-bg:[^\]]+\]/.exec(className)?.[0] ?? ''
-    const lasts = `${formatNumber(endS - startS, 1)} s`
-    const flips = left + span.needPx + (lasts.length + 1) * BLOCK_CHAR_PX > contentWidth
     return (
     <Fragment key={item}>
     <div
@@ -1703,12 +1692,6 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       {fits && <span className={BLOCK_LABEL}>{label}</span>}
       {grips.includes('end') && <span className={`${GRIP} right-0`} onPointerDown={(e) => startGrip(e, item, 'end', grips)} />}
     </div>
-    {!fits && (
-      <span aria-hidden="true" data-testid="timeline-block-loupe" className={`${LOUPE} ${tint}`} style={flips ? { right: `calc(100% - ${left + shown}px)` } : { left }}>
-        {label}
-        <span className="font-normal text-glacier">{lasts}</span>
-      </span>
-    )}
     {flag && (
       <span
         aria-hidden="true"
