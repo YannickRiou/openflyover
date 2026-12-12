@@ -21,6 +21,12 @@ export interface NewsVersion {
 
 export const WHATS_NEW: readonly NewsVersion[] = [
   {
+    version: '9.5',
+    items: [
+      { icon: 'magnet', get title() { return t('news.v95.guides.title') }, get text() { return t('news.v95.guides.text') } },
+    ],
+  },
+  {
     version: '9.4',
     items: [
       { icon: 'maximize', get title() { return t('news.v94.place.title') }, get text() { return t('news.v94.place.text') } },

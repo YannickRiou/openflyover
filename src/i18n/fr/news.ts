@@ -2,6 +2,8 @@ export default {
   title: 'Nouveautés',
   hint: 'Ce qui a changé dans OpenFlyover, version après version.',
   version: 'Version {version}',
+  'v95.guides.title': "Des repères pour aligner l’habillage",
+  'v95.guides.text': "En faisant glisser un élément sur l’aperçu, il s’aimante au centre de l’image, aux bords de la zone de sécurité et aux autres éléments, et une ligne en pointillés montre l’alignement. Le bouton aimant de la timeline règle les deux ; Alt l’inverse pendant le glissement.",
   'v94.place.title': "Placez l’habillage à la souris",
   'v94.place.text': "Film en pause, saisissez un logo, un texte, une photo ou un compteur directement sur l’image et faites-le glisser. Le rond blanc au coin l’agrandit ou le réduit. Les textes et les photos de la timeline ont aussi une « Position libre » : plusieurs photos où vous voulez sur la carte de clôture.",
   'v94.rows.title': "Des rangées dans la timeline",

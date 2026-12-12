@@ -4,6 +4,8 @@ const messages: Messages['news'] = {
   title: 'What’s new',
   hint: 'What changed in OpenFlyover, version after version.',
   version: 'Version {version}',
+  'v95.guides.title': "Guides to line up the overlay",
+  'v95.guides.text': "Drag an element on the preview and it snaps to the centre of the picture, the edges of the safe area and the other elements, with a dotted line showing what it lines up with. The magnet button of the timeline sets both; Alt inverts it while dragging.",
   'v94.place.title': "Place the overlay with the mouse",
   'v94.place.text': "With the film paused, take a logo, a text, a photo or a counter right on the picture and drag it. The white dot at its corner makes it larger or smaller. The texts and photos of the timeline get a “Free position” too: several photos wherever you want over the closing card.",
   'v94.rows.title': "Rows on the timeline",
