@@ -1692,6 +1692,21 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
       {fits && <span className={BLOCK_LABEL}>{label}</span>}
       {grips.includes('end') && <span className={`${GRIP} right-0`} onPointerDown={(e) => startGrip(e, item, 'end', grips)} />}
     </div>
+    {!fits && pass.rowCount > 1 && (
+      <span
+        aria-hidden="true"
+        data-testid="timeline-block-label"
+        className="pointer-events-none absolute flex items-center truncate text-[11px] font-semibold text-white/85"
+        style={{
+          left: left + shown + 4,
+          maxWidth: Math.max(0, (pass.nextStart?.get(item) ?? contentWidth) - (left + shown) - 8),
+          top: `calc(${row} * 100% / ${pass.rowCount})`,
+          height: `calc(100% / ${pass.rowCount})`,
+        }}
+      >
+        {label}
+      </span>
+    )}
     {flag && (
       <span
         aria-hidden="true"
@@ -1715,7 +1730,7 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
    * `placeFlags` (none on the phone's centred timeline, whose lanes keep one height, nor on a folded lane). Returns what `build`
    * made and the stretches of the lane its blocks take; the rows of flags of the lane go to `rail`.
    */
-  const pass: { collected?: LabelSpan[]; placed?: Map<string, FlagPlace>; boxes?: { id: string; startPx: number; endPx: number }[]; rows?: Map<string, number>; rowCount: number } = { rowCount: 1 }
+  const pass: { collected?: LabelSpan[]; placed?: Map<string, FlagPlace>; boxes?: { id: string; startPx: number; endPx: number }[]; rows?: Map<string, number>; rowCount: number; nextStart?: Map<string, number> } = { rowCount: 1 }
   /** rows of blocks of the stacked lanes (`withLabels` with `stack`) */
   const laneRows: Record<string, number> = {}
   /** rows of flags over each lane, counted by `withLabels` */
@@ -1734,12 +1749,21 @@ export function Timeline({ sheetOpen = false, centred = false, onUnfold }: { she
     laneRows[id] = stacked.count
     pass.rows = stacked.rows
     pass.rowCount = stacked.count
-    const placed = centred || isFolded(id) ? new Map<string, FlagPlace>() : placeFlags(spans, 0, contentWidth)
+    // where the next block of the same row starts: the room for a name beside its block
+    pass.nextStart = new Map()
+    const byRow = [...boxes].sort((x, y) => x.startPx - y.startPx)
+    for (const box of byRow) {
+      const next = byRow.find((other) => other !== box && stacked.rows.get(other.id) === stacked.rows.get(box.id) && other.startPx >= box.endPx)
+      pass.nextStart.set(box.id, next ? next.startPx : contentWidth)
+    }
+    // stacked: no flags over the lane (two at the same moment could not be told apart), each name beside its block
+    const placed = centred || isFolded(id) || stacked.count > 1 ? new Map<string, FlagPlace>() : placeFlags(spans, 0, contentWidth)
     rail[id] = Math.max(0, ...[...placed.values()].map((f) => f.row + 1))
     pass.placed = placed
     const out = build()
     pass.placed = undefined
     pass.rows = undefined
+    pass.nextStart = undefined
     pass.rowCount = 1
     return { out, taken: spans.map((s) => [s.startPx, s.endPx]) }
   }
