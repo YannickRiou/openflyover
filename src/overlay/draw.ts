@@ -2293,6 +2293,8 @@ function adaptedLayout(
 export interface DrawnWidget extends Rect {
   /** `Widget.id`, or `Widget.hit` for the items of the timeline */
   id: string
+  /** the area `layoutWidgets` placed the widgets in (the safe area, or what the style's structure leaves of it): offsets are measured from it */
+  area: Rect
 }
 
 /**
@@ -2537,5 +2539,5 @@ export function drawOverlay(
     drawEndSources(p, sources, endSources, clear.vertical ? clear.area : structure?.area, obstacles)
   }
   ctx.restore()
-  return widgets.flatMap((w, i) => (w.id || w.hit ? [{ id: (w.id || w.hit)!, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : []))
+  return widgets.flatMap((w, i) => (w.id || w.hit ? [{ id: (w.id || w.hit)!, area, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : []))
 }
