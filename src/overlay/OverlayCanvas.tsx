@@ -14,15 +14,24 @@ import type { Settings } from '../state/store'
 import { useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useFilmClock } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
+import { usePreferences } from '../ui/preferences'
 import { useWeatherStore } from '../weather/store'
 import { createCardImages, createLogos, loadOverlayFonts } from './assets'
 import { overlayFilmFrameAt } from './data'
-import { boxAt, offsetFor, resizedBox } from './dragPlacement'
+import { boxAt, guidesOf, offsetFor, resizedBox, snapBox, type Guides } from './dragPlacement'
 import { drawOverlay, overlayTime, type DrawnWidget, type FrostRect } from './draw'
 import { createOverlayFilmCache, overlayExtras, photoAssets } from './exportOverlay'
-import { placementOf, withPlacementPatch, type Placement, type PlacementPatch } from './placements'
+import { DRAGGABLE_ID, placementOf, withPlacementPatch, type Placement, type PlacementPatch } from './placements'
 import { EDGE_MARGIN, SAFE_MARGIN, type OverlayAnchor } from './settings'
 import type { Rect } from './structures'
+
+/** The alignment guides: a thin dashed line in the app's accent. */
+const GUIDE_BORDER = '1px dashed var(--color-accent-light)'
+const guideLine = (style: Partial<CSSStyleDeclaration>) => {
+  const line = document.createElement('div')
+  Object.assign(line.style, { position: 'absolute', ...style })
+  return line
+}
 
 /**
  * Preview of the film overlay: a 2D canvas stacked over the 3D view, redrawn by `drawOverlay` on the next animation
@@ -32,6 +41,7 @@ import type { Rect } from './structures'
  * Hidden during an export or a batch (the preview shows its frames: a frozen overlay beside a moving view is
  * confusing, and the export composes its own overlay), drawn again once it ends.
  * While the film is paused, a photo card or a text of the timeline can be dragged with the mouse: it then sits at a free position.
+ * With the timeline's magnet on, a moved box snaps to the centre lines, the safe area and the other elements, with guides drawn.
  */
 export function OverlayCanvas() {
   // the full credits close every film: there is always something to draw
@@ -108,7 +118,18 @@ function OverlayPreview() {
     handle.appendChild(dot)
     ring.setAttribute('aria-hidden', 'true')
     handle.setAttribute('aria-hidden', 'true')
-    stage?.append(ring, handle)
+    // alignment guides while a box is moved: thin lines across the preview where it lines up with the centre, the safe
+    // area or another element
+    const guideLayer = document.createElement('div')
+    Object.assign(guideLayer.style, { position: 'absolute', inset: '0', pointerEvents: 'none' })
+    guideLayer.setAttribute('aria-hidden', 'true')
+    const showGuides = (touched: Guides) => {
+      guideLayer.replaceChildren(
+        ...touched.x.map((x) => guideLine({ left: `${x}px`, top: '0', bottom: '0', width: '0', borderLeft: GUIDE_BORDER })),
+        ...touched.y.map((y) => guideLine({ top: `${y}px`, left: '0', right: '0', height: '0', borderTop: GUIDE_BORDER })),
+      )
+    }
+    stage?.append(guideLayer, ring, handle)
     /** the ring and the handle follow the selected box while the film is paused; no handle for what has no size (the track legend) */
     const syncHandle = () => {
       const box = useAppStore.getState().playback.playing || exporting() ? undefined : selectedBox()
@@ -195,14 +216,19 @@ function OverlayPreview() {
       const at = pointAt(e)
       return boxAt(boxes, at.x, at.y)
     }
-    let gesture: { kind: 'move' | 'resize'; pointerId: number; target: HTMLElement; from: Point; box: DrawnWidget; placement: Placement } | null = null
+    let gesture: { kind: 'move' | 'resize'; pointerId: number; target: HTMLElement; from: Point; box: DrawnWidget; placement: Placement; guides: Guides } | null = null
     const begin = (e: PointerEvent, kind: 'move' | 'resize', box: DrawnWidget, target: HTMLElement) => {
       const placement = placementOf(box.id, useAppStore.getState().settings)
       if (!placement) return
       e.stopPropagation()
       e.preventDefault()
       target.setPointerCapture(e.pointerId)
-      gesture = { kind, pointerId: e.pointerId, target, from: pointAt(e), box, placement }
+      // what the box can snap to: taken once, from the frame under the press
+      const margin = (useAppStore.getState().settings.video.margins === false ? EDGE_MARGIN : SAFE_MARGIN)
+      const [width, height] = [canvas.clientWidth, canvas.clientHeight]
+      const safe = { x: width * margin, y: height * margin, w: width * (1 - 2 * margin), h: height * (1 - 2 * margin) }
+      const others = boxes.filter((b) => b.id !== box.id && DRAGGABLE_ID.test(b.id))
+      gesture = { kind, pointerId: e.pointerId, target, from: pointAt(e), box, placement, guides: guidesOf({ width, height }, safe, others) }
     }
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !stage || e.target === handle || e.target === dot) return
@@ -231,10 +257,14 @@ function OverlayPreview() {
         return
       }
       if (e.pointerId !== gesture.pointerId) return
-      const { kind, box, from, placement } = gesture
+      const { kind, box, from, placement, guides } = gesture
       const at = pointAt(e)
       if (kind === 'move') {
-        override = { id: box.id, patch: { free: offsetOf(placement.anchor, box, { ...box, x: box.x + at.x - from.x, y: box.y + at.y - from.y }) } }
+        const moved = { ...box, x: box.x + at.x - from.x, y: box.y + at.y - from.y }
+        // the timeline's magnet, inverted while Alt is held, as on the timeline
+        const snapped = usePreferences.getState().timelineMagnet !== e.altKey ? snapBox(moved, guides) : { ...moved, touched: { x: [], y: [] } }
+        showGuides(snapped.touched)
+        override = { id: box.id, patch: { free: offsetOf(placement.anchor, box, { ...moved, x: snapped.x, y: snapped.y }) } }
       } else {
         // the corner stays where it is: the box is taken to scale with its size
         const next = placement.size === undefined ? null : resizedBox(placement.size, box, from, at)
@@ -248,6 +278,7 @@ function OverlayPreview() {
       const { target, pointerId } = gesture
       if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId)
       const done = override
+      guideLayer.replaceChildren()
       gesture = null
       override = null
       if (commit && done) {
@@ -335,6 +366,7 @@ function OverlayPreview() {
       window.removeEventListener('keydown', onKey)
       finish(false)
       ring.remove()
+      guideLayer.remove()
       handle.remove()
       if (stage) stage.style.cursor = ''
       unsubscribe()

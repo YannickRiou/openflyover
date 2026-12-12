@@ -3,6 +3,11 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## 9.5.0 (December 2026)
+
+- **« Nouveautés 9.5 »**: alignment guides when placing the overlay.
+- **Alignment guides on the preview**: an element of the overlay, a text or a framed photo dragged on the preview snaps to the centre of the picture, the edges of the safe area and the edges and centres of the other elements, within 6 pixels; a thin dotted line across the preview shows what it lines up with. It follows the magnet button of the timeline (one setting for both), and Alt while dragging inverts it. Resizing does not snap.
+
 ## 9.4.0 (December 2026)
 
 - **« Nouveautés 9.4 »**: place and size the overlay with the mouse; rows on the timeline; no more stripes from high up.

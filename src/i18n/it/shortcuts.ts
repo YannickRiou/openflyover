@@ -25,7 +25,7 @@ const messages: Messages['shortcuts'] = {
   'label.undo': 'Annulla',
   'label.redo': 'Ripeti',
   'label.nudge': 'Sposta il blocco selezionato di un secondo (Maiusc: di un decimo)',
-  'label.magnet': 'Inverti l’aggancio magnetico della timeline durante un trascinamento',
+  'label.magnet': 'Inverti l’aggancio magnetico durante un trascinamento (timeline e anteprima)',
   'label.marquee': 'Selezionare più fotogrammi keyframe: Ctrl + trascina sullo sfondo delle tracce (Ctrl + clic su un keyframe: aggiungerla o toglierla), poi spostarli o eliminarli insieme',
   'label.add-stop': 'Aggiungi una sosta sulla posizione del marcatore',
   'label.add-text': 'Aggiungi un testo sulla testina di lettura',
