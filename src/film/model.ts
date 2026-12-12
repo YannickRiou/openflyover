@@ -225,6 +225,8 @@ export interface FilmText {
   subtitle?: string
   /** same placement as the overlay text widget: one of the nine anchors, size multiplier */
   anchor: OverlayAnchor
+  /** free position from the anchor (« Position libre », share of the safe area); absent: at the anchor, in its stack */
+  free?: WidgetOffset
   size: number
   /** its own text colour '#rrggbb' and font; absent = those of the overlay */
   color?: string
@@ -252,6 +254,8 @@ export interface FilmMedia {
   layout: MediaLayout
   /** card placement (one of the nine anchors) and size multiplier; the caption of a full-screen photo goes there too */
   anchor: OverlayAnchor
+  /** a framed photo: free position from the anchor (« Position libre », share of the safe area); absent: at the anchor */
+  free?: WidgetOffset
   size: number
   /** slow zoom and pan over a full-screen photo (not used by a video) */
   kenBurns: boolean
@@ -825,6 +829,7 @@ export function isValidText(text: unknown): text is FilmText {
     typeof text.text === 'string' &&
     optionalString(text.subtitle) &&
     oneOf(OVERLAY_ANCHORS, text.anchor) &&
+    isValidOffset(text.free) &&
     within(text.size, WIDGET_SIZE_MIN, WIDGET_SIZE_MAX) &&
     (text.color === undefined || isHexColor(text.color)) &&
     (text.font === undefined || oneOf(OVERLAY_FONT_IDS, text.font)) &&
@@ -841,6 +846,7 @@ export function isValidMedia(media: unknown): media is FilmMedia {
     isId(media.src) &&
     oneOf(MEDIA_LAYOUTS, media.layout) &&
     oneOf(OVERLAY_ANCHORS, media.anchor) &&
+    isValidOffset(media.free) &&
     within(media.size, WIDGET_SIZE_MIN, WIDGET_SIZE_MAX) &&
     typeof media.kenBurns === 'boolean' &&
     optionalString(media.caption) &&

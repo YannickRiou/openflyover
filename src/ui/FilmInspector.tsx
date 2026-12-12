@@ -102,7 +102,7 @@ import { AnchorPicker } from './AnchorPicker'
 import { CardFields } from './CardFields'
 import { formatDegrees, formatDistance, formatNumber, formatPercent, formatSecondsShort, formatShort } from './format'
 import { Icon } from './icons'
-import { FilmTextStyleFields } from './OverlayPanel'
+import { FilmTextStyleFields, FreePosition } from './OverlayPanel'
 import { RegionHint } from './CameraPanel'
 import { InfoTip, RangeField, SettingRow } from './PanelSection'
 import { DayCardFields } from './NightSettings'
@@ -1004,6 +1004,7 @@ export function FilmInspector() {
           {text('text', t('inspector.text.text'), filmText.text, (value) => set({ text: value }))}
           {text('subtitle', t('inspector.text.subtitle'), filmText.subtitle ?? '', (subtitle) => set({ subtitle: subtitle || undefined }))}
           {anchorSelect(t('inspector.text.position'), filmText.anchor, (anchor) => set({ anchor }))}
+          <FreePosition anchor={filmText.anchor} free={filmText.free} onChange={(free) => set({ free: free ?? undefined })} />
           {range('size', t('inspector.text.size'), filmText.size, SIZE_RANGE, (v) => `×${formatNumber(v, 1)}`, (size) => set({ size }))}
           <FilmTextStyleFields color={filmText.color} font={filmText.font} onChange={({ color, font }) => set({ color, font })} />
           {timing(filmText.startS, filmText.durationS, set)}
@@ -1100,6 +1101,7 @@ export function FilmInspector() {
           )}
           {text('caption', t('inspector.media.caption'), media.caption ?? '', (caption) => set({ caption: caption || undefined }))}
           {(card || media.caption) && anchorSelect(card ? t('inspector.text.position') : t('inspector.media.captionPosition'), media.anchor, (anchor) => set({ anchor }))}
+          {card && <FreePosition anchor={media.anchor} free={media.free} onChange={(free) => set({ free: free ?? undefined })} />}
           {(card || media.caption) && range('size', card ? t('inspector.text.size') : t('inspector.media.captionSize'), media.size, SIZE_RANGE, (v) => `×${formatNumber(v, 1)}`, (size) => set({ size }))}
           {timing(media.startS, media.durationS, set)}
           {attachSelect(media.stopId)}
