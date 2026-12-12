@@ -102,6 +102,28 @@ export function patchAerialStrength(source: string): string {
     .replace(INSCATTER, 'radiance = radiance + inscatter * aerialStrength;')
 }
 
+const LOG_DEPTH_TO_VIEW = /depth = reverseLogDepth\(depth, cameraNear, cameraFar\);(\s*\/\/[^\n]*)?\s*vec3 viewPosition = screenToView\(\s*uv,\s*depth,\s*getViewZ\(depth\),\s*projectionMatrix,\s*inverseProjectionMatrix\s*\);/
+
+/**
+ * Position of each pixel read straight from the logarithmic depth (three.js writes log2(1 + w) / log2(far + 1)).
+ * Takram turns it back into a perspective depth first, a float near 1 that keeps the distance only to near / distance
+ * × 1e-7 or so: with the near plane at 1 m, a view from 400 km up got its distances in steps of about 10 km, and the
+ * haze in stripes across the screen, fainter but there lower down (December 2026).
+ */
+export function patchExactLogDepth(source: string): string {
+  if (!LOG_DEPTH_TO_VIEW.test(source) || source.includes('viewRay.z')) return source
+  return source.replace(
+    LOG_DEPTH_TO_VIEW,
+    (original) => `#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+  vec4 farPoint = inverseProjectionMatrix * vec4(uv * 2.0 - 1.0, 1.0, 1.0);
+  vec3 viewRay = farPoint.xyz / farPoint.w;
+  vec3 viewPosition = viewRay * (-(exp2(depth * log2(cameraFar + 1.0)) - 1.0) / viewRay.z);
+  #else
+  ${original}
+  #endif`,
+  )
+}
+
 /**
  * Aerial perspective kept, all of it up to `AERIAL_FULL_M` above the ground, down to `AERIAL_HIGH_SHARE` from
  * `AERIAL_HIGH_M`, then to `AERIAL_SPACE_SHARE` from `AERIAL_SPACE_M` (each on the log of the height). From space

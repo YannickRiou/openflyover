@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AerialPerspectiveEffect } from '@takram/three-atmosphere'
 import { CloudsEffect } from '@takram/three-clouds'
-import { aerialStrengthAt, cloudFadeAt, patchAerialStrength, patchCloudShadow, patchRegionalCoverage } from './cloudShaders'
+import { aerialStrengthAt, cloudFadeAt, patchAerialStrength, patchCloudShadow, patchExactLogDepth, patchRegionalCoverage } from './cloudShaders'
 
 // the patches rewrite the text of the libraries' shaders: these tests fail when an upgrade moves that text
 
@@ -53,6 +53,14 @@ describe('patchAerialStrength', () => {
     expect(patched).toContain('radiance = radiance * mix(vec3(1.0), transmittance, aerialStrength);')
     expect(patched).toContain('radiance = radiance + inscatter * aerialStrength;')
     expect(patchAerialStrength(patched)).toBe(patched)
+  })
+
+  it('reads the distance of each pixel straight from the logarithmic depth, once', () => {
+    const patched = patchExactLogDepth(patchAerialStrength(patchCloudShadow(source)))
+    expect(patched).toContain('vec3 viewPosition = viewRay * (-(exp2(depth * log2(cameraFar + 1.0)) - 1.0) / viewRay.z);')
+    // the perspective depth is still read when the depth is not logarithmic
+    expect(patched).toMatch(/#else\s*depth = reverseLogDepth/)
+    expect(patchExactLogDepth(patched)).toBe(patched)
   })
 
   it('keeps all of it in flight, half of it from 300 km up, none from 1 000 km', () => {
