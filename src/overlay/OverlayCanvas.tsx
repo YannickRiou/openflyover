@@ -19,7 +19,7 @@ import { overlayFilmFrameAt } from './data'
 import { boxAt, DRAGGABLE_ID, offsetFor, resizedBox } from './dragPlacement'
 import { drawOverlay, overlayTime, type DrawnWidget, type FrostRect } from './draw'
 import { createOverlayFilmCache, overlayExtras, photoAssets } from './exportOverlay'
-import { EDGE_MARGIN, SAFE_MARGIN, type OverlayAnchor, type WidgetOffset } from './settings'
+import { EDGE_MARGIN, SAFE_MARGIN, withWidgetOffset, type OverlayAnchor, type WidgetOffset } from './settings'
 import type { Rect } from './structures'
 
 /**
@@ -80,10 +80,26 @@ function OverlayPreview() {
       return { x: (e.clientX - r.left) * (canvas.clientWidth / r.width), y: (e.clientY - r.top) * (canvas.clientHeight / r.height) }
     }
     type Point = { x: number; y: number }
+    /** a logo pressed on the preview: it has no place on the timeline, the handle follows it until something else is pressed or selected */
+    let selectedLogo: string | null = null
+    const LOGO_ID = /^logo\d+$/
     const idOf = (box: DrawnWidget) => box.id.slice(box.id.indexOf(':') + 1)
     /** the item of the film behind a box, and how to edit it as one step of the gesture running */
     const itemOf = (box: DrawnWidget) => {
-      const { film } = useAppStore.getState().settings
+      const { film, overlay } = useAppStore.getState().settings
+      if (LOGO_ID.test(box.id)) {
+        const index = Number(box.id.slice(4))
+        const logo = overlay.logos[index]
+        if (!logo) return null
+        // logos live in the overlay settings, not in the film
+        const patch = (p: { free?: WidgetOffset; size?: number }) => {
+          const current = useAppStore.getState().settings.overlay
+          const moved = p.free ? withWidgetOffset(current, 'logo', p.free, index) : current
+          const size = p.size
+          useAppStore.getState().setSetting('overlay', size === undefined ? moved : { ...moved, logos: moved.logos.map((l, i) => (i === index ? { ...l, size } : l)) })
+        }
+        return { item: logo, patch }
+      }
       const text = box.id.startsWith('text:') ? film.texts.find((t) => t.id === idOf(box)) : undefined
       const item = text ?? film.media.find((m) => m.id === idOf(box))
       if (!item) return null
@@ -100,10 +116,14 @@ function OverlayPreview() {
     Object.assign(handle.style, { position: 'absolute', display: 'none', width: '14px', height: '14px', boxSizing: 'border-box', background: '#DBE64C', border: '2px solid #113B54', borderRadius: '3px', cursor: 'nwse-resize', touchAction: 'none' })
     handle.setAttribute('aria-hidden', 'true')
     stage?.appendChild(handle)
+    const selectedBox = () => {
+      const { filmSelection } = useAppStore.getState()
+      return selectedLogo ? boxes.find((b) => b.id === selectedLogo) : filmSelection === null ? undefined : boxes.find((b) => DRAGGABLE_ID.test(b.id) && !LOGO_ID.test(b.id) && idOf(b) === filmSelection)
+    }
     /** the handle sits on the bottom-right corner of the selected card or text, while the film is paused */
     const syncHandle = () => {
-      const { filmSelection, playback } = useAppStore.getState()
-      const box = playback.playing || exporting() || filmSelection === null ? undefined : boxes.find((b) => DRAGGABLE_ID.test(b.id) && idOf(b) === filmSelection)
+      const { playback } = useAppStore.getState()
+      const box = playback.playing || exporting() ? undefined : selectedBox()
       handle.style.display = box ? 'block' : 'none'
       if (box) Object.assign(handle.style, { left: `${box.x + box.w - 7}px`, top: `${box.y + box.h - 7}px` })
     }
@@ -199,8 +219,17 @@ function OverlayPreview() {
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !stage || e.target === handle) return
       const box = pickable(e)
-      if (!box) return
-      useAppStore.getState().setFilmSelection(idOf(box))
+      if (!box) {
+        if (selectedLogo) {
+          selectedLogo = null
+          syncHandle()
+        }
+        return
+      }
+      const logo = LOGO_ID.test(box.id)
+      useAppStore.getState().setFilmSelection(logo ? null : idOf(box))
+      selectedLogo = logo ? box.id : null
+      syncHandle()
       e.stopPropagation()
       e.preventDefault()
       stage.setPointerCapture(e.pointerId)
@@ -232,8 +261,7 @@ function OverlayPreview() {
     let resize: { pointerId: number; from: Point; box: DrawnWidget; size0: number; end(): void } | null = null
     const onHandleDown = (e: PointerEvent) => {
       if (e.button !== 0) return
-      const selected = useAppStore.getState().filmSelection
-      const box = boxes.find((b) => DRAGGABLE_ID.test(b.id) && idOf(b) === selected)
+      const box = selectedBox()
       const found = box && itemOf(box)
       if (!box || !found) return
       e.stopPropagation()
@@ -269,6 +297,8 @@ function OverlayPreview() {
     handle.addEventListener('pointercancel', onHandleUp)
 
     const unsubscribe = useAppStore.subscribe((state, prev) => {
+      // selecting something on the timeline leaves the logo
+      if (state.filmSelection !== prev.filmSelection) selectedLogo = null
       if (
         state.playback.progress !== prev.playback.progress ||
         state.playback.timeS !== prev.playback.timeS ||
