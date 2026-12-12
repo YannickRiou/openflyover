@@ -3,6 +3,10 @@
 Notable changes to OpenFlyover. The desktop installers of each version are on the
 [Releases](https://github.com/YannickRiou/openflyover/releases) page (`docs/installers.md`).
 
+## Unreleased
+
+- **No more stripes in the haze**: seen from high up with the camera tilted, the atmosphere drew pale horizontal stripes across the sea and the land, faint lower down too. The aerial perspective worked out the distance of each pixel from a depth that kept it only to about 2 % from 400 km up (steps of some 10 km), and its haze changed by steps. It now reads the distance straight from the depth buffer, exact at any height.
+
 ## 9.3.1 (December 2026)
 
 - **« Nouveautés 9.3.1 »**: the weather switch follows its keyframes.

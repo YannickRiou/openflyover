@@ -32,7 +32,7 @@ import type { WeatherSeries } from '../weather/series'
 import { useWeatherStore, weatherSeriesOf } from '../weather/store'
 import { currentPreviewRung, shadowRefresh, usePreviewBudget, sceneBudget } from './previewQuality'
 import { createCloudNoiseTexture } from './cloudNoise'
-import { CLOUD_FADE_TO_M, aerialStrengthAt, cloudFadeAt, patchAerialStrength, patchCloudShadow } from './cloudShaders'
+import { CLOUD_FADE_TO_M, aerialStrengthAt, cloudFadeAt, patchAerialStrength, patchCloudShadow, patchExactLogDepth } from './cloudShaders'
 import { CloudSeaSurface } from './CloudSeaSurface'
 import { GlobeSurface } from './GlobeSurface'
 import { CloudsLayer } from './CloudsLayer'
@@ -77,7 +77,7 @@ function addCloudShadow(effect: AerialPerspectiveEffect, strength: Uniform<numbe
   // 8 taps of the shadow map per pixel on a computer, 4 on a phone or tablet
   effect.shadowSampleCount = deviceBudget().kind === 'desktop' ? 8 : 4
   // setFragmentShader is protected
-  Reflect.set(effect, 'fragmentShader', patchAerialStrength(patchCloudShadow(effect.getFragmentShader())))
+  Reflect.set(effect, 'fragmentShader', patchExactLogDepth(patchAerialStrength(patchCloudShadow(effect.getFragmentShader()))))
   effect.dispatchEvent({ type: 'change' })
 }
 
