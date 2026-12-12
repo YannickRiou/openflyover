@@ -1154,6 +1154,18 @@ describe('timeline texts', () => {
     expect(second.y).toBeGreaterThan(first.y)
   })
 
+  it('at a free position, a share of the safe area from its anchor, and out of the stack', () => {
+    const only = (free: FilmText['free']) => find(render(0.6, enabled(), { texts: [{ ...texts[0], anchor: 'top-left', free }] }), 'Col de Balme')!
+    const a = only({ x: 0, y: 0 })
+    const b = only({ x: 0.1, y: 0.05 })
+    expect(b.x - a.x).toBeCloseTo(0.1 * SIZE.width * (1 - 2 * SAFE_MARGIN), 6)
+    expect(b.y - a.y).toBeCloseTo(0.05 * SIZE.height * (1 - 2 * SAFE_MARGIN), 6)
+    // the other text of its anchor closes up as if it were not there
+    const alone = find(render(0.6, enabled(), { texts: [texts[1]] }), 'Vers Trient')!
+    const beside = find(render(0.6, enabled(), { texts: [{ ...texts[0], free: { x: 0, y: 0 } }, texts[1]] }), 'Vers Trient')!
+    expect(beside.y).toBeCloseTo(alone.y, 6)
+  })
+
   it.each(OVERLAY_STYLES)('style %s: stays inside the safe area at every anchor and size', (style) => {
     const off = { ...enabled({ style }), counters: { ...TITLED.counters, enabled: false }, profile: { ...TITLED.profile, enabled: false } }
     for (const anchor of OVERLAY_ANCHORS) {
@@ -1486,6 +1498,13 @@ describe('timeline photos', () => {
     const [x1, y1] = corner({ x: 0.1, y: 0.05 })
     expect(x1 - x0).toBeCloseTo(0.1 * SIZE.width * (1 - 2 * SAFE_MARGIN), 6)
     expect(y1 - y0).toBeCloseTo(0.05 * SIZE.height * (1 - 2 * SAFE_MARGIN), 6)
+  })
+
+  it('boxes: a card and a text of the timeline are named for the preview, without a layout id', () => {
+    const drawn = fakeContext()
+    const text = { ...FILM_TEXT, id: 'text-9', startS: 40, durationS: 20 }
+    const boxes = drawOverlay(drawn.ctx, overlayFrameAt(track, 0.5), noCredits, SIZE, assets, { media: [card, { ...full, id: 'media-3', caption: 'Légende' }], texts: [text], time: at(50) })
+    expect(boxes.map((b) => b.id).filter((id) => /^(media|text):/.test(id)).sort()).toEqual(['media:media-2', 'text:text-9'])
   })
 
   it('video: the frame at its time in the file, full screen without Ken Burns or as a card', () => {

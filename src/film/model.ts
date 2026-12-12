@@ -225,6 +225,8 @@ export interface FilmText {
   subtitle?: string
   /** same placement as the overlay text widget: one of the nine anchors, size multiplier */
   anchor: OverlayAnchor
+  /** free position from the anchor (« Position libre », share of the safe area); absent: at the anchor, in its stack */
+  free?: WidgetOffset
   size: number
   /** its own text colour '#rrggbb' and font; absent = those of the overlay */
   color?: string
@@ -827,6 +829,7 @@ export function isValidText(text: unknown): text is FilmText {
     typeof text.text === 'string' &&
     optionalString(text.subtitle) &&
     oneOf(OVERLAY_ANCHORS, text.anchor) &&
+    isValidOffset(text.free) &&
     within(text.size, WIDGET_SIZE_MIN, WIDGET_SIZE_MAX) &&
     (text.color === undefined || isHexColor(text.color)) &&
     (text.font === undefined || oneOf(OVERLAY_FONT_IDS, text.font)) &&

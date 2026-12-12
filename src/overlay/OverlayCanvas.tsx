@@ -5,17 +5,21 @@ import { isExportBusy, useExportStore } from '../export/store'
 import { useMusicPreview } from '../film/audio'
 import { getMediaBitmaps, mediaToLoad } from '../film/media'
 import type { FilmMedia } from '../film/model'
-import { clipRateAt } from '../film/timeline'
+import { clipRateAt, updateMedia, updateText } from '../film/timeline'
 import { getPreviewVideos } from '../film/video'
 import { useRegionStore } from '../osm/region'
+import { getSettingsHistory } from '../project/history'
+import { editFilm } from '../scene/usePacing'
 import { useForestStore, useGlacierStore, useLandmarkStore, useWaterStore } from '../osm/store'
 import { useFilmClock } from '../scene/usePacing'
 import { useAppStore } from '../state/store'
 import { useWeatherStore } from '../weather/store'
 import { createCardImages, createLogos, loadOverlayFonts } from './assets'
 import { overlayFilmFrameAt } from './data'
-import { drawOverlay, overlayTime, type FrostRect } from './draw'
+import { boxAt, offsetFor } from './dragPlacement'
+import { drawOverlay, overlayTime, type DrawnWidget, type FrostRect } from './draw'
 import { createOverlayFilmCache, overlayExtras, photoAssets } from './exportOverlay'
+import { EDGE_MARGIN, SAFE_MARGIN } from './settings'
 
 /**
  * Preview of the film overlay: a 2D canvas stacked over the 3D view, redrawn by `drawOverlay` on the next animation
@@ -24,6 +28,7 @@ import { createOverlayFilmCache, overlayExtras, photoAssets } from './exportOver
  * decodes its own frames). Rendered while there is a track.
  * Hidden during an export or a batch (the preview shows its frames: a frozen overlay beside a moving view is
  * confusing, and the export composes its own overlay), drawn again once it ends.
+ * While the film is paused, a photo card or a text of the timeline can be dragged with the mouse: it then sits at a free position.
  */
 export function OverlayCanvas() {
   // the full credits close every film: there is always something to draw
@@ -63,6 +68,8 @@ function OverlayPreview() {
     const cardImage = createCardImages(() => schedule())
 
     const frosted: FrostRect[] = []
+    /** boxes of the last frame drawn: what the pointer can pick up */
+    let boxes: DrawnWidget[] = []
     /** The blurred elements follow the panels of the frame just drawn (none: all removed). */
     const syncFrost = (scale: number) => {
       const host = frostRef.current
@@ -77,6 +84,7 @@ function OverlayPreview() {
     }
     const draw = () => {
       raf = 0
+      boxes = []
       const { tracks, playback, settings } = useAppStore.getState()
       const overlay = settings.overlay
       const width = canvas.clientWidth
@@ -103,7 +111,7 @@ function OverlayPreview() {
       for (const id of mediaToLoad(settings.film.media, time.timeS, PHOTO_AHEAD_S)) bitmaps.get(id)
       const sound = { ...playback, muted: useMusicPreview.getState().muted }
       const video = (item: FilmMedia, clipS: number) => videos.frame(item, clipS, sound, clipRateAt(item, data.whole.path, clockRef.current, time.timeS))
-      drawOverlay(ctx, frame, overlay, { width, height }, { logos: logos.logos(), ...photoAssets(), video, cardImage }, { ...overlayExtras(time, playback.progress), frost: (rect) => frosted.push(rect) })
+      boxes = drawOverlay(ctx, frame, overlay, { width, height }, { logos: logos.logos(), ...photoAssets(), video, cardImage }, { ...overlayExtras(time, playback.progress), frost: (rect) => frosted.push(rect) })
       syncFrost(pixelW / width)
       // clips not drawn by this frame are paused
       videos.settle()
@@ -128,6 +136,60 @@ function OverlayPreview() {
     }
 
     scheduleRef.current = schedule
+
+    // dragging a photo card or a text: the pointer is taken only when it starts on one (the 3D view keeps the rest)
+    const stage = canvas.parentElement
+    const pointAt = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect()
+      // user units are CSS pixels of the canvas, whatever transform the page puts on it
+      return { x: (e.clientX - r.left) * (canvas.clientWidth / r.width), y: (e.clientY - r.top) * (canvas.clientHeight / r.height) }
+    }
+    const pickable = (e: PointerEvent) => {
+      if (useAppStore.getState().playback.playing || exporting()) return undefined
+      const at = pointAt(e)
+      return boxAt(boxes, at.x, at.y)
+    }
+    let drag: { id: string; pointerId: number; from: { x: number; y: number }; box: DrawnWidget; end(): void } | null = null
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 || !stage) return
+      const box = pickable(e)
+      if (!box) return
+      const id = box.id.slice(box.id.indexOf(':') + 1)
+      useAppStore.getState().setFilmSelection(id)
+      e.stopPropagation()
+      e.preventDefault()
+      stage.setPointerCapture(e.pointerId)
+      // one undo step for the whole drag
+      drag = { id, pointerId: e.pointerId, from: pointAt(e), box, end: getSettingsHistory().beginGesture() }
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!stage) return
+      if (!drag) {
+        stage.style.cursor = pickable(e) ? 'move' : ''
+        return
+      }
+      if (e.pointerId !== drag.pointerId) return
+      const { settings } = useAppStore.getState()
+      const text = drag.box.id.startsWith('text:') ? settings.film.texts.find((t) => t.id === drag!.id) : undefined
+      const media = text ? undefined : settings.film.media.find((m) => m.id === drag!.id)
+      const item = text ?? media
+      if (!item) return
+      const at = pointAt(e)
+      const size = { width: canvas.clientWidth, height: canvas.clientHeight }
+      const { box, from } = drag
+      const free = offsetFor(item.anchor, size, settings.video.margins === false ? EDGE_MARGIN : SAFE_MARGIN, { ...box, x: box.x + at.x - from.x, y: box.y + at.y - from.y })
+      editFilm((f) => ({ film: text ? updateText(f, text.id, { free }) : updateMedia(f, item.id, { free }) }), { step: false })
+    }
+    const onUp = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.pointerId) return
+      stage?.releasePointerCapture(e.pointerId)
+      drag.end()
+      drag = null
+    }
+    stage?.addEventListener('pointerdown', onDown, { capture: true })
+    stage?.addEventListener('pointermove', onMove)
+    stage?.addEventListener('pointerup', onUp)
+    stage?.addEventListener('pointercancel', onUp)
 
     const unsubscribe = useAppStore.subscribe((state, prev) => {
       if (
@@ -181,6 +243,12 @@ function OverlayPreview() {
       disposed = true
       cancelAnimationFrame(raf)
       scheduleRef.current = () => {}
+      stage?.removeEventListener('pointerdown', onDown, { capture: true })
+      stage?.removeEventListener('pointermove', onMove)
+      stage?.removeEventListener('pointerup', onUp)
+      stage?.removeEventListener('pointercancel', onUp)
+      drag?.end()
+      if (stage) stage.style.cursor = ''
       unsubscribe()
       unsubscribeWeather()
       unsubscribeLandmarks()

@@ -983,6 +983,8 @@ export function truncate(p: Painter, text: string, maxWidth: number, style: Text
 export interface Widget extends LayoutItem {
   /** which widget of the settings it is (`placed`): set for those the layout pass adapts to the frame */
   id?: string
+  /** what the preview can pick up and drag (`media:<id>`, `text:<id>`): apart from `id`, which would make the layout pass adapt it */
+  hit?: string
   opacity: number
   draw(x: number, y: number): void
 }
@@ -2289,6 +2291,7 @@ function adaptedLayout(
 
 /** A widget of the settings as drawn: which one (`Widget.id`) and its box in the frame, the scale of the layout pass applied. */
 export interface DrawnWidget extends Rect {
+  /** `Widget.id`, or `Widget.hit` for the items of the timeline */
   id: string
 }
 
@@ -2365,7 +2368,8 @@ export function drawOverlay(
   const add = (w: Widget | null) => {
     if (w && w.opacity > 0.001) widgets.push(w)
   }
-  const texts: { item: FilmText; opacity: number }[] = []
+  /** `hit`: set for the texts of the timeline, not for the caption of a full-screen photo */
+  const texts: { item: FilmText; opacity: number; hit?: string }[] = []
   let roll = null as (() => void) | null
   // how much of the full credits the film shows now (the roll's or the bottom block's): the corner credits give way to them
   let sourcesCover = endSources
@@ -2428,7 +2432,7 @@ export function drawOverlay(
   // texts of the timeline inside their window, overlay on or off
   for (const item of extras.texts ?? []) {
     const opacity = filmTextOpacity(item, time.timeS)
-    if (opacity > 0.001) texts.push({ item, opacity })
+    if (opacity > 0.001) texts.push({ item, opacity, hit: `text:${item.id}` })
   }
   // the legend of the track colouring follows the colouring, overlay on or off
   if (live > 0) {
@@ -2443,17 +2447,24 @@ export function drawOverlay(
     const caption = item.caption?.trim()
     if (item.layout === 'carte') {
       const card = photoCardWidget(p, item, image, opacity)
-      add(card && item.free ? { ...card, offset: { x: item.free.x * safe.w, y: item.free.y * safe.h } } : card)
+      add(card && { ...card, hit: `media:${item.id}`, ...(item.free && { offset: { x: item.free.x * safe.w, y: item.free.y * safe.h } }) })
     }
-    else if (caption) texts.push({ item: { ...item, text: caption }, opacity })
+    else if (caption) texts.push({ item: { ...item, text: caption, free: undefined }, opacity })
   }
   // texts after the widgets of their anchor
+  // a text at a free position leaves its anchor's stack: it neither narrows the others nor is narrowed by them
+  const textWidth = structure ? structure.area.w : size.width * (1 - 2 * p.margin)
+  const stacked = texts.filter(({ item }) => !item.free)
   const maxWidths = filmTextMaxWidths(
-    texts.map(({ item }) => item.anchor),
-    structure ? structure.area.w : size.width * (1 - 2 * p.margin),
+    stacked.map(({ item }) => item.anchor),
+    textWidth,
     2 * p.u,
   )
-  texts.forEach(({ item, opacity }, i) => add(filmTextWidget(p, item, opacity, maxWidths[i])))
+  texts.forEach(({ item, opacity, hit }) => {
+    const { free } = item
+    const widget = filmTextWidget(p, item, opacity, free ? textWidth : maxWidths[stacked.findIndex((s) => s.item === item)])
+    add(widget && { ...widget, hit, ...(free && { offset: { x: free.x * safe.w, y: free.y * safe.h } }) })
+  })
 
   // inside the safe area (what the style's structure leaves of it), and in the vertical formats clear of the platforms' interface
   const area = structure?.area ?? { x: size.width * p.margin, y: size.height * p.margin, w: safe.w, h: safe.h }
@@ -2526,5 +2537,5 @@ export function drawOverlay(
     drawEndSources(p, sources, endSources, clear.vertical ? clear.area : structure?.area, obstacles)
   }
   ctx.restore()
-  return widgets.flatMap((w, i) => (w.id ? [{ id: w.id, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : []))
+  return widgets.flatMap((w, i) => (w.id || w.hit ? [{ id: (w.id || w.hit)!, x: boxes[i].x, y: boxes[i].y, w: w.width * boxes[i].scale, h: w.height * boxes[i].scale }] : []))
 }

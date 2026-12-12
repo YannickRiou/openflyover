@@ -1004,6 +1004,7 @@ export function FilmInspector() {
           {text('text', t('inspector.text.text'), filmText.text, (value) => set({ text: value }))}
           {text('subtitle', t('inspector.text.subtitle'), filmText.subtitle ?? '', (subtitle) => set({ subtitle: subtitle || undefined }))}
           {anchorSelect(t('inspector.text.position'), filmText.anchor, (anchor) => set({ anchor }))}
+          <FreePosition anchor={filmText.anchor} free={filmText.free} onChange={(free) => set({ free: free ?? undefined })} />
           {range('size', t('inspector.text.size'), filmText.size, SIZE_RANGE, (v) => `×${formatNumber(v, 1)}`, (size) => set({ size }))}
           <FilmTextStyleFields color={filmText.color} font={filmText.font} onChange={({ color, font }) => set({ color, font })} />
           {timing(filmText.startS, filmText.durationS, set)}
